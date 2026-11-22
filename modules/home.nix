@@ -20,8 +20,7 @@ in
         pkgs.claude-code
         pkgs.codex
       ];
-      # fish config is a symlink into the vault (below), so HM must not manage
-      # ~/.config/fish; fish itself is enabled system-wide in users.nix.
+      programs.fish.enable = true;
       programs.git.enable = true;
 
       xdg = {
@@ -39,11 +38,7 @@ in
           videos = "/vault/Videos";
         };
         configFile = {
-          "fish".source = link "/vault/AppData/fish";
-          "nvim".source = link "/vault/AppData/nvim";
-          "tmux".source = link "/vault/AppData/tmux";
           "zen".source = link "/vault/AppData/ZenBrowser";
-          "Code".source = link "/vault/AppData/VSCode/Data";
         };
       };
 
