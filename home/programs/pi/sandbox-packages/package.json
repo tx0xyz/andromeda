@@ -1,0 +1,10 @@
+{
+  "name": "orion-pi-sandbox-extensions",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@erichll/pi-auto-review": "0.28.1",
+    "@erichll/pi-sandbox": "0.29.3",
+    "@gotgenes/pi-permission-system": "42.2.0"
+  }
+}
