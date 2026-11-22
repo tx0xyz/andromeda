@@ -6,7 +6,7 @@
 #   @nixos/@root @nixos/@home @nixos/@config -> this system
 #   @vault, @shared                   -> shared by both systems (@shared nests the
 #                                         subvolumes sbctl, cryptsetup-keys.d, bluetooth;
-#                                         @sbkeys, @cryptdata are unmounted backups)
+#                                         the former @sbkeys/@cryptdata were removed)
 _:
 let
   dataOpts = [
@@ -54,8 +54,7 @@ in
     "/vault" = sub "@vault";
 
     # System-level data shared with Arch lives in subvolumes nested in @shared,
-    # kept out of /vault. (The old @cryptdata and @sbkeys subvolumes are kept
-    # unmounted as backups.)
+    # kept out of /vault.
 
     # Holds the keyfile for alphacrypt; must be mounted before it is opened.
     "/etc/cryptsetup-keys.d" = sub "@shared/cryptsetup-keys.d";
