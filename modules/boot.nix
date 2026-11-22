@@ -1,0 +1,40 @@
+# Boot: Secure Boot via lanzaboote (own keys), Zen kernel, systemd initrd.
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
+{
+  imports = [ inputs.lanzaboote.nixosModules.lanzaboote ];
+
+  boot.kernelPackages = pkgs.linuxPackages_zen;
+
+  # Lanzaboote replaces the systemd-boot module.
+  # Source: lanzaboote docs/getting-started/prepare-your-system.md
+  boot.loader.systemd-boot.enable = lib.mkForce false;
+  boot.lanzaboote = {
+    enable = true;
+    # Shared sbctl PKI (@sbkeys, mounted via fileSystems."/var/lib/sbctl" in
+    # storage.nix) — same keys as Arch, nothing copied into the repo or store.
+    pkiBundle = "/var/lib/sbctl";
+  };
+
+  # ESP is mounted at /boot, shared with Arch (different subdirectories).
+  boot.loader.efi.efiSysMountPoint = "/boot";
+  boot.loader.efi.canTouchEfiVariables = true;
+
+  # systemd initrd (required for FIDO2 LUKS unlock, see storage.nix) is the
+  # only initrd nixpkgs ships now — no option needed to enable it.
+
+  boot.consoleLogLevel = 3;
+  boot.kernelParams = [
+    "quiet"
+    "loglevel=3"
+  ];
+
+  environment.systemPackages = [
+    pkgs.sbctl
+    pkgs.efibootmgr
+  ];
+}

@@ -1,0 +1,19 @@
+# Nix build outputs
+result
+result-*
+.direnv/
+.pre-commit-config.yaml
+
+# Never commit secrets or key material
+*.key
+*.pem
+*.age
+*.gpg
+*.p12
+.env
+.env.*
+secrets/
+**/credentials*
+**/*.keyfile
+*.luks
+*.efi
