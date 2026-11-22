@@ -9,8 +9,8 @@ Never install imperatively. Add the program to the flake config. Read `nix-confi
 2. **Look for a module before a bare package** (see `nix-search-options`): `programs.<name>` / `services.<name>` in NixOS, `programs.<name>` in home-manager. Prefer the module.
 3. **Pick the layer and the file shape.**
    - Needs root, a daemon, kernel/driver, groups, firewall -> system layer: new file `modules/<area>/<name>.nix` (NixOS module).
-   - User-level program -> home layer: `home/programs/<name>.nix`.
-   - Program has NO usable Nix options and needs raw config files -> directory `home/programs/<name>/default.nix` with the raw files beside it (not named `*.nix`), mapped via `xdg.configFile` / `home.file`.
+   - Simple, self-contained user-level program -> `home/programs/<name>.nix`.
+   - Complex program, program with separately configured plugins, or program with raw config files -> use `home/programs/<name>/default.nix` for the main module and keep plugin modules and raw config files beside it. Map raw files (not named `*.nix`) via `xdg.configFile` / `home.file`.
    - A flake-provided module (own flake input) -> add the input in `flake.nix` with `inputs.nixpkgs.follows = "nixpkgs"`, import its module inside the program's own file.
 4. Files are auto-imported by `umport`; do not add them to any import list.
 5. `git add` new files (flakes ignore untracked files), run `nixos-rebuild dry-build --flake /etc/nixos#orion`, commit (`feat: add <name>`).
