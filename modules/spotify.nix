@@ -25,6 +25,14 @@ let
     # No system bus.
     dbus-system none
   '';
+  # Native Wayland (Ozone) instead of XWayland: the package drops DISPLAY when
+  # NIXOS_OZONE_WL=1, and CEF needs the Ozone flags.
+  spotify-wayland = pkgs.writeShellScript "spotify-wayland" ''
+    export NIXOS_OZONE_WL=1
+    exec ${lib.getBin pkgs.spotify}/bin/spotify \
+      --enable-features=UseOzonePlatform,WaylandWindowDecorations \
+      --ozone-platform=wayland "$@"
+  '';
 in
 {
   environment.systemPackages = [ pkgs.spotify ];
@@ -33,7 +41,7 @@ in
   programs.firejail = {
     enable = true;
     wrappedBinaries.spotify = {
-      executable = "${lib.getBin pkgs.spotify}/bin/spotify";
+      executable = spotify-wayland;
       desktop = "${pkgs.spotify}/share/applications/spotify.desktop";
       inherit profile;
     };
