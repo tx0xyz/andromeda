@@ -27,8 +27,8 @@
     extraRules = [
       {
         groups = [ "wheel" ];
-        persist = true;
         keepEnv = true;
+	noPass = true;
       }
     ];
   };
