@@ -41,7 +41,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hyprglass = {
-      url = "github:hyprnux/hyprglass/56714382e7ee6a46826bc8586f6d68b662c60c8a";
+      url = "github:hyprnux/hyprglass";
       flake = false;
     };
     home-manager = {
