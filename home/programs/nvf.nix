@@ -258,14 +258,6 @@ in
 
       extraPlugins = {
         vim-tmux-navigator.package = pkgs.vimPlugins.vim-tmux-navigator;
-        hexed = {
-          package = pkgs.vimUtils.buildVimPlugin {
-            pname = "hexed-nvim";
-            version = "git";
-            src = inputs.hexed-nvim;
-          };
-          setup = "require('hexed').setup { command = 'Hexed' }";
-        };
       };
     };
   };
