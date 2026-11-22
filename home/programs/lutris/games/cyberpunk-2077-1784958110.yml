@@ -1,0 +1,33 @@
+game:
+  args: --launcher-skip
+  exe: /games/gog/cyberpunk-2077-mod/drive_c/GOG Games/Cyberpunk 2077/REDprelauncher.exe
+  prefix: /games/gog/cyberpunk-2077-mod/pfx
+  working_dir: /games/gog/cyberpunk-2077-mod/drive_c/GOG Games/Cyberpunk 2077
+system:
+  env:
+    DXVK_CONFIG: dxvk.trackPipelineLifetime=True
+    DXVK_HUD: '0'
+    GL_SHADER_DISK_CACHE_SIZE: '12884901888'
+    GL_SHADER_DISK_CACHE_SKIP_CLEANUP: '1'
+    PROTON_LOCAL_SHADER_CACHE: '1'
+    PULSE_LATENCY_MSEC: '60'
+    RADV_PERFTEST: gpa
+    VKD3D_FEATURE_LEVEL: '12_2'
+  gamemode: true
+  gamescope: false
+  gamescope_force_grab_cursor: true
+  gamescope_game_res: 3440x1440
+  gamescope_output_res: 3440x1440
+  gamescope_window_mode: -b
+  mangohud: false
+  prefix_command: mangohud
+wine:
+  Graphics: wayland
+  battleye: false
+  eac: false
+  fsr: false
+  overrides:
+    version: n,b
+    winmm: n,b
+  show_debug: ''
+  version: ge-proton
