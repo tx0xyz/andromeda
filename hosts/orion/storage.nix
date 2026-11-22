@@ -4,7 +4,7 @@
 # btrfs layout on sysvg-root (top level, subvolid 5):
 #   @arch/...                         -> Arch (not touched)
 #   @nixos/@root @nixos/@home @nixos/@config -> this system
-#   @vault, @cryptdata, @sbkeys       -> shared by both systems
+#   @vault, @cryptdata, @sbkeys, @shared -> shared by both systems
 _:
 let
   dataOpts = [
@@ -57,6 +57,10 @@ in
 
     # Shared sbctl PKI (PK/KEK/db) — used by lanzaboote (boot.nix).
     "/var/lib/sbctl" = sub "@sbkeys";
+
+    # System-level data shared with Arch (Bluetooth pairing keys, ...), kept out
+    # of /vault. Arch mounts the same subvolume at /var/lib/shared.
+    "/var/lib/shared" = sub "@shared";
 
     # --- Data drive (alphacrypt -> alphavg/alpha, btrfs, no compression).
     "/games" = data "@games";
