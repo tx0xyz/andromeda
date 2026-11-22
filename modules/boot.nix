@@ -1,5 +1,6 @@
 # Boot: Secure Boot via lanzaboote (own keys), Zen kernel, systemd initrd.
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -19,6 +20,22 @@
     # Shared sbctl PKI (@shared, bound to /var/lib/sbctl via fileSystems in
     # storage.nix) — same keys as Arch, nothing copied into the repo or store.
     pkiBundle = "/var/lib/sbctl";
+  };
+
+  # Prune only the system profile; Lanzaboote handles the ESP on bootloader updates.
+  systemd.services.nixos-prune-generations = {
+    description = "Keep the five most recent NixOS system generations";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${config.nix.package}/bin/nix-env --profile /nix/var/nix/profiles/system --delete-generations +${toString config.boot.lanzaboote.configurationLimit}";
+    };
+  };
+  systemd.timers.nixos-prune-generations = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "daily";
+      Persistent = true;
+    };
   };
 
   # ESP is mounted at /boot, shared with Arch (different subdirectories).
