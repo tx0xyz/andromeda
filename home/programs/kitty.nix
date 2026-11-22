@@ -2,6 +2,11 @@
 {
   programs.kitty = {
     enable = true;
+    # Colors and tab bar come from DMS (matugen writes these files).
+    extraConfig = ''
+      include dank-tabs.conf
+      include dank-theme.conf
+    '';
     font = {
       name = "JetBrains Mono Nerd Font";
       size = 14;
@@ -25,11 +30,6 @@
       tab_bar_style = "powerline";
       tab_bar_align = "left";
       enabled_layouts = "splits,stack,tall";
-      # Colors from the last Arch (DankMaterialShell) theme.
-      foreground = "#e5e1e9";
-      background = "#131318";
-      cursor = "#c5c0ff";
-      cursor_text_color = "#2e2960";
     };
     keybindings = {
       "ctrl+c" = "copy_or_interrupt";
