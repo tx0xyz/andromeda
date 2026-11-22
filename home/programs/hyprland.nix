@@ -403,6 +403,9 @@ in
         render_titles = true;
       };
       render.direct_scanout = 2;
+      # Do not let the compositor scale XWayland (X11) windows: no blurry upscaling
+      # on the 1.5x monitor; X11 apps render at native pixels.
+      xwayland.force_zero_scaling = true;
       quirks.skip_non_kms_dmabuf_formats = true;
     }}
 
