@@ -44,6 +44,10 @@
       url = "github:hyprnux/hyprglass";
       flake = false;
     };
+    base46 = {
+      url = "github:duxlabs-dev/base46";
+      flake = false;
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
