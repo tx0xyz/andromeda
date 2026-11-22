@@ -1,5 +1,5 @@
 # Bluetooth with the pairing keys shared with Arch: /var/lib/bluetooth is a bind
-# mount of /vault/bluetooth (root-only), so a device paired in either system
+# mount of /var/lib/shared/bluetooth (@shared, root-only), so a device paired in either system
 # works in both. Arch mounts the same directory from its fstab.
 {
   hardware.bluetooth = {
@@ -8,7 +8,7 @@
   };
 
   fileSystems."/var/lib/bluetooth" = {
-    device = "/vault/bluetooth";
+    device = "/var/lib/shared/bluetooth";
     fsType = "none";
     options = [
       "bind"
@@ -16,5 +16,8 @@
     ];
   };
 
-  systemd.services.bluetooth.unitConfig.RequiresMountsFor = "/var/lib/bluetooth";
+  systemd.services.bluetooth.unitConfig.RequiresMountsFor = [
+    "/var/lib/bluetooth"
+    "/var/lib/shared"
+  ];
 }
