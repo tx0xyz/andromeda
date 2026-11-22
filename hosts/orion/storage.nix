@@ -4,8 +4,8 @@
 # btrfs layout on sysvg-root (top level, subvolid 5):
 #   @arch/...                         -> Arch (not touched)
 #   @nixos/@root @nixos/@home @nixos/@config -> this system
-#   @vault, @shared                   -> shared by both systems (@shared holds the
-#                                         sbctl PKI and the alphacrypt keyfile;
+#   @vault, @shared                   -> shared by both systems (@shared nests the
+#                                         subvolumes sbctl, cryptsetup-keys.d, bluetooth;
 #                                         @sbkeys, @cryptdata are unmounted backups)
 _:
 let
@@ -32,15 +32,6 @@ let
     fsType = "btrfs";
     options = [ "subvol=${name}" ] ++ btrfsOpts;
   };
-  bind = path: {
-    device = path;
-    fsType = "none";
-    # Make the ordering after /var/lib/shared explicit.
-    options = [
-      "bind"
-      "x-systemd.requires-mounts-for=/var/lib/shared"
-    ];
-  };
 in
 {
   # --- LUKS: system drive, unlocked in the systemd initrd with the FIDO2 key
@@ -62,17 +53,24 @@ in
     "/etc/nixos" = sub "@nixos/@config";
     "/vault" = sub "@vault";
 
-    # System-level data shared with Arch (Bluetooth pairing keys, key material),
-    # kept out of /vault. Arch mounts the same subvolume at /var/lib/shared.
-    "/var/lib/shared" = sub "@shared";
+    # System-level data shared with Arch lives in subvolumes nested in @shared,
+    # kept out of /vault. (The old @cryptdata and @sbkeys subvolumes are kept
+    # unmounted as backups.)
 
     # Holds the keyfile for alphacrypt; must be mounted before it is opened.
-    # (The old @cryptdata subvolume is kept unmounted as a backup.)
-    "/etc/cryptsetup-keys.d" = bind "/var/lib/shared/cryptsetup-keys.d";
+    "/etc/cryptsetup-keys.d" = sub "@shared/cryptsetup-keys.d";
 
-    # Shared sbctl PKI (PK/KEK/db) — used by lanzaboote (boot.nix). The old
-    # @sbkeys subvolume is kept unmounted as a backup.
-    "/var/lib/sbctl" = bind "/var/lib/shared/sbctl";
+    # Shared sbctl PKI (PK/KEK/db) — used by lanzaboote (boot.nix).
+    "/var/lib/sbctl" = sub "@shared/sbctl";
+
+    # Bluetooth pairing keys (BlueZ state); the system still boots without them.
+    "/var/lib/bluetooth" = sub "@shared/bluetooth" // {
+      options = [
+        "subvol=@shared/bluetooth"
+        "nofail"
+      ]
+      ++ btrfsOpts;
+    };
 
     # --- Data drive (alphacrypt -> alphavg/alpha, btrfs, no compression).
     "/games" = data "@games";
