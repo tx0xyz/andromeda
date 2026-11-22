@@ -27,6 +27,7 @@
       "steam-original"
       "steam-run"
       "spotify"
+      "vscode"
     ];
   nix.settings.experimental-features = [
     "nix-command"
