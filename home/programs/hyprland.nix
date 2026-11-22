@@ -8,10 +8,35 @@
 }:
 let
   # Plugins are built against the nixpkgs Hyprland, replacing hyprpm.
+
+  # hyprglass main follows Hyprland development; releases are pinned in its
+  # hyprpm.toml ("hyprland X -> hyprglass vY"). Pick the pin that matches the
+  # Hyprland in nixpkgs so a system update keeps working, and fall back to main
+  # (with a warning) when no pin exists yet.
+  glassPins = lib.concatMap (
+    line:
+    let
+      m = builtins.match "[[:space:]]*\\[\"[0-9a-f]+\", \"([0-9a-f]+)\"],[[:space:]]*# hyprland ([0-9.]+) -> hyprglass v([0-9.]+).*" line;
+    in
+    lib.optional (m != null) {
+      rev = builtins.elemAt m 0;
+      hyprland = builtins.elemAt m 1;
+      version = builtins.elemAt m 2;
+    }
+  ) (lib.splitString "\n" (builtins.readFile "${inputs.hyprglass}/hyprpm.toml"));
+  glassPin = lib.findFirst (p: p.hyprland == pkgs.hyprland.version) null glassPins;
+  glassSrc =
+    if glassPin != null then
+      builtins.fetchGit {
+        url = "https://github.com/hyprnux/hyprglass";
+        inherit (glassPin) rev;
+      }
+    else
+      lib.warn "hyprglass has no release pin for Hyprland ${pkgs.hyprland.version}; building main" inputs.hyprglass;
   hyprglass = pkgs.hyprlandPlugins.mkHyprlandPlugin {
     pluginName = "hyprglass";
-    version = "1.2.0";
-    src = inputs.hyprglass;
+    version = if glassPin != null then glassPin.version else "main";
+    src = glassSrc;
     nativeBuildInputs = [
       pkgs.pkg-config
       pkgs.wayland-scanner

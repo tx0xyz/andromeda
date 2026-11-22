@@ -297,17 +297,16 @@
     "hyprglass": {
       "flake": false,
       "locked": {
-        "lastModified": 1794862853,
-        "narHash": "sha256-yWfeuLNVhoLYDmrFrZ8YDoHSFObwvKoplwHvTulPWTs=",
+        "lastModified": 1794863201,
+        "narHash": "sha256-tycHnHJZg121g75WhBEszpoAYdOhjPFXOUrOc6heZtw=",
         "owner": "hyprnux",
         "repo": "hyprglass",
-        "rev": "56714382e7ee6a46826bc8586f6d68b662c60c8a",
+        "rev": "c65931aa81827f5f21a88e4d8a1087a03f689f2d",
         "type": "github"
       },
       "original": {
         "owner": "hyprnux",
         "repo": "hyprglass",
-        "rev": "56714382e7ee6a46826bc8586f6d68b662c60c8a",
         "type": "github"
       }
     },
