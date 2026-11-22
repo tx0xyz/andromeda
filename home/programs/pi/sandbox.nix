@@ -49,6 +49,10 @@ in
         bash = {
           "*" = "allow";
           "sudo *" = "deny";
+          "doas" = "deny";
+          "doas *" = "deny";
+          "*/doas" = "deny";
+          "*/doas *" = "deny";
         };
       };
     };
