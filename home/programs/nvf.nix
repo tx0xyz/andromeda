@@ -1,6 +1,7 @@
 # Neovim through nvf (github:NotAShelf/nvf); replaces the lazy.nvim/kickstart
 # config from Arch. LSP servers and formatters come from Nix, not Mason.
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -67,11 +68,17 @@ in
         vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
       '';
 
-      theme = {
-        enable = true;
-        name = "github";
-        style = "dark";
-      };
+      # Colors come from DMS: it writes ~/.config/nvim/colors/dms.lua and
+      # lua/lualine/themes/dms.lua, which need the duxlabs-dev/base46 plugin.
+      # nvf runs as NVIM_APPNAME=nvf, so DMS's ~/.config/nvim is added explicitly.
+      additionalRuntimePaths = [ "${config.home.homeDirectory}/.config/nvim" ];
+
+      luaConfigRC.theme = ''
+        local ok = pcall(vim.cmd.colorscheme, "dms")
+        if not ok then
+          pcall(vim.cmd.colorscheme, "habamax")
+        end
+      '';
 
       keymaps = [
         (nmap "<Esc>" "<cmd>nohlsearch<CR>" "Clear search highlight")
@@ -200,7 +207,10 @@ in
 
       telescope.enable = true;
       filetree.neo-tree.enable = true;
-      statusline.lualine.enable = true;
+      statusline.lualine = {
+        enable = true;
+        setupOpts.options.theme = lib.mkForce "dms";
+      };
       tabline.nvimBufferline.enable = true;
       binds.whichKey = {
         enable = true;
@@ -258,6 +268,14 @@ in
 
       extraPlugins = {
         vim-tmux-navigator.package = pkgs.vimPlugins.vim-tmux-navigator;
+        base46.package = pkgs.vimUtils.buildVimPlugin {
+          pname = "base46";
+          version = "git";
+          src = inputs.base46;
+          # Integration modules require plugins that are not installed.
+          doCheck = false;
+          dontUseNvimRequireCheck = true;
+        };
       };
     };
   };
