@@ -4,8 +4,8 @@ The machine runs NixOS from the flake in `/etc/nixos` (git repo, branch `master`
 
 ## Rules when changing the system configuration
 - Declare everything in the flake; never install or configure things imperatively (`nix-env`, `nix profile`, editing files in `/etc`).
-- Commit every change to `/etc/nixos` yourself, one logical change per commit, Conventional Commits style (`feat:`, `fix:`, `refactor:`, `docs:`). Never push.
-- Run `nixos-rebuild dry-build --flake /etc/nixos#orion` before committing.
+- A local Git commit is mandatory for every change you make in `/etc/nixos`, even if the user did not explicitly ask for one. Do not include unrelated changes. Use one Conventional Commit per logical change (`feat:`, `fix:`, `refactor:`, `docs:`). Never push.
+- Run `nixos-rebuild dry-build --flake /etc/nixos#orion` before committing. If it fails or is blocked, report why the changes remain uncommitted. After committing, verify with `git status` and report the commit hashes.
 - Never apply the configuration (`nh os switch`, `nixos-rebuild switch`, `boot`, `test`) unless the user explicitly asks.
 - Read the relevant skill (`nix-*`) before installing programs or editing the config.
 - Use a dedicated directory for a program with complex Nix configuration or separately configured plugins. Keep the program and its plugin modules together in that directory, not in sibling files at the top level.
