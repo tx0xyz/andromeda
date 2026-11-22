@@ -1,5 +1,5 @@
 # Login screen: Dux Greeter (greetd) running inside Hyprland. It replaces GDM;
-# GNOME stays selectable as a session.
+# (GNOME has been removed.)
 { config, ... }:
 {
   services.displayManager.dux-greeter = {

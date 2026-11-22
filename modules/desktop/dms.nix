@@ -13,7 +13,7 @@
     systemd = {
       enable = true;
       restartIfChanged = true;
-      # Only run inside Hyprland, not GNOME.
+      # Only run inside the Hyprland session.
       target = "hyprland-session.target";
     };
 

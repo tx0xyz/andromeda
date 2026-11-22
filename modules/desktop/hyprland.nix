@@ -1,10 +1,10 @@
-# Hyprland compositor, selectable next to GNOME in the display manager.
+# Hyprland compositor, started from the Dux Greeter login screen.
 # The user config is generated in home/programs/hyprland.nix.
 {
   programs.hyprland.enable = true;
 
   # Started by Hyprland (see hyprland.lua) so that session services such as
-  # dms.service only run inside Hyprland and not under GNOME.
+  # dms.service only run inside Hyprland.
   systemd.user.targets.hyprland-session = {
     description = "Hyprland compositor session";
     bindsTo = [ "graphical-session.target" ];
