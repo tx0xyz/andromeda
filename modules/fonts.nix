@@ -46,8 +46,8 @@ in
         monospace = [ "JetBrainsMono Nerd Font" ];
         emoji = [ "Noto Color Emoji" ];
       };
-      # Grayscale anti-aliasing, as in the Arch fonts.conf.
-      subpixel.rgba = "none";
+      # Subpixel (LCD) anti-aliasing for RGB panels.
+      subpixel.rgba = "rgb";
     };
   };
 }
