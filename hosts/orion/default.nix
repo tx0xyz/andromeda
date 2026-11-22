@@ -16,9 +16,17 @@
   networking.hostName = "orion";
   networking.domain = "lan";
   nixpkgs.hostPlatform = "x86_64-linux";
-  # claude-code's license is marked unfree; allow just this package rather
-  # than opening up nixpkgs.config.allowUnfree globally.
-  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "claude-code" ];
+  # Allow only the unfree packages we use rather than opening up
+  # nixpkgs.config.allowUnfree globally.
+  nixpkgs.config.allowUnfreePredicate =
+    pkg:
+    builtins.elem (lib.getName pkg) [
+      "claude-code"
+      "steam"
+      "steam-unwrapped"
+      "steam-original"
+      "steam-run"
+    ];
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"
