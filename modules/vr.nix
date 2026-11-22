@@ -18,7 +18,7 @@
         debug-gui = false;
         hid-forwarding = false;
         lh-stick-deadzone = 0.0;
-        use-steamvr-lh = false;
+        use-steamvr-lh = true;
         # OpenVR <-> OpenXR translator (/opt/xrizer on Arch).
         openvr-compat-path = "${pkgs.xrizer}/lib/xrizer";
       };
