@@ -48,6 +48,10 @@
       url = "github:duxlabs-dev/base46";
       flake = false;
     };
+    google-sans-flex = {
+      url = "github:end-4/google-sans-flex";
+      flake = false;
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
