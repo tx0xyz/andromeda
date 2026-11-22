@@ -36,7 +36,7 @@ in
           "Bash(git commit:*)"
           "Read(/etc/nixos/**)"
         ];
-        deny = [
+        ask = [
           "Bash(wipefs:*)"
           "Bash(cryptsetup luksFormat:*)"
         ];
