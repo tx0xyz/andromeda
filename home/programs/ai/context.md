@@ -10,9 +10,8 @@ The machine runs NixOS from the flake in `/etc/nixos` (git repo, branch `master`
 - Read the relevant skill (`nix-*`) before installing programs or editing the config.
 - Use a dedicated directory for a program with complex Nix configuration or separately configured plugins. Keep the program and its plugin modules together in that directory, not in sibling files at the top level.
 
-## Pi sandbox
-- Do not work around a denied sandbox or permission request. Report the denial to the user instead.
-- Host execution is exceptional; only request the exact operation needed for the task.
+## Pi permissions
+- Do not work around a denied permission request. Report the denial to the user instead.
 
 ## Hard limits
 - Never modify or delete the Arch subvolumes (`@arch/**`).
