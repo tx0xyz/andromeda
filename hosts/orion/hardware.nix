@@ -1,4 +1,4 @@
-# Hardware support for orion (MSI MS-7E79, Ryzen 7 7700, RX 9070 XT,
+# Hardware support for orion (MSI MS-7E79, Ryzen 7 7700, RX 9070,
 # Realtek RTL8126, Qualcomm WCN785x Wi-Fi).
 { pkgs, ... }:
 {
