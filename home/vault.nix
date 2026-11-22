@@ -31,7 +31,6 @@ in
     "Public".source = link "/vault/Public";
     "Templates".source = link "/vault/Templates";
     "Videos".source = link "/vault/Videos";
-    ".ssh".source = link "/vault/ssh";
     ".thunderbird".source = link "/vault/AppData/ThunderBird";
     ".vscode".source = link "/vault/AppData/VSCode/dotdir";
   };
