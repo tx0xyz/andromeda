@@ -57,7 +57,7 @@ in
     ".pi/agent/extensions/pi-auto-review/config.json".text = builtins.toJSON {
       model = "openai-codex/codex-auto-review";
       failureMode = "defer";
-      timeoutMs = 90000;
+      timeoutMs = 7000;
     };
   };
 }
