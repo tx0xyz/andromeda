@@ -324,6 +324,7 @@ in
 
     hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
     hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+    hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
     hl.plugin.load("${hyprglass}/lib/libhyprglass.so")
     hl.plugin.load("${hyprcapture}/lib/libhyprcapture.so")
