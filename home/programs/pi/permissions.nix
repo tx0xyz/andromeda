@@ -1,11 +1,10 @@
-{ pkgs, ... }:
-let
+{pkgs, ...}: let
   packages = pkgs.buildNpmPackage {
     pname = "pi-sandbox-extensions";
     version = "1.0.0";
     src = ./sandbox-packages;
     npmDepsHash = "sha256-3JfBcy/6qBgSymyHOuxYnpb++qXdlz6Te4XLfUNOIMI=";
-    npmFlags = [ "--ignore-scripts" ];
+    npmFlags = ["--ignore-scripts"];
     dontNpmBuild = true;
     installPhase = ''
       runHook preInstall
@@ -18,8 +17,7 @@ let
       runHook postInstall
     '';
   };
-in
-{
+in {
   # Replace the old npm-installed permission/reviewer entries with pinned copies.
   programs.pi.coding-agent.settings.packages = map (name: "${packages}/node_modules/${name}") [
     "@gotgenes/pi-permission-system"
@@ -28,7 +26,7 @@ in
 
   home.file = {
     ".pi/agent/extensions/pi-permission-system/config.json".text = builtins.toJSON {
-      authorizerChain = [ "pi-auto-review" ];
+      authorizerChain = ["pi-auto-review"];
       permission = {
         "*" = "allow";
         path = {
@@ -45,11 +43,6 @@ in
         external_directory = "ask";
         bash = {
           "*" = "ask";
-          "sudo *" = "deny";
-          "doas" = "deny";
-          "doas *" = "deny";
-          "*/doas" = "deny";
-          "*/doas *" = "deny";
         };
       };
     };
