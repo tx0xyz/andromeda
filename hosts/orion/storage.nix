@@ -1,6 +1,5 @@
-# Storage: LUKS2 + LVM + btrfs on the system drive (nvme1n1), swap with
-# hibernation. The second drive (alphacrypt/alphavg, @games/@external) is
-# out of scope for this increment — see CONTEXT.md.
+# Storage: LUKS2 + LVM + btrfs on the system drive, swap with hibernation,
+# plus the data drive (alphacrypt: /games, /external).
 #
 # btrfs layout on sysvg-root (top level, subvolid 5):
 #   @arch/...                         -> Arch (not touched)
@@ -8,6 +7,17 @@
 #   @vault, @cryptdata, @sbkeys       -> shared by both systems
 _:
 let
+  dataOpts = [
+    "discard=async"
+    "space_cache=v2"
+    "nofail" # a failed unlock must not block boot
+    "x-systemd.device-timeout=10s"
+  ];
+  data = name: {
+    device = "/dev/mapper/alphavg-alpha";
+    fsType = "btrfs";
+    options = [ "subvol=${name}" ] ++ dataOpts;
+  };
   sysRoot = "/dev/mapper/sysvg-root";
   btrfsOpts = [
     "compress=zstd:3"
@@ -48,6 +58,10 @@ in
     # Shared sbctl PKI (PK/KEK/db) — used by lanzaboote (boot.nix).
     "/var/lib/sbctl" = sub "@sbkeys";
 
+    # --- Data drive (alphacrypt -> alphavg/alpha, btrfs, no compression).
+    "/games" = data "@games";
+    "/external" = data "@vault"; # NOT the main @vault (that one is /vault)
+
     "/boot" = {
       device = "/dev/disk/by-partlabel/esp";
       fsType = "vfat";
@@ -57,6 +71,13 @@ in
       ];
     };
   };
+
+  # alphacrypt is not needed to boot: it is opened in stage 2 by
+  # systemd-cryptsetup-generator from /etc/crypttab, with the keyfile from the
+  # @cryptdata mount (the key itself stays outside the repo).
+  environment.etc.crypttab.text = ''
+    alphacrypt /dev/disk/by-partlabel/alphacrypt /etc/cryptsetup-keys.d/alphacrypt.key discard,nofail
+  '';
 
   # --- Swap and hibernation. The swap LV lives inside syscrypt, so it is
   # available in the initrd after the FIDO2 unlock; `resume=` is added to the
