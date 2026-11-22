@@ -1,11 +1,11 @@
-# Minimal GNOME desktop + Firefox, EN/RU keyboard layout switching.
+# Minimal GNOME desktop (session only, no GDM) + Firefox, EN/RU keyboard layout switching.
 { pkgs, ... }:
 {
   services.xserver.enable = true;
   services.xserver.xkb.layout = "us,ru";
   services.xserver.xkb.options = "grp:win_space_toggle";
 
-  services.displayManager.gdm.enable = true;
+  # The login screen is Dux Greeter, see greeter.nix.
   services.desktopManager.gnome.enable = true;
 
   # Trim the default GNOME app bundle down to a minimal set.
