@@ -26,6 +26,7 @@
       "steam-unwrapped"
       "steam-original"
       "steam-run"
+      "spotify"
     ];
   nix.settings.experimental-features = [
     "nix-command"
