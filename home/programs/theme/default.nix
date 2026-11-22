@@ -35,6 +35,7 @@ in
   # vars this writes ~/.icons/default/index.theme and Xresources, the places
   # sandboxed or old X11 clients actually look at.
   home.pointerCursor = {
+    enable = true;
     package = pkgs.bibata-cursors;
     name = "Bibata-Modern-Classic";
     size = 24;
