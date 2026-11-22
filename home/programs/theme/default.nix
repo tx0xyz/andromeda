@@ -24,17 +24,24 @@ in
       name = "adw-gtk3-dark";
       package = pkgs.adw-gtk3;
     };
-    cursorTheme = {
-      name = "Bibata-Modern-Classic";
-      package = pkgs.bibata-cursors;
-      size = 24;
-    };
     # DMS only themes GTK when gtk.css imports its generated colours.
     gtk3.extraCss = ''@import url("dank-colors.css");'';
     gtk4.extraCss = ''@import url("dank-colors.css");'';
   };
 
   dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+
+  # Cursor theme for GTK and for X11 apps (Steam, Wine, Java): besides the env
+  # vars this writes ~/.icons/default/index.theme and Xresources, the places
+  # sandboxed or old X11 clients actually look at.
+  home.pointerCursor = {
+    package = pkgs.bibata-cursors;
+    name = "Bibata-Modern-Classic";
+    size = 24;
+    gtk.enable = true;
+    x11.enable = true;
+    dotIcons.enable = true;
+  };
 
   home.packages = [
     qt6ct-kde
