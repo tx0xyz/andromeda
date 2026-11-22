@@ -33,5 +33,7 @@ in
     "Videos".source = link "/vault/Videos";
     ".thunderbird".source = link "/vault/AppData/ThunderBird";
     ".vscode".source = link "/vault/AppData/VSCode/dotdir";
+    ".config/vesktop".source = link "/vault/AppData/Vesktop";
+    ".local/share/TelegramDesktop".source = link "/vault/AppData/TelegramDesktop";
   };
 }
