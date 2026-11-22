@@ -509,6 +509,7 @@
   "terminalsAlwaysDark": true,
   "matugenTemplateNeovim": true,
   "enableU2f": true,
+  "greeterEnableU2f": false,
   "u2fMode": "and",
   "lockScreenSecurityKeyShortcutEnabled": true,
   "notificationPopupPosition": 3,
