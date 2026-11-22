@@ -8,7 +8,16 @@
   systemd.user.targets.hyprland-session = {
     description = "Hyprland compositor session";
     bindsTo = [ "graphical-session.target" ];
-    wants = [ "graphical-session-pre.target" ];
+    wants = [
+      "graphical-session-pre.target"
+      "xdg-desktop-autostart.target"
+    ];
     after = [ "graphical-session-pre.target" ];
+    # XDG autostart apps start once the session is up.
+    before = [ "xdg-desktop-autostart.target" ];
   };
+
+  # *.desktop files in /etc/xdg/autostart and ~/.config/autostart become user
+  # services through systemd-xdg-autostart-generator.
+  xdg.autostart.enable = true;
 }
