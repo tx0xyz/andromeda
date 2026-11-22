@@ -1,6 +1,6 @@
 # VR: WiVRn (OpenXR streaming to a standalone headset) with xrizer as the
 # OpenVR -> OpenXR translation layer, so SteamVR games run through WiVRn.
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   services.wivrn = {
     enable = true;
@@ -24,4 +24,9 @@
       };
     };
   };
+
+  # Make WiVRn the active OpenXR runtime for every OpenXR application (the
+  # dashboard can also do this per user in ~/.config/openxr).
+  environment.etc."xdg/openxr/1/active_runtime.json".source =
+    "${config.services.wivrn.package}/share/openxr/1/openxr_wivrn.json";
 }
