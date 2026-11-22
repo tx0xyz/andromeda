@@ -8,6 +8,7 @@ The machine runs NixOS from the flake in `/etc/nixos` (git repo, branch `master`
 - Run `nixos-rebuild dry-build --flake /etc/nixos#orion` before committing.
 - Never apply the configuration (`nh os switch`, `nixos-rebuild switch`, `boot`, `test`) unless the user explicitly asks.
 - Read the relevant skill (`nix-*`) before installing programs or editing the config.
+- Use a dedicated directory for a program with complex Nix configuration or separately configured plugins. Keep the program and its plugin modules together in that directory, not in sibling files at the top level.
 
 ## Hard limits
 - Never modify or delete the Arch subvolumes (`@arch/**`).
