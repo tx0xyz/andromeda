@@ -4,7 +4,9 @@
 # btrfs layout on sysvg-root (top level, subvolid 5):
 #   @arch/...                         -> Arch (not touched)
 #   @nixos/@root @nixos/@home @nixos/@config -> this system
-#   @vault, @cryptdata, @sbkeys, @shared -> shared by both systems
+#   @vault, @shared                   -> shared by both systems (@shared holds the
+#                                         sbctl PKI and the alphacrypt keyfile;
+#                                         @sbkeys, @cryptdata are unmounted backups)
 _:
 let
   dataOpts = [
@@ -30,6 +32,15 @@ let
     fsType = "btrfs";
     options = [ "subvol=${name}" ] ++ btrfsOpts;
   };
+  bind = path: {
+    device = path;
+    fsType = "none";
+    # Make the ordering after /var/lib/shared explicit.
+    options = [
+      "bind"
+      "x-systemd.requires-mounts-for=/var/lib/shared"
+    ];
+  };
 in
 {
   # --- LUKS: system drive, unlocked in the systemd initrd with the FIDO2 key
@@ -51,16 +62,17 @@ in
     "/etc/nixos" = sub "@nixos/@config";
     "/vault" = sub "@vault";
 
-    # Holds the keyfile for alphacrypt (future increment); must be mounted
-    # before it is opened.
-    "/etc/cryptsetup-keys.d" = sub "@cryptdata";
-
-    # Shared sbctl PKI (PK/KEK/db) — used by lanzaboote (boot.nix).
-    "/var/lib/sbctl" = sub "@sbkeys";
-
-    # System-level data shared with Arch (Bluetooth pairing keys, ...), kept out
-    # of /vault. Arch mounts the same subvolume at /var/lib/shared.
+    # System-level data shared with Arch (Bluetooth pairing keys, key material),
+    # kept out of /vault. Arch mounts the same subvolume at /var/lib/shared.
     "/var/lib/shared" = sub "@shared";
+
+    # Holds the keyfile for alphacrypt; must be mounted before it is opened.
+    # (The old @cryptdata subvolume is kept unmounted as a backup.)
+    "/etc/cryptsetup-keys.d" = bind "/var/lib/shared/cryptsetup-keys.d";
+
+    # Shared sbctl PKI (PK/KEK/db) — used by lanzaboote (boot.nix). The old
+    # @sbkeys subvolume is kept unmounted as a backup.
+    "/var/lib/sbctl" = bind "/var/lib/shared/sbctl";
 
     # --- Data drive (alphacrypt -> alphavg/alpha, btrfs, no compression).
     "/games" = data "@games";
@@ -78,7 +90,7 @@ in
 
   # alphacrypt is not needed to boot: it is opened in stage 2 by
   # systemd-cryptsetup-generator from /etc/crypttab, with the keyfile from the
-  # @cryptdata mount (the key itself stays outside the repo).
+  # /etc/cryptsetup-keys.d mount (the key itself stays outside the repo).
   environment.etc.crypttab.text = ''
     alphacrypt /dev/disk/by-partlabel/alphacrypt /etc/cryptsetup-keys.d/alphacrypt.key discard,nofail
   '';
