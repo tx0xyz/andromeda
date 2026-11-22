@@ -22,5 +22,4 @@
   # Trash, MTP and network locations in GTK file dialogs.
   services.gvfs.enable = true;
 
-  programs.firefox.enable = true;
 }
