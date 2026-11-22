@@ -1,15 +1,17 @@
-# DMS user config. Everything is declared in Nix except the Hyprland Lua files
-# DMS rewrites itself (binds, colors, layout, outputs, ...): they are only
-# seeded from ./hypr when missing and stay writable.
+# DMS user config is NOT managed by Nix: DMS rewrites these files itself
+# (settings UI, theming, keybind editor). They are only seeded from this
+# directory when missing and stay writable afterwards.
 { lib, ... }:
 {
-  xdg.configFile."dms/settings.json".source = ./settings.json;
-
-  home.activation.dmsHyprSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    dir="$HOME/.config/hypr/dms"
-    run mkdir -p "$dir"
-    for f in ${./hypr}/*.lua; do
-      [ -e "$dir/$(basename "$f")" ] || run install -m 644 "$f" "$dir/"
-    done
+  home.activation.dmsSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    seed() {
+      src="$1"; dst="$2"
+      run mkdir -p "$dst"
+      for f in "$src"/*; do
+        [ -e "$dst/$(basename "$f")" ] || run install -m 644 "$f" "$dst/"
+      done
+    }
+    seed ${./settings} "$HOME/.config/dms"
+    seed ${./hypr} "$HOME/.config/hypr/dms"
   '';
 }

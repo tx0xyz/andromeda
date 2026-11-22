@@ -28,6 +28,22 @@
       url = "github:duxlabs-dev/dux-shell/stable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    dms-plugin-registry = {
+      url = "github:duxlabs-dev/dux-plugin-registry";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    helium = {
+      url = "github:AlvaroParker/helium-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    hyprcapture = {
+      url = "github:gfhdhytghd/HyprCapture";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    hyprglass = {
+      url = "github:hyprnux/hyprglass/56714382e7ee6a46826bc8586f6d68b662c60c8a";
+      flake = false;
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";

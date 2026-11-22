@@ -1,17 +1,21 @@
 # Dux Modular Shell (DMS) from github:duxlabs-dev/dux-shell.
-# The user side lives in home/programs/dms/.
+# The user config (settings, Lua files) is mutable and lives outside Nix, see
+# home/programs/dms/.
 { inputs, ... }:
 {
-  imports = [ inputs.dms.nixosModules.default ];
+  imports = [
+    inputs.dms.nixosModules.default
+    inputs.dms-plugin-registry.nixosModules.default
+  ];
 
   programs.dank-material-shell = {
     enable = true;
     systemd = {
       enable = true;
       restartIfChanged = true;
+      # Only run inside Hyprland, not GNOME.
+      target = "hyprland-session.target";
     };
-    # Only run inside Hyprland, not GNOME.
-    systemd.target = "hyprland-session.target";
 
     enableSystemMonitoring = true;
     enableVPN = true;
@@ -19,7 +23,13 @@
     enableAudioWavelength = true;
     enableCalendarEvents = true;
 
-    # FIDO2 unlock for the lock screen (key registered with pamu2fcfg).
-    lockscreen.securityKey.enable = true;
+    plugins = {
+      wallpaperCarousel.enable = true;
+      # "Phone Connect"; needs KDE Connect below.
+      dankKDEConnect.enable = true;
+    };
   };
+
+  # Backend of the Phone Connect plugin (also opens the firewall ports).
+  programs.kdeconnect.enable = true;
 }
