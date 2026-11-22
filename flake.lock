@@ -53,6 +53,26 @@
         "type": "github"
       }
     },
+    "claude-code-proxy": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795259170,
+        "narHash": "sha256-7jOWEMFIqMLgarI234lG7h5gVAegbdEejHOYqYd/CbU=",
+        "owner": "raine",
+        "repo": "claude-code-proxy",
+        "rev": "436851f940ceb9cfa47972b95e3b7b0115a94d39",
+        "type": "github"
+      },
+      "original": {
+        "owner": "raine",
+        "repo": "claude-code-proxy",
+        "type": "github"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1793836618,
@@ -820,6 +840,7 @@
     "root": {
       "inputs": {
         "base46": "base46",
+        "claude-code-proxy": "claude-code-proxy",
         "dms": "dms",
         "dms-plugin-registry": "dms-plugin-registry",
         "flake-parts": "flake-parts",
