@@ -1,4 +1,4 @@
-# nh (nix helper) and nom (nix-output-monitor). nh picks nom up automatically
+# nh (nix helper), nom (nix-output-monitor) and nixfmt. nh picks nom up automatically
 # for prettier build output.
 { pkgs, ... }:
 {
@@ -7,5 +7,8 @@
     flake = "/etc/nixos"; # default flake for `nh os switch`
   };
 
-  environment.systemPackages = [ pkgs.nix-output-monitor ];
+  environment.systemPackages = [
+    pkgs.nix-output-monitor
+    pkgs.nixfmt
+  ];
 }
