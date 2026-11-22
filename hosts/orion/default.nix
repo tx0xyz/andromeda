@@ -1,12 +1,16 @@
-# Host orion: composition of modules and host-specific identity.
+# Host orion: host-specific hardware/storage + shared policy modules.
 _: {
   imports = [
-    ../../hardware-configuration.nix
-    ../../modules/hardware.nix
+    # Host-specific (unique to this physical machine).
+    ./hardware-configuration.nix
+    ./hardware.nix
+    ./storage.nix
+
+    # Shared across hosts.
     ../../modules/boot.nix
-    ../../modules/storage.nix
     ../../modules/network.nix
     ../../modules/users.nix
+    ../../modules/home.nix
   ];
 
   networking.hostName = "orion";
