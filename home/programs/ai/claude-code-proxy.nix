@@ -14,7 +14,10 @@ in
     Unit.Description = "Claude Code provider proxy";
     Service = {
       ExecStart = "${lib.getExe proxy} serve --no-monitor --port 18765";
-      Environment = "CCP_BIND_ADDRESS=127.0.0.1";
+      Environment = [
+        "CCP_BIND_ADDRESS=127.0.0.1"
+        "CCP_AUTO_REVIEW_MODEL=gpt-6-luna"
+      ];
       Restart = "on-failure";
       RestartSec = "5s";
     };
