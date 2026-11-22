@@ -15,6 +15,7 @@
   boot.loader.systemd-boot.enable = lib.mkForce false;
   boot.lanzaboote = {
     enable = true;
+    configurationLimit = 5;
     # Shared sbctl PKI (@shared, bound to /var/lib/sbctl via fileSystems in
     # storage.nix) — same keys as Arch, nothing copied into the repo or store.
     pkiBundle = "/var/lib/sbctl";
