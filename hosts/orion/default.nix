@@ -1,5 +1,5 @@
-# Host orion: host-specific hardware/storage + shared policy modules.
-{ lib, ... }:
+# Host orion: host-specific hardware/storage + auto-imported shared modules.
+{ lib, umport, ... }:
 {
   imports = [
     # Host-specific (unique to this physical machine).
@@ -7,13 +7,11 @@
     ./hardware.nix
     ./storage.nix
 
-    # Shared across hosts.
-    ../../modules/boot.nix
-    ../../modules/network.nix
-    ../../modules/users.nix
-    ../../modules/home.nix
-    ../../modules/desktop.nix
-  ];
+    # Home-manager wiring and per-user config (home/).
+    ../../home
+  ]
+  # Shared system policy: every .nix file under modules/ is imported.
+  ++ umport { path = ../../modules; };
 
   networking.hostName = "orion";
   networking.domain = "lan";
