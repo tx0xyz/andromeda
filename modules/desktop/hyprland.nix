@@ -1,5 +1,5 @@
 # Hyprland compositor, started from the Dux Greeter login screen.
-# The user config is generated in home/programs/hyprland.nix.
+# The user config is generated in home/programs/hyprland/default.nix.
 {
   programs.hyprland.enable = true;
 

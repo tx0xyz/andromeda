@@ -1,7 +1,7 @@
 # Services the Hyprland session needs that the GNOME desktop used to pull in.
 { pkgs, ... }:
 {
-  # Keyboard layouts (Hyprland sets its own kb_layout in home/programs/hyprland.nix).
+  # Keyboard layouts (Hyprland sets its own kb_layout in home/programs/hyprland/default.nix).
   services.xserver.xkb = {
     layout = "us,ru";
     options = "grp:win_space_toggle";
