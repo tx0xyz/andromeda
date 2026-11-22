@@ -19,7 +19,7 @@ hl.bind("SUPER + RETURN", hl.dsp.exec_cmd("kitty"), { description = "kitty" })
 hl.unbind("SUPER + ALT + L")
 hl.unbind("SUPER + Delete")
 hl.unbind("SUPER + X")
-hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("helium-browser"), { description = "Launch Helium Browser" })
+hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("helium"), { description = "Launch Helium Browser" })
 
 if hl.plugin.hyprcapture then
 	hl.unbind("SUPER + SHIFT + S")
