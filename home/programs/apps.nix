@@ -10,5 +10,6 @@
     pkgs.vesktop
     inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default
     pkgs.libreoffice
+    pkgs.kdePackages.ark
   ];
 }
