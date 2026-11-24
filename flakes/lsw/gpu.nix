@@ -12,6 +12,7 @@
   virtiofsd,
   libvirt,
   p7zip,
+  sdl3,
   capstone,
   cyrus_sasl,
   dtc,
@@ -137,7 +138,9 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   postFixup = ''
+    # DXVK loads libSDL3.so.0 at runtime for its SDL3 WSI.
     wrapProgram "$out/bin/lsw-qemu-system-x86_64" \
+      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ sdl3 ]} \
       --suffix XDG_DATA_DIRS : /run/opengl-driver/share
   '';
 
