@@ -796,6 +796,26 @@
         "type": "github"
       }
     },
+    "lsw": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "upstream": "upstream",
+        "vulkanHeaders": "vulkanHeaders",
+        "vulkanLoader": "vulkanLoader"
+      },
+      "locked": {
+        "lastModified": 1795493941,
+        "narHash": "sha256-ub4u14sMIleEaRgrAUwG1y41bXa6KZX458huN2r/ZWs=",
+        "path": "/vault/Projects/poc/linux-subsystem-windows-flake",
+        "type": "path"
+      },
+      "original": {
+        "path": "/vault/Projects/poc/linux-subsystem-windows-flake",
+        "type": "path"
+      }
+    },
     "mnw": {
       "locked": {
         "lastModified": 1784154424,
@@ -999,6 +1019,7 @@
         "hyprcapture": "hyprcapture",
         "hyprglass": "hyprglass",
         "lanzaboote": "lanzaboote",
+        "lsw": "lsw",
         "nixpkgs": "nixpkgs_2",
         "nvf": "nvf",
         "nypkgs": "nypkgs",
@@ -1116,6 +1137,25 @@
         "type": "github"
       }
     },
+    "upstream": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795461515,
+        "narHash": "sha256-oGF6rZyDL2IvPOtYIf4ozevfhqcCGtLAp8gI2p2ae1o=",
+        "ref": "master",
+        "rev": "d3f1d87466fbf9bfa1aa69345281e3f4fe02bf6e",
+        "revCount": 705,
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/acceleration3/linux-subsystem-windows.git"
+      },
+      "original": {
+        "ref": "master",
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/acceleration3/linux-subsystem-windows.git"
+      }
+    },
     "utils": {
       "inputs": {
         "systems": "systems"
@@ -1131,6 +1171,40 @@
       "original": {
         "owner": "numtide",
         "repo": "flake-utils",
+        "type": "github"
+      }
+    },
+    "vulkanHeaders": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1784251673,
+        "narHash": "sha256-tAYvYx/Mqvf/I177xmx7oLZVc7S7GK3MArY3i+FCYuw=",
+        "owner": "KhronosGroup",
+        "repo": "Vulkan-Headers",
+        "rev": "e3b1eec08173d6b825cd3ac88c885a63b621504a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "KhronosGroup",
+        "ref": "v1.4.357",
+        "repo": "Vulkan-Headers",
+        "type": "github"
+      }
+    },
+    "vulkanLoader": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1784263232,
+        "narHash": "sha256-sPv3pA/oclV75CuxsYeIAZ6zH3C6FPmhdI0+djxRExk=",
+        "owner": "KhronosGroup",
+        "repo": "Vulkan-Loader",
+        "rev": "5f157b62e333c63260d05d81bf66faa216ab0fb8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "KhronosGroup",
+        "ref": "v1.4.357",
+        "repo": "Vulkan-Loader",
         "type": "github"
       }
     },
