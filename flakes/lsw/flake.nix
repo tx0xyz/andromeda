@@ -152,6 +152,7 @@
                 with pkgs;
                 [
                   libvirt
+                  p7zip
                   qemu
                   virtiofsd
                 ]
