@@ -806,15 +806,14 @@
         "vulkanLoader": "vulkanLoader"
       },
       "locked": {
-        "lastModified": 1795493941,
-        "narHash": "sha256-ub4u14sMIleEaRgrAUwG1y41bXa6KZX458huN2r/ZWs=",
-        "path": "/vault/Projects/poc/linux-subsystem-windows-flake",
+        "path": "./flakes/lsw",
         "type": "path"
       },
       "original": {
-        "path": "/vault/Projects/poc/linux-subsystem-windows-flake",
+        "path": "./flakes/lsw",
         "type": "path"
-      }
+      },
+      "parent": []
     },
     "mnw": {
       "locked": {

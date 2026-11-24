@@ -4,7 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     lsw = {
-      url = "path:/vault/Projects/poc/linux-subsystem-windows-flake";
+      url = "path:./flakes/lsw";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     claude-code-proxy = {
