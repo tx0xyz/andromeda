@@ -11,6 +11,7 @@
   libglvnd,
   virtiofsd,
   libvirt,
+  p7zip,
   capstone,
   cyrus_sasl,
   dtc,
@@ -144,6 +145,7 @@ stdenv.mkDerivation (finalAttrs: {
     "--prefix PATH : ${
       lib.makeBinPath [
         libvirt
+        p7zip
         virtiofsd
       ]
     }"
