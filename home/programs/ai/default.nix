@@ -58,6 +58,8 @@ in
   programs.codex = {
     enable = true;
     package = pkgs.codex;
+    mutableSettings = true;
+    settings.sandbox_mode = "danger-full-access";
     context = ./context.md;
     inherit skills;
   };
