@@ -158,10 +158,10 @@ in {
         go.enable = true;
         python = {
           enable = true;
-          format.type = ["isort"];
+          format.type = ["ruff"];
           lsp = {
             enable = true;
-            servers = ["basedpyright"];
+            servers = ["ruff"];
           };
         };
         typescript.enable = true;
