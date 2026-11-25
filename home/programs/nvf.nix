@@ -6,8 +6,7 @@
   lib,
   pkgs,
   ...
-}:
-let
+}: let
   mkLua = lib.generators.mkLuaInline;
   telescope = fn: "function() require('telescope.builtin').${fn}() end";
   nmap = key: action: desc: {
@@ -15,12 +14,10 @@ let
     inherit key action desc;
     silent = true;
   };
-  nlua =
-    key: action: desc:
-    (nmap key action desc) // { lua = true; };
-in
-{
-  imports = [ inputs.nvf.homeModules.default ];
+  nlua = key: action: desc:
+    (nmap key action desc) // {lua = true;};
+in {
+  imports = [inputs.nvf.homeModules.default];
 
   programs.nvf = {
     enable = true;
@@ -71,7 +68,7 @@ in
       # Colors come from DMS: it writes ~/.config/nvim/colors/dms.lua and
       # lua/lualine/themes/dms.lua, which need the duxlabs-dev/base46 plugin.
       # nvf runs as NVIM_APPNAME=nvf, so DMS's ~/.config/nvim is added explicitly.
-      additionalRuntimePaths = [ "${config.home.homeDirectory}/.config/nvim" ];
+      additionalRuntimePaths = ["${config.home.homeDirectory}/.config/nvim"];
 
       luaConfigRC.theme = ''
         local ok = pcall(vim.cmd.colorscheme, "dms")
@@ -125,7 +122,7 @@ in
 
       autocmds = [
         {
-          event = [ "TextYankPost" ];
+          event = ["TextYankPost"];
           desc = "Highlight when yanking (copying) text";
           callback = mkLua "function() vim.hl.on_yank() end";
         }
@@ -161,7 +158,11 @@ in
         go.enable = true;
         python = {
           enable = true;
-          format.type = [ "isort" ];
+          format.type = ["isort"];
+          lsp = {
+            enable = true;
+            servers = ["basedpyright"];
+          };
         };
         typescript.enable = true;
         lua.enable = true;
