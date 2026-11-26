@@ -33,6 +33,8 @@
       "vscode"
       "code"
       "android-studio"
+      "antigravity-cli"
+      "antigravity-ide"
     ];
   nix.settings.experimental-features = [
     "nix-command"
