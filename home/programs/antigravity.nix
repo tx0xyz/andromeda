@@ -4,6 +4,6 @@
 
   programs.antigravity = {
     enable = true;
-    package = pkgs.antigravity-ide;
+    package = pkgs.antigravity-ide.fhs;
   };
 }
