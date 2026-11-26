@@ -31,6 +31,7 @@
       "steam-run"
       "spotify"
       "vscode"
+      "code"
       "android-studio"
     ];
   nix.settings.experimental-features = [
