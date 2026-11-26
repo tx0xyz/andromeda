@@ -14,6 +14,9 @@ let
     ignore private-bin
     ignore private-etc
 
+    # Native Wayland (Ozone) via the nixpkgs wrapper's NIXOS_OZONE_WL hook.
+    env NIXOS_OZONE_WL=1
+
     # Session bus: filtered (see dbus-user.own/talk in the stock profile).
     dbus-user filter
     dbus-user.own org.mpris.MediaPlayer2.spotify
@@ -25,14 +28,6 @@ let
     # No system bus.
     dbus-system none
   '';
-  # Native Wayland (Ozone) instead of XWayland: the package drops DISPLAY when
-  # NIXOS_OZONE_WL=1, and CEF needs the Ozone flags.
-  spotify-wayland = pkgs.writeShellScript "spotify-wayland" ''
-    export NIXOS_OZONE_WL=1
-    exec ${lib.getBin pkgs.spotify}/bin/spotify \
-      --enable-features=UseOzonePlatform,WaylandWindowDecorations \
-      --ozone-platform=wayland "$@"
-  '';
 in
 {
   environment.systemPackages = [ pkgs.spotify ];
@@ -41,7 +36,7 @@ in
   programs.firejail = {
     enable = true;
     wrappedBinaries.spotify = {
-      executable = spotify-wayland;
+      executable = "${lib.getBin pkgs.spotify}/bin/spotify";
       desktop = "${pkgs.spotify}/share/applications/spotify.desktop";
       inherit profile;
     };
