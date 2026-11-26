@@ -23,7 +23,8 @@ let
       jqOperation = ''
         ${builtins.toJSON keyPath} as $key
         | ($dynamic | getpath($key) // []) as $existing
-        | $dynamic | setpath($key; $existing + ($static - $existing))
+        | ($existing + ($static - $existing)) as $rules
+        | $dynamic * (reduce ($key | reverse[]) as $part ($rules; {($part): .}))
       '';
     };
 in
