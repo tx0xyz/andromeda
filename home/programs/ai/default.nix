@@ -12,6 +12,7 @@ in {
   programs.antigravity-cli = {
     enable = true;
     context.GEMINI = ./context.md;
+    inherit skills;
   };
   programs.codex = {
     enable = true;
