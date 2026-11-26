@@ -30,6 +30,7 @@
       "steam-original"
       "steam-run"
       "spotify"
+      "google-chrome"
       "vscode"
       "code"
       "android-studio"
