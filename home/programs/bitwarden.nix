@@ -3,6 +3,12 @@
 {
   home.packages = [ pkgs.bitwarden-desktop ];
 
-  # Use Bitwarden's agent instead of the GNOME one (disabled in modules/).
-  home.sessionVariables.SSH_AUTH_SOCK = "$HOME/.bitwarden-ssh-agent.sock";
+  # Use Bitwarden's agent instead of the GNOME one (disabled in modules/),
+  # but preserve any existing SSH_AUTH_SOCK (e.g. forwarded over SSH).
+  systemd.user.sessionVariables.SSH_AUTH_SOCK = "%h/.bitwarden-ssh-agent.sock";
+  programs.fish.shellInit = ''
+    if not set -q SSH_AUTH_SOCK
+      set -gx SSH_AUTH_SOCK "$HOME/.bitwarden-ssh-agent.sock"
+    end
+  '';
 }
