@@ -6,13 +6,17 @@
 }:
 let
   # The terminal sandbox needs the NixOS loader and profile executables after pivot_root,
-  # plus unsandboxed allow rules for routine NixOS inspection/dry-build and local Git commands
-  # that require the Nix daemon socket or writable .git metadata.
+  # read-write access to the Nix daemon socket and Nix cache so `nix` works inside the sandbox,
+  # plus unsandboxed allow rules for routine NixOS/Git commands that need network or writable .git.
   sandboxPermissions = (pkgs.formats.json { }).generate "antigravity-sandbox-permissions.json" [
     "read_file(/nix/store/)"
     "read_file(/run/current-system/sw/)"
+    "write_file(/nix/var/nix/daemon-socket/)"
+    "write_file(${config.home.homeDirectory}/.cache/nix/)"
     "unsandboxed(nix eval)"
     "unsandboxed(nix search)"
+    "unsandboxed(nix develop)"
+    "unsandboxed(nix build)"
     "unsandboxed(nixos-option)"
     "unsandboxed(nixos-rebuild dry-build)"
     "unsandboxed(nh search)"
