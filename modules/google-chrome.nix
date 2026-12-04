@@ -5,6 +5,21 @@
 { lib, pkgs, ... }:
 let
   profile = pkgs.writeText "google-chrome.profile" ''
+    # ChatGPT Chrome integration: allow Chrome to execute the native messaging
+    # host (com.openai.codexextension) installed by ChatGPT under ~/.codex or
+    # ~/.cache/chatgpt while keeping both directories read-only to Chrome.
+    ignore private-cache
+    ignore noexec ''${HOME}
+
+    noblacklist ''${HOME}/.codex/plugins/cache
+    noblacklist ''${HOME}/.cache/chatgpt
+    mkdir ''${HOME}/.codex/plugins/cache
+    mkdir ''${HOME}/.cache/chatgpt
+    whitelist ''${HOME}/.codex/plugins/cache
+    whitelist ''${HOME}/.cache/chatgpt
+    read-only ''${HOME}/.codex/plugins/cache
+    read-only ''${HOME}/.cache/chatgpt
+
     include ${pkgs.firejail}/etc/firejail/google-chrome.profile
 
     # Native Wayland (Ozone) via the nixpkgs wrapper's NIXOS_OZONE_WL hook.
