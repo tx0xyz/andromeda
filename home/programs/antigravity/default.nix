@@ -46,11 +46,6 @@ let
     };
 in
 {
-  programs.antigravity = {
-    enable = true;
-    package = pkgs.antigravity-ide.fhs;
-  };
-
   home.activation.antigravitySandboxReads = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     ${mergeSandboxPermissions "antigravity-cli/settings.json" [
       "permissions"
