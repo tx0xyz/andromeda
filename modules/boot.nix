@@ -51,6 +51,11 @@
     "loglevel=3"
   ];
 
+  boot.tmp = {
+    useTmpfs = true;
+    tmpfsSize = "50%";
+  };
+
   environment.systemPackages = [
     pkgs.sbctl
     pkgs.efibootmgr
