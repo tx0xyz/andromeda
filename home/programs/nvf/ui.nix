@@ -1,10 +1,47 @@
 # Neovim UI, navigation, git integration, and utility plugins.
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
+let
+  hasTheme = osConfig.andromeda.profiles.desktop.enable && osConfig.andromeda.theme.image != null;
+in
 {
   programs.nvf.settings.vim = {
+    theme = lib.mkIf hasTheme {
+      enable = true;
+      name = "base16";
+      base16-colors = {
+        inherit (config.lib.stylix.colors.withHashtag)
+          base00
+          base01
+          base02
+          base03
+          base04
+          base05
+          base06
+          base07
+          base08
+          base09
+          base0A
+          base0B
+          base0C
+          base0D
+          base0E
+          base0F
+          ;
+      };
+    };
+
     telescope.enable = true;
     filetree.neo-tree.enable = true;
-    statusline.lualine.enable = true;
+    statusline.lualine = {
+      enable = true;
+      setupOpts.options.theme = lib.mkIf hasTheme "base16";
+    };
     tabline.nvimBufferline.enable = true;
 
     git.gitsigns = {

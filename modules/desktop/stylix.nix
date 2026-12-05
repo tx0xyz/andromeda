@@ -149,6 +149,9 @@ in
           zen-browser.enable = false;
           # Keep custom MangoHud overlay layout and colors.
           mangohud.enable = false;
+          # Styled directly in home/programs/nvf/ui.nix to avoid Stylix's
+          # deprecated `vim.statusline.lualine.theme` option warning.
+          nvf.enable = false;
         };
       }
     ];
