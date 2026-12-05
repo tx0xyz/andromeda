@@ -20,6 +20,9 @@ in
     lib.optionals profiles.desktop.enable [
       "vscode"
       "code"
+      "vscode-extension-MS-python-vscode-pylance"
+      "vscode-extension-ms-vscode-remote-remote-ssh"
+      "vscode-extension-ms-vscode-remote-remote-containers"
     ]
     ++ lib.optionals profiles.ai.enable [
       "antigravity-acp"
