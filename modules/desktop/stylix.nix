@@ -166,8 +166,6 @@ in
         stylix.targets = {
           # Hyprland uses a Lua config (home/programs/hyprland/colors.nix).
           hyprland.enable = false;
-          # Profiles/extensions live in /vault/AppData; do not write through symlinks.
-          vscode.enable = false;
           zen-browser.enable = false;
           # Keep custom MangoHud overlay layout and colors.
           mangohud.enable = false;
