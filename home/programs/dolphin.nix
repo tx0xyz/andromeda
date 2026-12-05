@@ -1,8 +1,9 @@
-# Dolphin settings (from Arch), applied key by key with kwriteconfig6 so the
-# files stay writable for the apps. The package is installed in apps.nix.
+# Dolphin file manager and settings (from Arch), applied key by key with
+# kwriteconfig6 so the files stay writable for the apps.
 { pkgs, ... }:
 {
   home.packages = [
+    pkgs.kdePackages.dolphin
     # Thumbnails and protocols Dolphin uses for previews, trash, MTP, etc.
     pkgs.kdePackages.kio-extras
     pkgs.kdePackages.ffmpegthumbs
