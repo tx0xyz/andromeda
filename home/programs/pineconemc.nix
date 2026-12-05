@@ -1,3 +1,5 @@
+# PineconeMC (ElyPrismLauncher fork) with declarative settings merged via crudini
+# and portable instance storage path driven by andromeda.gaming.gamesDir.
 {
   config,
   lib,
@@ -5,10 +7,35 @@
   pkgs,
   ...
 }:
+let
+  gamesDir = osConfig.andromeda.gaming.gamesDir;
+  dataDir = "${config.xdg.dataHome}/ElyPrismLauncher";
+  cfgFile = "${dataDir}/elyprismlauncher.cfg";
+  instancesDir = if gamesDir != null then "${gamesDir}/minecraft/instances" else "instances";
+
+  iniFormat = pkgs.formats.ini { };
+  staticCfg = iniFormat.generate "pineconemc-static.cfg" {
+    General = {
+      ApplicationTheme = "system";
+      IconTheme = "pe_colored";
+      AutomaticJavaDownload = false;
+      AutomaticJavaSwitch = true;
+      GarbageCollectorPreset = "ZGC";
+      MinMemAlloc = 512;
+      MaxMemAlloc = 10240;
+      InstanceDir = instancesDir;
+    };
+  };
+in
 lib.mkIf osConfig.andromeda.profiles.gaming.enable {
   home.packages = [ pkgs.pineconemc ];
 
-  # Share the existing ElyPrismLauncher data with Arch (PineconeMC uses the same directory).
-  home.file.".local/share/ElyPrismLauncher".source =
-    config.lib.file.mkOutOfStoreSymlink "/games/minecraft/ElyPrismLauncher";
+  home.activation.pineconemcConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run mkdir -p ${lib.escapeShellArg dataDir}
+    ${lib.optionalString (gamesDir != null) ''
+      run mkdir -p ${lib.escapeShellArg instancesDir}
+    ''}
+    [ -e ${lib.escapeShellArg cfgFile} ] || printf '[General]\n' > ${lib.escapeShellArg cfgFile}
+    run ${lib.getExe pkgs.crudini} --merge --ini-options=nospace ${lib.escapeShellArg cfgFile} < ${staticCfg}
+  '';
 }
