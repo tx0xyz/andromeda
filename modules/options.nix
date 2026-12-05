@@ -47,7 +47,7 @@ in
       desktop.enable = mkEnableOption "Hyprland + DMS desktop environment and GUI apps";
       gaming.enable = mkEnableOption "Steam, Gamemode, MangoHud, Heroic, PineconeMC";
       vr.enable = mkEnableOption "WiVRn OpenXR VR streaming";
-      ai.enable = mkEnableOption "AI coding agents (Antigravity, Codex, Pi, T3 Code)";
+      ai.enable = mkEnableOption "AI coding agents (Antigravity, Codex, T3 Code)";
       docker.enable = mkEnableOption "Docker daemon";
       lsw.enable = mkEnableOption "LSW Windows VM and libvirtd";
       android.enable = mkEnableOption "Android Studio and SDK";
