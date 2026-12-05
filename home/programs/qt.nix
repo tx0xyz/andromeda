@@ -14,7 +14,9 @@ let
   hex = name: "#${c.${name}}";
   rgb = name: "${c."${name}-rgb-r"},${c."${name}-rgb-g"},${c."${name}-rgb-b"}";
 
-  # Map Stylix Base16 slots to DMS Material 3 semantic roles.
+  # Map Stylix Base16 slots to Material 3 UI roles.
+  # Avoid ANSI terminal accents (base0C cyan / base0E magenta) for UI highlights
+  # and containers — keep surfaces and primary accent cohesive with the wallpaper.
   m3 = {
     background = "base00";
     surface = "base00";
@@ -28,10 +30,10 @@ let
     on_surface_variant = "base04";
     primary = "base0D";
     on_primary = "base00";
-    primary_container = "base0C";
-    secondary = "base0E";
-    on_secondary = "base00";
-    tertiary = "base0B";
+    primary_container = "base02";
+    secondary = "base02";
+    on_secondary = "base05";
+    tertiary = "base0D";
     error = "base08";
   };
 
@@ -54,8 +56,8 @@ let
     (h "shadow")
     (h "primary")
     (h "on_primary")
-    (h "secondary")
-    (h "secondary")
+    (h "primary")
+    (h "on_surface_variant")
     (h "surface_container_low")
     (h "surface")
     (h "surface")
@@ -102,8 +104,8 @@ let
     (h "shadow")
     (h "secondary")
     (h "on_secondary")
-    (h "secondary")
-    (h "secondary")
+    (h "primary")
+    (h "on_surface_variant")
     (h "surface_container_low")
     (h "surface")
     (h "surface")
@@ -125,12 +127,12 @@ let
       DecorationHover = r "primary";
       ForegroundActive = r fgActive;
       ForegroundInactive = r "on_surface_variant";
-      ForegroundLink = r "tertiary";
+      ForegroundLink = r "primary";
       ForegroundNegative = r "error";
-      ForegroundNeutral = r "secondary";
+      ForegroundNeutral = rgb "base0A";
       ForegroundNormal = r fg;
-      ForegroundPositive = r "tertiary";
-      ForegroundVisited = r "secondary";
+      ForegroundPositive = rgb "base0B";
+      ForegroundVisited = r "on_surface_variant";
     };
 
   # Shared KDE color sections (exact DMS kcolorscheme.colors / qtct-colors.conf layout).
