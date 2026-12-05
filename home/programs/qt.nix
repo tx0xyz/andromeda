@@ -263,6 +263,10 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     qt6ctSettings = qtctCommon;
   };
 
+  # Home Manager's qtct platformTheme defaults QT_QPA_PLATFORMTHEME to "qt5ct",
+  # which Qt6 background workers (e.g. kioworker / directorythumbnail) ignore.
+  home.sessionVariables.QT_QPA_PLATFORMTHEME = lib.mkForce "qt6ct";
+
   xdg.configFile = lib.mkIf hasTheme {
     "qt5ct/colors/stylix.conf".source = qtctColorSchemeFile;
     "qt6ct/colors/stylix.conf".source = qtctColorSchemeFile;
