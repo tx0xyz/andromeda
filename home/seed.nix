@@ -14,7 +14,7 @@ let
     in
     ''
       run mkdir -p "$(dirname "${dst}")"
-      [ -e "${dst}" ] || run install -m 644 ${lib.escapeShellArg (toString src)} "${dst}"
+      [ -e "${dst}" ] || run install -m 644 ${lib.escapeShellArg "${src}"} "${dst}"
     ''
   ) cfg.files;
 
@@ -25,7 +25,8 @@ let
     in
     ''
       run mkdir -p "${dst}"
-      for f in ${lib.escapeShellArg (toString src)}/*; do
+      for f in ${lib.escapeShellArg "${src}"}/*; do
+        [ -e "$f" ] || continue
         [ -e "${dst}/$(basename "$f")" ] || run install -m 644 "$f" "${dst}/"
       done
     ''
