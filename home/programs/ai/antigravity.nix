@@ -1,4 +1,4 @@
-# Antigravity CLI package and declarative terminal sandbox permission rules.
+# Antigravity CLI, Antigravity App (antigravity-hub), and declarative terminal sandbox permission rules.
 {
   config,
   lib,
@@ -49,6 +49,10 @@ let
 in
 lib.mkIf osConfig.andromeda.profiles.ai.enable {
   programs.antigravity-cli.enable = true;
+
+  home.packages = lib.optionals osConfig.andromeda.profiles.desktop.enable [
+    pkgs.antigravity-hub
+  ];
 
   home.activation.antigravitySandboxReads = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     ${mergeSandboxPermissions "antigravity-cli/settings.json" [
