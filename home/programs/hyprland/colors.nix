@@ -8,7 +8,7 @@
 let
   c = config.lib.stylix.colors;
 in
-lib.mkIf (osConfig.andromeda.profiles.desktop.enable && osConfig.andromeda.theme.image != null) {
+lib.mkIf osConfig.andromeda.theme.enable {
   xdg.configFile."hypr/nix/colors.lua".text = ''
     -- Generated from Nix (home/programs/hyprland/colors.nix); do not edit.
     hl.config({
@@ -35,19 +35,5 @@ lib.mkIf (osConfig.andromeda.profiles.desktop.enable && osConfig.andromeda.theme
         },
       },
     })
-
-    local function themed(key, value)
-      local ok, current = pcall(hl.get_config, key)
-      if ok and current ~= nil then
-        hl.config({ [key] = value })
-      end
-    end
-
-    themed("decoration.glow.color", "rgba(${c.base0D}ee)")
-    themed("decoration.glow.color_inactive", "rgba(${c.base03}ee)")
-    themed("decoration.blur.acrylic.tint", "rgba(${c.base0D}14)")
-    themed("decoration.blur.aurora.color1", "rgba(${c.base0D}29)")
-    themed("decoration.blur.aurora.color2", "rgba(${c.base0E}7a)")
-    themed("decoration.blur.fluid_jar.color", "rgba(${c.base0D}cc)")
   '';
 }

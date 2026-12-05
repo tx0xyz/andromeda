@@ -5,7 +5,7 @@
   ...
 }:
 let
-  hasTheme = osConfig.andromeda.profiles.desktop.enable && osConfig.andromeda.theme.image != null;
+  hasTheme = osConfig.andromeda.theme.enable;
 in
 {
   programs.yazi = {
