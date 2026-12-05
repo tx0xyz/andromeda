@@ -1,7 +1,7 @@
-# GTK (adw-gtk3), Qt (qt6ct + Darkly) and KDE look. The colours are written by
-# DMS (matugen) at runtime, so the files it edits are seeded once and stay
-# writable: qt6ct.conf and kdeglobals.
+# GTK (adw-gtk3), Qt (qt6ct + Darkly) and KDE look. Colours are updated by DMS
+# (matugen) at runtime in DankMatugen.colors and kdeglobals.
 {
+  config,
   lib,
   osConfig,
   pkgs,
@@ -55,9 +55,38 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   ];
   home.sessionVariables.QT_QPA_PLATFORMTHEME = "qt6ct";
 
-  andromeda.seed.files.".config/qt6ct/qt6ct.conf" = ./qt6ct.conf;
+  xdg.configFile."qt6ct/qt6ct.conf".text = ''
+    [Appearance]
+    color_scheme_path=${config.home.homeDirectory}/.local/share/color-schemes/DankMatugen.colors
+    custom_palette=true
+    standard_dialogs=default
+    style=Darkly
 
-  home.activation.themeSeed = lib.hm.dag.entryAfter [ "writeBoundary" "andromedaSeed" ] ''
+    [Fonts]
+    fixed="JetBrainsMono Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0"
+    general="JetBrainsMono Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0"
+
+    [Interface]
+    activate_item_on_single_click=1
+    buttonbox_layout=2
+    cursor_flash_time=1000
+    dialog_buttons_have_icons=1
+    double_click_interval=400
+    gui_effects=@Invalid()
+    keyboard_scheme=2
+    menus_have_icons=true
+    show_shortcuts_in_context_menus=true
+    stylesheets=@Invalid()
+    toolbutton_style=4
+    underline_shortcut=1
+    wheel_scroll_lines=3
+
+    [Troubleshooting]
+    force_raster_widgets=1
+    ignored_applications=@Invalid()
+  '';
+
+  home.activation.themeSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run mkdir -p "$HOME/.config/qt6ct/colors"
 
     # kdeglobals in the KDE colour-scheme format; DMS switches it afterwards
