@@ -6,6 +6,8 @@
   ...
 }:
 let
+  enableHyprglass = false;
+
   # hyprglass main follows Hyprland development; releases are pinned in its
   # hyprpm.toml ("hyprland X -> hyprglass vY"). Pick the pin that matches the
   # Hyprland in nixpkgs so a system update keeps working, and fall back to main
@@ -72,8 +74,11 @@ in
 
   xdg.configFile."hypr/nix/plugins.lua".text = ''
     -- Generated from Nix (home/programs/hyprland/plugins.nix); do not edit.
-    hl.plugin.load("${hyprglass}/lib/libhyprglass.so")
     hl.plugin.load("${hyprcapture}/lib/libhyprcapture.so")
+  ''
+  + lib.optionalString enableHyprglass ''
+
+    hl.plugin.load("${hyprglass}/lib/libhyprglass.so")
 
     if hl.plugin.hyprglass then
       local hg = hl.plugin.hyprglass
