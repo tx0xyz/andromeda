@@ -1,17 +1,7 @@
-{ inputs, lib, ... }:
-let
-  skillDir = ../ai/skills;
-  skills = lib.filterAttrs (_: type: type == "directory") (builtins.readDir skillDir);
-in
+{ inputs, ... }:
 {
   imports = [ inputs.pi.homeModules.default ];
   programs.pi.coding-agent.enable = true;
 
-  home.file =
-    lib.mapAttrs' (
-      name: _: lib.nameValuePair ".pi/agent/skills/${name}" { source = skillDir + "/${name}"; }
-    ) skills
-    // {
-      ".pi/agent/AGENTS.md".source = ../ai/context.md;
-    };
+  home.file.".pi/agent/AGENTS.md".source = ../ai/context.md;
 }
