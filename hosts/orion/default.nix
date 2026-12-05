@@ -61,8 +61,8 @@
         hires-scroll-mode = "false";
         hires-smooth-invert = "false";
         hires-smooth-resolution = "false";
-        scroll-ratchet = "2";
-        smart-shift = "10";
+        scroll-ratchet = "Ratcheted";
+        smart-shift = "50";
         thumb-scroll-invert = "false";
         thumb-scroll-mode = "false";
       };
