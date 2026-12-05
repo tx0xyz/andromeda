@@ -25,7 +25,7 @@
 
       enableSystemMonitoring = true;
       enableVPN = true;
-      enableDynamicTheming = true;
+      enableDynamicTheming = false;
       enableAudioWavelength = true;
       enableCalendarEvents = true;
 

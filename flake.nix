@@ -48,10 +48,6 @@
       url = "github:hyprnux/hyprglass";
       flake = false;
     };
-    base46 = {
-      url = "github:duxlabs-dev/base46";
-      flake = false;
-    };
     google-sans-flex = {
       url = "github:end-4/google-sans-flex";
       flake = false;

@@ -105,22 +105,6 @@
         "type": "github"
       }
     },
-    "base46": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1792787261,
-        "narHash": "sha256-B/S9RO+WvAz6A+3PbxThE+uvXpFS0ogMTt9KoXyNi/o=",
-        "owner": "duxlabs-dev",
-        "repo": "base46",
-        "rev": "b3beb806e1a5de9ea883b9968274dd908a50ce94",
-        "type": "github"
-      },
-      "original": {
-        "owner": "duxlabs-dev",
-        "repo": "base46",
-        "type": "github"
-      }
-    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -1152,7 +1136,6 @@
     },
     "root": {
       "inputs": {
-        "base46": "base46",
         "dms": "dms",
         "dms-plugin-registry": "dms-plugin-registry",
         "flake-parts": "flake-parts",
