@@ -44,8 +44,7 @@ lib.mkIf config.andromeda.profiles.solaar.enable {
     wantedBy = [ "multi-user.target" ];
     after = [ "systemd-udev-settle.service" ];
     serviceConfig = {
-      # Non-blocking so switch-to-configuration does not wait on HID++ probes.
-      Type = "simple";
+      Type = "oneshot";
       ExecStart = pkgs.writeShellScript "solaar-apply-config" ''
         set -u
         online="$(${solaarBin} show 2>/dev/null || true)"
