@@ -1,29 +1,15 @@
-# System fonts: the set from Arch that is available in nixpkgs, plus Google
-# Sans Flex (the UI font of the DMS/Qt setup, not in nixpkgs).
+# System fonts and fontconfig defaults (Inter for UI with full Cyrillic support,
+# JetBrainsMono Nerd Font for monospace).
 {
   config,
-  inputs,
   lib,
   pkgs,
   ...
 }:
-let
-  google-sans-flex = pkgs.stdenvNoCC.mkDerivation {
-    pname = "google-sans-flex";
-    version = "git";
-    src = inputs.google-sans-flex;
-    dontBuild = true;
-    installPhase = ''
-      runHook preInstall
-      install -Dm444 -t $out/share/fonts/truetype *.ttf
-      runHook postInstall
-    '';
-    meta.license = pkgs.lib.licenses.ofl;
-  };
-in
 lib.mkIf config.andromeda.profiles.desktop.enable {
   fonts = {
     packages = [
+      pkgs.inter
       pkgs.noto-fonts
       pkgs.noto-fonts-cjk-sans
       pkgs.noto-fonts-cjk-serif
@@ -40,13 +26,12 @@ lib.mkIf config.andromeda.profiles.desktop.enable {
       pkgs.material-symbols
       pkgs.nerd-fonts.jetbrains-mono
       pkgs.nerd-fonts.fira-code
-      google-sans-flex
     ];
 
     fontconfig = {
       defaultFonts = {
         sansSerif = [
-          "Google Sans Flex"
+          "Inter"
           "Noto Sans"
         ];
         monospace = [ "JetBrainsMono Nerd Font" ];

@@ -12,19 +12,6 @@ let
   theme = config.andromeda.theme;
   enabled = desktopEnabled && theme.image != null;
 
-  google-sans-flex = pkgs.stdenvNoCC.mkDerivation {
-    pname = "google-sans-flex";
-    version = "git";
-    src = inputs.google-sans-flex;
-    dontBuild = true;
-    installPhase = ''
-      runHook preInstall
-      install -Dm444 -t $out/share/fonts/truetype *.ttf
-      runHook postInstall
-    '';
-    meta.license = lib.licenses.ofl;
-  };
-
   matugenPaletteFile =
     pkgs.runCommand "matugen-palette.json"
       {
@@ -206,8 +193,8 @@ in
 
       fonts = {
         sansSerif = {
-          package = google-sans-flex;
-          name = "Google Sans Flex";
+          package = pkgs.inter;
+          name = "Inter";
         };
         serif = {
           package = pkgs.noto-fonts;
