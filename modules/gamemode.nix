@@ -1,4 +1,4 @@
-# Used by Lutris games (`gamemode: true` in their configs).
+# Used by games (Steam, Heroic).
 { config, lib, ... }:
 lib.mkIf config.andromeda.profiles.gaming.enable {
   programs.gamemode.enable = true;
