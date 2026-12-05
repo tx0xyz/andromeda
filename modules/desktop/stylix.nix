@@ -172,6 +172,9 @@ in
           # Styled directly in home/programs/nvf/ui.nix to avoid Stylix's
           # deprecated `vim.statusline.lualine.theme` option warning.
           nvf.enable = false;
+          # Managed in home/programs/qt.nix using Darkly + Stylix palette
+          # (Stylix's default qt target uses Kvantum and leaves qt6ct color_scheme_path unset).
+          qt.enable = false;
         };
       }
     ];
