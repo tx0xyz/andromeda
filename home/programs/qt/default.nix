@@ -32,7 +32,7 @@ let
   r = role: m3.${role}.rgb;
 
   monoFont = if hasTheme then config.stylix.fonts.monospace.name else "JetBrainsMono Nerd Font";
-  sansFont = if hasTheme then config.stylix.fonts.sansSerif.name else "Google Sans Flex";
+  sansFont = if hasTheme then config.stylix.fonts.sansSerif.name else "Inter";
   appFontSize = toString (if hasTheme then config.stylix.fonts.sizes.applications else 12);
 
   # Exact DMS qtct-colors.conf [ColorScheme] 21-role lists (for qt5ct fallback).

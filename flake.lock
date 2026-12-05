@@ -413,22 +413,6 @@
         "type": "gitlab"
       }
     },
-    "google-sans-flex": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1763459024,
-        "narHash": "sha256-HMAS0L/Tsqyl1xI16cyIzg9LEb6Dyq91JY4wqFQV9Vs=",
-        "owner": "end-4",
-        "repo": "google-sans-flex",
-        "rev": "251aa5abd30496368f634e54ce2a508fe5a2fdfa",
-        "type": "github"
-      },
-      "original": {
-        "owner": "end-4",
-        "repo": "google-sans-flex",
-        "type": "github"
-      }
-    },
     "helium": {
       "inputs": {
         "nixpkgs": [
@@ -1139,7 +1123,6 @@
         "dms": "dms",
         "dms-plugin-registry": "dms-plugin-registry",
         "flake-parts": "flake-parts",
-        "google-sans-flex": "google-sans-flex",
         "helium": "helium",
         "home-manager": "home-manager",
         "hyprcapture": "hyprcapture",
