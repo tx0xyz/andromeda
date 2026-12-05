@@ -1,4 +1,0 @@
-{ ... }:
-{
-  programs.herdr.enable = true;
-}
