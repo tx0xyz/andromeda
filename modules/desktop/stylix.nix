@@ -1,5 +1,5 @@
-# System-wide theming via Stylix with a Base16 palette generated from the
-# wallpaper at build time using matugen (pkgs.runCommand + IFD).
+# System-wide theming via Stylix (Base16) and native Material 3 palettes
+# generated from the wallpaper at build time using matugen (pkgs.runCommand + IFD).
 {
   config,
   inputs,
@@ -25,8 +25,8 @@ let
     meta.license = lib.licenses.ofl;
   };
 
-  matugenBase16 =
-    pkgs.runCommand "matugen-base16.json"
+  matugenPaletteFile =
+    pkgs.runCommand "matugen-palette.json"
       {
         nativeBuildInputs = [
           pkgs.matugen
@@ -50,23 +50,71 @@ let
             data = json.load(f)
 
         raw_colors = data["colors"]
-        # matugen 4.x emits either colors.<polarity>.<token> or colors.<token>.<polarity>
-        if polarity in raw_colors and isinstance(raw_colors[polarity], dict):
-            palette = raw_colors[polarity]
-        else:
-            palette = {
-                k: (v.get(polarity) if isinstance(v, dict) else v)
+
+        def extract_mode(mode):
+            # matugen 4.x emits either colors.<mode>.<token> or colors.<token>.<mode>
+            if mode in raw_colors and isinstance(raw_colors[mode], dict):
+                return raw_colors[mode]
+            return {
+                k: (v.get(mode) if isinstance(v, dict) else v)
                 for k, v in raw_colors.items()
             }
 
-        def pick(*keys, fallback="000000"):
+        def pick_from(pal, *keys, fallback="000000"):
             for k in keys:
-                val = palette.get(k)
+                val = pal.get(k)
                 if isinstance(val, dict):
                     val = val.get("color") or val.get("hex")
                 if isinstance(val, str) and val:
                     return val.lstrip("#").lower()
             return fallback
+
+        def to_entry(hex6):
+            r, g, b = (int(hex6[i:i + 2], 16) for i in (0, 2, 4))
+            return {"hex": f"#{hex6}", "rgb": f"{r},{g},{b}"}
+
+        m3_tokens = [
+            "background",
+            "surface",
+            "surface_container_lowest",
+            "surface_container_low",
+            "surface_container",
+            "surface_container_high",
+            "surface_container_highest",
+            "surface_variant",
+            "on_background",
+            "on_surface",
+            "on_surface_variant",
+            "outline",
+            "outline_variant",
+            "shadow",
+            "primary",
+            "on_primary",
+            "primary_container",
+            "on_primary_container",
+            "secondary",
+            "on_secondary",
+            "secondary_container",
+            "on_secondary_container",
+            "tertiary",
+            "on_tertiary",
+            "error",
+            "on_error",
+            "inverse_surface",
+        ]
+
+        material = {}
+        for mode in ("dark", "light"):
+            pal = extract_mode(mode)
+            material[mode] = {
+                tok: to_entry(pick_from(pal, tok, "surface", "background"))
+                for tok in m3_tokens
+            }
+
+        palette = extract_mode(polarity)
+
+        def pick(*keys, fallback="000000"):
+            return pick_from(palette, *keys, fallback=fallback)
 
         def hex_to_hls(h):
             r, g, b = (int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
@@ -89,7 +137,7 @@ let
             h = (base_h + diff * blend) % 1.0
             return hls_to_hex(h, target_l + l_bias, target_s * s_scale)
 
-        scheme = {
+        base16 = {
             "system": "base16",
             "name": f"Andromeda Matugen ({polarity})",
             "author": "matugen",
@@ -115,19 +163,26 @@ let
         }
 
         with open(dst, "w", encoding="utf-8") as f:
-            json.dump(scheme, f, indent=2)
+            json.dump({"base16": base16, "material": material}, f, indent=2)
         PY
       '';
+
+  matugenPalette = builtins.fromJSON (builtins.readFile "${matugenPaletteFile}");
 in
 {
   imports = [ inputs.stylix.nixosModules.stylix ];
 
   config = lib.mkIf enabled {
+    andromeda.theme = {
+      enable = true;
+      material = matugenPalette.material;
+    };
+
     stylix = {
       enable = true;
       autoEnable = true;
       image = theme.image;
-      base16Scheme = builtins.fromJSON (builtins.readFile "${matugenBase16}");
+      base16Scheme = matugenPalette.base16;
       polarity = theme.polarity;
 
       opacity.terminal = 0.80;
@@ -136,6 +191,13 @@ in
         package = pkgs.bibata-cursors;
         name = "Bibata-Modern-Classic";
         size = 24;
+      };
+
+      icons = {
+        enable = true;
+        package = pkgs.kdePackages.breeze-icons;
+        dark = "breeze-dark";
+        light = "breeze";
       };
 
       fonts = {
@@ -172,8 +234,9 @@ in
           # Styled directly in home/programs/nvf/ui.nix to avoid Stylix's
           # deprecated `vim.statusline.lualine.theme` option warning.
           nvf.enable = false;
-          # Managed in home/programs/qt.nix using Darkly + Stylix palette
-          # (Stylix's default qt target uses Kvantum and leaves qt6ct color_scheme_path unset).
+          # Managed with native Material 3 palettes in home/programs/gtk.nix
+          # and home/programs/qt/default.nix (Darkly + qt6ct-kde).
+          gtk.enable = false;
           qt.enable = false;
           kde.enable = false;
         };
