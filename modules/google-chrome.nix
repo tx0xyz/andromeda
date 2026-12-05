@@ -12,6 +12,18 @@ in
 lib.mkIf config.andromeda.profiles.desktop.enable {
   andromeda.unfreePackages = [ "google-chrome" ];
 
+  # System-wide Chromium/Chrome managed policies (/etc/opt/chrome/policies/managed/).
+  programs.chromium = {
+    enable = true;
+    extraOpts = {
+      MetricsReportingEnabled = false;
+      PasswordManagerEnabled = false;
+      AutofillCreditCardEnabled = false;
+      PrivacySandboxPromptEnabled = false;
+      DefaultBrowserSettingEnabled = false;
+    };
+  };
+
   andromeda.firejail.apps.google-chrome = {
     package = pkgs.google-chrome;
     baseProfile = "google-chrome.profile";
