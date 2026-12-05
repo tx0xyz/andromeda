@@ -43,9 +43,11 @@ let
         --background-secondary-alt: ${h "surface_container"} !important;
         --bg-base-tertiary: ${h "surface_container"} !important;
         --__header-bar-background: ${h "surface_container"} !important;
+        --card-background-default: ${h "surface_container"} !important;
 
         --background-surface-high: ${h "surface_container_high"} !important;
         --bg-surface-raised: ${h "surface_container_high"} !important;
+        --card-background-hover: ${h "surface_container_high"} !important;
         --card-primary-bg: ${h "surface_container_high"} !important;
         --activity-card-background: ${h "surface_container_high"} !important;
 
@@ -175,6 +177,8 @@ let
         --control-primary-background-default: ${h "primary"} !important;
         --control-primary-background-hover: color-mix(in srgb, ${h "primary"} 92%, ${h "on_primary"}) !important;
         --control-primary-background-active: color-mix(in srgb, ${h "primary"} 85%, ${h "on_primary"}) !important;
+        --control-primary-border-default: transparent !important;
+        --control-primary-border-hover: transparent !important;
         --control-primary-text-default: ${h "on_primary"} !important;
         --control-primary-text-hover: ${h "on_primary"} !important;
         --control-primary-text-active: ${h "on_primary"} !important;
@@ -189,7 +193,10 @@ let
         --control-secondary-background-default: ${h "surface_container_high"} !important;
         --control-secondary-background-hover: ${h "surface_container_highest"} !important;
         --control-secondary-background-active: color-mix(in srgb, ${h "surface_container_highest"} 90%, ${h "on_surface"}) !important;
+        --control-secondary-border-default: color-mix(in srgb, ${h "outline_variant"} 50%, transparent) !important;
+        --control-secondary-border-hover: ${h "outline_variant"} !important;
         --control-secondary-text-default: ${h "on_surface"} !important;
+        --control-secondary-text-hover: ${h "on_surface"} !important;
         --button-secondary-background: ${h "surface_container_high"} !important;
         --button-secondary-background-hover: ${h "surface_container_highest"} !important;
         --button-secondary-background-active: color-mix(in srgb, ${h "surface_container_highest"} 90%, ${h "on_surface"}) !important;
@@ -201,6 +208,23 @@ let
         --button-danger-background-active: color-mix(in srgb, ${h "error"} 85%, ${h "on_error"}) !important;
         --button-danger-text: ${h "on_error"} !important;
         --control-critical-primary-background-default: ${h "error"} !important;
+        --control-critical-primary-background-hover: color-mix(in srgb, ${h "error"} 92%, ${h "on_error"}) !important;
+        --control-critical-primary-border-default: transparent !important;
+        --control-critical-primary-border-hover: transparent !important;
+        --control-critical-primary-text-default: ${h "on_error"} !important;
+        --control-critical-primary-text-hover: ${h "on_error"} !important;
+        --control-critical-secondary-background-default: color-mix(in srgb, ${h "error"} 14%, transparent) !important;
+        --control-critical-secondary-background-hover: color-mix(in srgb, ${h "error"} 22%, transparent) !important;
+        --control-critical-secondary-border-default: color-mix(in srgb, ${h "error"} 40%, transparent) !important;
+        --control-critical-secondary-border-hover: ${h "error"} !important;
+        --control-critical-secondary-text-default: ${h "error"} !important;
+        --control-critical-secondary-text-hover: ${h "error"} !important;
+        --control-icon-only-background-hover: color-mix(in srgb, ${h "on_surface"} 8%, transparent) !important;
+        --control-icon-only-background-active: color-mix(in srgb, ${h "on_surface"} 12%, transparent) !important;
+        --control-icon-only-border-hover: transparent !important;
+        --control-icon-only-border-active: transparent !important;
+        --control-icon-only-icon-default: ${h "on_surface_variant"} !important;
+        --control-icon-only-icon-hover: ${h "on_surface"} !important;
         --button-outline-danger-text: ${h "error"} !important;
         --button-outline-danger-text-hover: ${h "error"} !important;
         --button-outline-danger-text-active: ${h "error"} !important;
@@ -245,18 +269,27 @@ let
 
         /* feedback, notices, badges */
         --background-feedback-critical: ${h "error_container"} !important;
+        --background-feedback-mod-critical: color-mix(in srgb, ${h "error"} 14%, transparent) !important;
+        --inlinenotice-border-critical: color-mix(in srgb, ${h "error"} 45%, transparent) !important;
         --notice-background-critical: ${h "error_container"} !important;
         --notice-text-critical: ${h "on_error_container"} !important;
         --icon-feedback-critical: ${h "error"} !important;
         --background-feedback-positive: ${h "primary_container"} !important;
+        --background-feedback-mod-positive: color-mix(in srgb, ${h "primary"} 14%, transparent) !important;
+        --inlinenotice-border-positive: color-mix(in srgb, ${h "primary"} 45%, transparent) !important;
         --notice-background-positive: ${h "primary_container"} !important;
         --notice-text-positive: ${h "on_primary_container"} !important;
         --background-feedback-info: ${h "secondary_container"} !important;
+        --background-feedback-mod-info: color-mix(in srgb, ${h "secondary"} 14%, transparent) !important;
+        --inlinenotice-border-info: color-mix(in srgb, ${h "secondary"} 45%, transparent) !important;
         --notice-background-info: ${h "secondary_container"} !important;
         --notice-text-info: ${h "on_secondary_container"} !important;
         --background-feedback-warning: ${h "tertiary_container"} !important;
+        --background-feedback-mod-warning: color-mix(in srgb, ${h "tertiary"} 14%, transparent) !important;
+        --inlinenotice-border-warning: color-mix(in srgb, ${h "tertiary"} 45%, transparent) !important;
         --notice-background-warning: ${h "tertiary_container"} !important;
         --notice-text-warning: ${h "on_tertiary_container"} !important;
+        --badge-background-default: ${h "surface_container_highest"} !important;
         --badge-notification-background: ${h "primary"} !important;
         --background-feedback-notification: ${h "primary"} !important;
         --red-400: ${h "error"} !important;
@@ -289,6 +322,9 @@ let
         --border-muted: ${h "outline_variant"} !important;
         --border-normal: ${h "outline_variant"} !important;
         --border-strong: ${h "outline"} !important;
+        --border-focus: ${h "primary"} !important;
+        --user-profile-border: color-mix(in srgb, ${h "outline_variant"} 50%, transparent) !important;
+        --user-profile-background-hover: color-mix(in srgb, ${h "on_surface"} 8%, transparent) !important;
     }
 
     ::selection {
