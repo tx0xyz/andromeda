@@ -1,6 +1,6 @@
-# NixOS Configuration Repository (`orion`)
+# Andromeda NixOS Configuration Repository
 
-This repository is the NixOS flake for host `orion` (`/etc/nixos`, branch `master`).
+This repository is the **Andromeda** NixOS flake (`/etc/nixos`, branch `master`), currently targeting host `orion` and structured for multi-host / multi-profile composition via `andromeda.*` options.
 
 ## Rules when changing the system configuration
 
@@ -9,5 +9,6 @@ This repository is the NixOS flake for host `orion` (`/etc/nixos`, branch `maste
 - Run `nixos-rebuild dry-build --flake /etc/nixos#orion` before committing. If it fails or is blocked, report why the changes remain uncommitted. After committing, verify with `git status` and report the commit hashes.
 - Never apply the configuration (`nh os switch`, `nixos-rebuild switch`, `boot`, `test`) unless the user explicitly asks.
 - Read the relevant skill under `.agents/skills/nix-*/SKILL.md` before installing programs or editing the config.
+- Guard optional modules with `andromeda.profiles.*` (`config.andromeda.*` in `modules/`, `osConfig.andromeda.*` in `home/`). Register unfree package names via `andromeda.unfreePackages`, Firejail desktop apps via `andromeda.firejail.apps`, and one-shot writable config seeds via `andromeda.seed.{files,dirs}`.
 - Use a dedicated directory (`home/programs/<name>/default.nix`) for a program with complex Nix configuration or separately configured plugins (e.g., `hyprland/`, `nvf/`, `pi/`). Keep the main module, sibling modules, and raw config files together.
 - Run `nixfmt`, `git add`, `nixos-rebuild dry-build`, and `git commit` as separate simple commands (do not chain them with `&&` or `$(...)`) so prefix-based permission rules match cleanly.
