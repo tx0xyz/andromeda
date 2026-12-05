@@ -1,5 +1,5 @@
 # Visual Studio Code with declarative settings, nixpkgs extensions, Stylix theme,
-# and embedded Neovim (nvf) integration via vscode-neovim.
+# embedded Neovim (nvf) integration via vscode-neovim, and shared LSP binaries from nvf.
 {
   config,
   lib,
@@ -7,6 +7,9 @@
   pkgs,
   ...
 }:
+let
+  nvfLsp = name: builtins.head config.programs.nvf.settings.vim.lsp.servers.${name}.cmd;
+in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   programs.vscode = {
     enable = true;
@@ -48,9 +51,20 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
         };
         "google.antigravity.sandbox.enabled" = false;
         "google.antigravity.terminal.sandbox" = false;
+
+        # Share exact LSP binaries managed by nvf (home/programs/nvf/languages.nix).
         "nix.enableLanguageServer" = true;
-        "nix.serverPath" = "nixd";
-        "nix.formatterPath" = "nixfmt";
+        "nix.serverPath" = nvfLsp "nil";
+        "nix.formatterPath" = lib.getExe pkgs.nixfmt;
+        "ruff.path" = [ (nvfLsp "ruff") ];
+        "go.alternateTools" = {
+          gopls = nvfLsp "gopls";
+        };
+        "clangd.path" = nvfLsp "clangd";
+
+        # Override Stylix's 18.67px default (14pt * 96/72) to a tighter editor font size.
+        "editor.fontSize" = lib.mkForce 15;
+        "terminal.integrated.fontSize" = lib.mkForce 14;
         "editor.fontLigatures" = true;
         "terminal.integrated.defaultProfile.linux" = "fish";
         "telemetry.telemetryLevel" = "off";
