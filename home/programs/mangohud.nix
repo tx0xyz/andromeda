@@ -1,4 +1,5 @@
 # MangoHud overlay; settings are the ones MangoJuice generated on Arch.
+{ pkgs, ... }:
 {
   programs.mangohud = {
     enable = true;
@@ -43,7 +44,7 @@
       position = "top-left";
       toggle_hud = "Shift_R+F12";
       font_size_secondary = 15;
-      font_file = "/usr/share/fonts/TTF/JetBrainsMonoNerdFont-ExtraBold.ttf";
+      font_file = "${pkgs.nerd-fonts.jetbrains-mono}/share/fonts/truetype/NerdFonts/JetBrainsMono/JetBrainsMonoNerdFont-ExtraBold.ttf";
       font_glyph_ranges = "korean, chinese, chinese_simplified, japanese, cyrillic, thai, vietnamese, latin_ext_a, latin_ext_b";
       gpu_color = "2e9762";
       cpu_color = "2e97cb";
