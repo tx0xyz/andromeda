@@ -1,5 +1,5 @@
 # Primary user, fish as login shell, doas instead of sudo.
-{pkgs, ...}: {
+{ pkgs, ... }: {
   programs.fish.enable = true;
 
   users.users.nyxiz = {
@@ -15,18 +15,18 @@
       "kvm"
     ];
     # Password hash lives outside the repo and the Nix store; it is created
-    # by hand before first boot (see docs/secrets.md). If the file is absent
-    # the account has no usable password.
+    # by hand before first boot. If the file is absent the account has no
+    # usable password.
     hashedPasswordFile = "/etc/secrets/nyxiz.passwd";
   };
 
-  # doas replaces sudo. `persist` keeps the authentication for a few minutes.
+  # doas replaces sudo; wheel members run commands without a password.
   security.sudo.enable = false;
   security.doas = {
     enable = true;
     extraRules = [
       {
-        groups = ["wheel"];
+        groups = [ "wheel" ];
         keepEnv = true;
         noPass = true;
       }
@@ -35,5 +35,5 @@
 
   # Compatibility wrapper so tools that call `sudo` (e.g. nixos-rebuild --sudo)
   # work through doas.
-  environment.systemPackages = [pkgs.doas-sudo-shim];
+  environment.systemPackages = [ pkgs.doas-sudo-shim ];
 }

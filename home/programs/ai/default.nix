@@ -1,14 +1,16 @@
-# AI coding agents (Claude Code, Codex): packages, shared context and skills.
+# AI coding agents (Antigravity CLI, Codex): packages, shared context and skills.
 # Skills live in ./skills (one dir per skill, SKILL.md inside) and are wired
 # to both agents from the same source; ./context.md is the shared global
-# context (CLAUDE.md for Claude Code, AGENTS.md for Codex).
+# context (GEMINI.md for Antigravity CLI, AGENTS.md for Codex).
 {
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   skills = lib.mapAttrs (name: _: ./skills + "/${name}") (builtins.readDir ./skills);
-in {
+in
+{
   programs.antigravity-cli = {
     enable = true;
     context.GEMINI = ./context.md;

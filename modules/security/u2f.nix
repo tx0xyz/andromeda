@@ -1,5 +1,5 @@
-# Local login (TTY and GDM, which stacks `login`) needs the password AND the
-# registered security key, without a touch. sudo/doas are not affected.
+# Local login (TTY and greetd/dux-greeter, which stacks `login`) needs the
+# password AND the registered security key, without a touch. doas is not affected.
 #
 # Register the key once (stored per user, outside Nix):
 #   mkdir -p ~/.config/Yubico && pamu2fcfg -P > ~/.config/Yubico/u2f_keys
