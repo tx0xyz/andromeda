@@ -97,4 +97,7 @@ in
   # kernel command line and therefore to the lanzaboote UKI.
   swapDevices = [ { device = "/dev/mapper/sysvg-swap"; } ];
   boot.resumeDevice = "/dev/mapper/sysvg-swap";
+
+  # Ensure @shared/bluetooth is mounted before BlueZ starts.
+  systemd.services.bluetooth.unitConfig.RequiresMountsFor = "/var/lib/bluetooth";
 }

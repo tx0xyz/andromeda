@@ -3,8 +3,13 @@
 #
 # Register the key once (stored per user, outside Nix):
 #   mkdir -p ~/.config/Yubico && pamu2fcfg -P > ~/.config/Yubico/u2f_keys
-{ pkgs, ... }:
 {
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+lib.mkIf config.andromeda.profiles.u2f.enable {
   # `security.pam.u2f.enable` would turn u2fAuth on for every PAM service,
   # so only the settings are set here and `login` opts in explicitly.
   security.pam.u2f = {

@@ -1,7 +1,12 @@
 # ChatGPT desktop app, run inside Firejail with a filtered session D-Bus and
 # Google Chrome integration (shared /tmp IPC socket, NativeMessagingHosts
 # manifest access, and a system-wide native messaging host fallback).
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   extensionHost = "${pkgs.chatgpt}/lib/chatgpt/resources/plugins/openai-bundled/plugins/chrome/extension-host/linux/x64/extension-host";
 
@@ -69,7 +74,11 @@ let
     dbus-system none
   '';
 in
-{
+lib.mkIf config.andromeda.profiles.desktop.enable {
+  andromeda.unfreePackages = [
+    "chatgpt"
+    "chatgpt-primary-runtime"
+  ];
   environment.systemPackages = [ pkgs.chatgpt ];
 
   # System-wide fallback manifest pointing straight at the Nix store binary so

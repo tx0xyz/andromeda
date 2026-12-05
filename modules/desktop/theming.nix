@@ -1,7 +1,12 @@
 # DMS applies its KDE colour scheme with plasma-apply-colorscheme, which its
 # systemd service finds only in the system profile.
-{ pkgs, ... }:
 {
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+lib.mkIf config.andromeda.profiles.desktop.enable {
   environment.systemPackages = [ pkgs.kdePackages.plasma-workspace ];
 
   # Must be in the session/systemd user environment, not only in login shells:

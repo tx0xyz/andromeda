@@ -1,6 +1,7 @@
 # Hyprland compositor, started from the Dux Greeter login screen.
-# The user config is generated in home/programs/hyprland/default.nix.
-{
+# The user config is generated in home/programs/hyprland/.
+{ config, lib, ... }:
+lib.mkIf config.andromeda.profiles.desktop.enable {
   programs.hyprland.enable = true;
 
   # Started by Hyprland (see hyprland.lua) so that session services such as

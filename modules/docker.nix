@@ -1,6 +1,7 @@
-# Docker daemon (rootful, as on Arch). Membership of the docker group is
-# root-equivalent, which matches the passwordless doas setup anyway.
-{
+# Docker daemon (rootful). Membership of the docker group is root-equivalent,
+# which matches the passwordless doas setup anyway.
+{ config, lib, ... }:
+lib.mkIf config.andromeda.profiles.docker.enable {
   virtualisation.docker.enable = true;
-  users.users.nyxiz.extraGroups = [ "docker" ];
+  users.users.${config.andromeda.user.name}.extraGroups = [ "docker" ];
 }

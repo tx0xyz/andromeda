@@ -1,7 +1,12 @@
 # VR: WiVRn (OpenXR streaming to a standalone headset) with xrizer as the
 # OpenVR -> OpenXR translation layer, so SteamVR games run through WiVRn.
-{ config, pkgs, ... }:
 {
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+lib.mkIf config.andromeda.profiles.vr.enable {
   services.wivrn = {
     enable = true;
     openFirewall = true;
