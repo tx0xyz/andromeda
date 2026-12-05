@@ -114,7 +114,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     enable = true;
     platformTheme.name = "qtct";
     style = {
-      name = "Darkly";
+      name = "qt6ct-style";
       package = pkgs.darkly;
     };
     qt5ctSettings = qtctCommon "qt5ct";
@@ -127,7 +127,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   };
 
   kconfig.kdeglobals = {
-    KDE.widgetStyle = "Darkly";
+    KDE.widgetStyle = "qt6ct-style";
   }
   // lib.optionalAttrs hasTheme {
     General = {
