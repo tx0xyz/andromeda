@@ -147,7 +147,14 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
         gaps_out = 4;
         render_titles = true;
       };
-      render.direct_scanout = 2;
+      render = {
+        direct_scanout = 2;
+        cm_enabled = true;
+        # Automatically switch HDR-capable 10-bit monitors to BT.2020 + PQ
+        # (`hdr`) during fullscreen HDR playback/gaming while keeping the
+        # desktop in SDR.
+        cm_auto_hdr = 1;
+      };
       # Do not let the compositor scale XWayland (X11) windows: no blurry upscaling
       # on the 1.5x monitor; X11 apps render at native pixels.
       xwayland.force_zero_scaling = true;
