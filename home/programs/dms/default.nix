@@ -1,6 +1,6 @@
-# DMS user config is seeded when missing and stays writable for the GUI.
-# Stylix supplies the custom color theme file and merges its reference into
-# settings.json on activation.
+# DMS user config is merged declaratively on activation (Nix keys always win)
+# while keeping the files writable for the GUI. Stylix supplies the custom color
+# theme file and merges its reference into settings.json.
 {
   config,
   lib,
@@ -41,32 +41,35 @@ let
       light = theme;
     };
 
-  themeOverride = jsonFormat.generate "dms-stylix-settings.json" {
+  themeOverride = {
     currentThemeName = "custom";
     currentThemeCategory = "custom";
     customThemeFile = "${config.xdg.configHome}/dms/stylix-theme.json";
   };
 in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
-  andromeda.seed.dirs = {
-    ".config/dms" = ./settings;
-    ".config/hypr/dms" = ./hypr;
-  };
-
   xdg.configFile."dms/stylix-theme.json" = lib.mkIf hasTheme {
     source = stylixTheme;
   };
 
-  home.activation.dmsStylixTheme = lib.mkIf hasTheme (
-    lib.hm.dag.entryAfter [ "writeBoundary" "andromedaSeed" ] (
-      lib.hm.generators.mkImpureConfigMerger {
-        inherit pkgs;
-        format = "json";
-        empty = "{}";
-        jqOperation = "$dynamic * $static";
-        path = "${config.xdg.configHome}/dms/settings.json";
-        staticSettings = themeOverride;
-      }
-    )
-  );
+  home.activation.dmsSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    ${lib.hm.generators.mkImpureConfigMerger {
+      inherit pkgs;
+      format = "json";
+      empty = "{}";
+      jqOperation =
+        if hasTheme then "$dynamic * $static * ${builtins.toJSON themeOverride}" else "$dynamic * $static";
+      path = "${config.xdg.configHome}/dms/settings.json";
+      staticSettings = ./settings/settings.json;
+    }}
+    ${lib.hm.generators.mkImpureConfigMerger {
+      inherit pkgs;
+      format = "json";
+      empty = "{}";
+      # Keep only plugins declared in Nix while preserving runtime fields (e.g. device IDs).
+      jqOperation = "reduce ($static | keys_unsorted[]) as $k ({}; .[$k] = (($dynamic[$k] // {}) * $static[$k]))";
+      path = "${config.xdg.configHome}/dms/plugin_settings.json";
+      staticSettings = ./settings/plugin_settings.json;
+    }}
+  '';
 }
