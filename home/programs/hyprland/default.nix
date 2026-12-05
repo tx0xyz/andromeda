@@ -4,6 +4,7 @@
   config,
   lib,
   osConfig,
+  pkgs,
   ...
 }:
 let
@@ -55,6 +56,8 @@ let
     ];
 in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
+  home.packages = [ pkgs.wl-clipboard ];
+
   # Editor support for the Lua configs: `hl` is Hyprland's global API, typed by
   # the stubs it installs (lua-language-server) and declared for luacheck.
   xdg.configFile."hypr/.luarc.json".text = builtins.toJSON {

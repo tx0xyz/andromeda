@@ -8,7 +8,7 @@ Never install imperatively. Add the program to the flake config. Read `nix-confi
 1. **Find the package.** `nh search <name>` or `nix search nixpkgs <name>`. Confirm attribute name and whether it is unfree (unfree needs an entry in `andromeda.unfreePackages` inside the enabling module or `home/default.nix`, never global `allowUnfree`).
 2. **Look for a module before a bare package** (see `nix-search-options`): `programs.<name>` / `services.<name>` in NixOS, `programs.<name>` in home-manager. Prefer the module.
 3. **Check existing sibling modules and Andromeda helpers first.**
-   - For Firejail-wrapped Wayland desktop apps, use `andromeda.firejail.apps.<name>` (see `modules/spotify.nix`, `modules/google-chrome.nix`, `modules/chatgpt.nix`).
+   - For Firejail-wrapped Wayland desktop apps, use `andromeda.firejail.apps.<name>` (see `modules/desktop/spotify.nix`, `modules/desktop/google-chrome.nix`, `modules/desktop/chatgpt.nix`).
    - For GUI-rewritten user configs that must stay writable: use `lib.hm.generators.mkImpureConfigMerger` for JSON/YAML/TOML (see `home/programs/dms/default.nix`, `home/programs/heroic.nix`), `kconfig.<file>.<group>.<key>` for KDE/KConfig (`home/kconfig.nix`), or `pkgs.crudini` for plain INI files (`home/programs/qbittorrent.nix`, `home/programs/pineconemc.nix`).
 4. **Pick the layer, profile guard, and file shape.**
    - Needs root, a daemon, kernel/driver, groups, firewall -> system layer: `modules/<area>/<name>.nix` (guard with `lib.mkIf config.andromeda.profiles.<profile>.enable` if optional).
