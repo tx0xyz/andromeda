@@ -41,6 +41,7 @@ let
           --json hex > colors.json
 
         python3 - ${lib.escapeShellArg theme.polarity} colors.json "$out" <<'PY'
+        import colorsys
         import json
         import sys
 
@@ -67,28 +68,49 @@ let
                     return val.lstrip("#").lower()
             return fallback
 
+        def hex_to_hls(h):
+            r, g, b = (int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+            return colorsys.rgb_to_hls(r, g, b)
+
+        def hls_to_hex(h, l, s):
+            r, g, b = colorsys.hls_to_rgb(h % 1.0, max(0.0, min(1.0, l)), max(0.0, min(1.0, s)))
+            return f"{round(r * 255):02x}{round(g * 255):02x}{round(b * 255):02x}"
+
+        primary_hex = pick("primary", "source_color")
+        p_h, p_l, p_s = hex_to_hls(primary_hex)
+        # Keep semantic accents readable against dark/light surfaces while
+        # harmonizing their hue and saturation with matugen's primary accent.
+        target_l = max(0.64, min(0.76, p_l)) if polarity == "dark" else max(0.32, min(0.46, p_l))
+        target_s = max(0.45, min(0.75, p_s))
+
+        def harmonize(deg, l_bias=0.0, s_scale=1.0, blend=0.22):
+            base_h = deg / 360.0
+            diff = (p_h - base_h + 0.5) % 1.0 - 0.5
+            h = (base_h + diff * blend) % 1.0
+            return hls_to_hex(h, target_l + l_bias, target_s * s_scale)
+
         scheme = {
             "system": "base16",
             "name": f"Andromeda Matugen ({polarity})",
             "author": "matugen",
             "variant": polarity,
             "palette": {
-                "base00": pick("surface", "background"),
-                "base01": pick("surface_container_low", "surface_variant", "surface"),
-                "base02": pick("surface_container_high", "surface_variant", "outline_variant"),
+                "base00": pick("surface_container_lowest", "background", "surface"),
+                "base01": pick("surface_container", "surface_container_low", "surface"),
+                "base02": pick("surface_container_highest", "surface_container_high", "surface_variant"),
                 "base03": pick("outline", "outline_variant"),
                 "base04": pick("on_surface_variant", "outline"),
                 "base05": pick("on_surface", "on_background"),
                 "base06": pick("on_background", "on_surface"),
                 "base07": pick("inverse_surface", "on_surface"),
-                "base08": pick("error", "tertiary"),
-                "base09": pick("tertiary", "secondary"),
-                "base0A": pick("secondary", "primary"),
-                "base0B": pick("primary_fixed_dim", "primary"),
-                "base0C": pick("tertiary_fixed_dim", "tertiary"),
-                "base0D": pick("primary", "source_color"),
-                "base0E": pick("secondary_fixed_dim", "secondary"),
-                "base0F": pick("error_container", "tertiary_container", "error"),
+                "base08": harmonize(0),
+                "base09": harmonize(28),
+                "base0A": harmonize(52, l_bias=0.03),
+                "base0B": harmonize(130, l_bias=-0.02),
+                "base0C": harmonize(185, l_bias=-0.02),
+                "base0D": primary_hex,
+                "base0E": harmonize(295),
+                "base0F": harmonize(18, l_bias=-0.12, s_scale=0.8),
             },
         }
 

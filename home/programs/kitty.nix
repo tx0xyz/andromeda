@@ -1,12 +1,29 @@
 {
+  config,
   lib,
   osConfig,
   pkgs,
   ...
 }:
+let
+  hasTheme = osConfig.andromeda.profiles.desktop.enable && osConfig.andromeda.theme.image != null;
+in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   programs.kitty = {
     enable = true;
+    # Override tinted-kitty's low-contrast tab bar colors (base00 vs base01).
+    extraConfig = lib.mkIf hasTheme (
+      lib.mkAfter (
+        with config.lib.stylix.colors.withHashtag;
+        ''
+          active_tab_foreground   ${base00}
+          active_tab_background   ${base0D}
+          inactive_tab_foreground ${base04}
+          inactive_tab_background ${base01}
+          tab_bar_background      ${base00}
+        ''
+      )
+    );
     settings = {
       shell = "fish";
       shell_integration = "enabled";
