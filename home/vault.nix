@@ -37,7 +37,6 @@ in
     "Templates".source = link "${vault.path}/Templates";
     "Videos".source = link "${vault.path}/Videos";
     ".thunderbird".source = link "${vault.path}/AppData/ThunderBird";
-    ".config/vesktop".source = link "${vault.path}/AppData/Vesktop";
     ".local/share/TelegramDesktop".source = link "${vault.path}/AppData/TelegramDesktop";
   };
 }

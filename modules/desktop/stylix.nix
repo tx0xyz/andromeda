@@ -98,8 +98,12 @@ let
             "on_secondary_container",
             "tertiary",
             "on_tertiary",
+            "tertiary_container",
+            "on_tertiary_container",
             "error",
             "on_error",
+            "error_container",
+            "on_error_container",
             "inverse_surface",
         ]
 
@@ -234,11 +238,12 @@ in
           # Styled directly in home/programs/nvf/ui.nix to avoid Stylix's
           # deprecated `vim.statusline.lualine.theme` option warning.
           nvf.enable = false;
-          # Managed with native Material 3 palettes in home/programs/gtk.nix
-          # and home/programs/qt/default.nix (Darkly + qt6ct-kde).
+          # Managed with native Material 3 palettes in home/programs/gtk.nix,
+          # home/programs/qt/default.nix (Darkly + qt6ct-kde), and home/programs/vesktop.nix.
           gtk.enable = false;
           qt.enable = false;
           kde.enable = false;
+          vesktop.enable = false;
         };
       }
     ];
