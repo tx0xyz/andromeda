@@ -1,6 +1,6 @@
 # DMS user config is merged declaratively on activation (Nix keys always win)
-# while keeping the files writable for the GUI. Stylix supplies the custom color
-# theme file and merges its reference into settings.json.
+# while keeping the files writable for the GUI. Native Material 3 palettes from
+# matugen supply the custom color theme file for both dark and light modes.
 {
   config,
   lib,
@@ -9,37 +9,35 @@
   ...
 }:
 let
-  hasTheme = osConfig.andromeda.profiles.desktop.enable && osConfig.andromeda.theme.image != null;
+  hasTheme = osConfig.andromeda.theme.enable;
   jsonFormat = pkgs.formats.json { };
 
-  stylixTheme =
-    let
-      theme = with config.lib.stylix.colors.withHashtag; {
-        name = "Stylix";
-        primary = base0D;
-        primaryText = base00;
-        primaryContainer = base0C;
-        secondary = base0E;
-        surface = base01;
-        surfaceText = base05;
-        surfaceVariant = base02;
-        surfaceVariantText = base04;
-        surfaceTint = base0D;
-        background = base00;
-        backgroundText = base05;
-        outline = base03;
-        surfaceContainer = base01;
-        surfaceContainerHigh = base02;
-        surfaceContainerHighest = base03;
-        error = base08;
-        warning = base0A;
-        info = base0C;
-      };
-    in
-    jsonFormat.generate "dms-stylix-theme.json" {
-      dark = theme;
-      light = theme;
-    };
+  mkDmsTheme = m3: {
+    name = "Stylix";
+    primary = m3.primary.hex;
+    primaryText = m3.on_primary.hex;
+    primaryContainer = m3.primary_container.hex;
+    secondary = m3.secondary.hex;
+    surface = m3.surface.hex;
+    surfaceText = m3.on_surface.hex;
+    surfaceVariant = m3.surface_variant.hex;
+    surfaceVariantText = m3.on_surface_variant.hex;
+    surfaceTint = m3.primary.hex;
+    background = m3.background.hex;
+    backgroundText = m3.on_background.hex;
+    outline = m3.outline.hex;
+    surfaceContainer = m3.surface_container.hex;
+    surfaceContainerHigh = m3.surface_container_high.hex;
+    surfaceContainerHighest = m3.surface_container_highest.hex;
+    error = m3.error.hex;
+    warning = m3.tertiary.hex;
+    info = m3.primary.hex;
+  };
+
+  stylixTheme = jsonFormat.generate "dms-stylix-theme.json" {
+    dark = mkDmsTheme osConfig.andromeda.theme.material.dark;
+    light = mkDmsTheme osConfig.andromeda.theme.material.light;
+  };
 
   themeOverride = {
     currentThemeName = "custom";
