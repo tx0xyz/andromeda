@@ -1,0 +1,78 @@
+# Shared Andromeda option schema for multi-host and multi-profile composition.
+{ lib, ... }:
+let
+  inherit (lib) mkEnableOption mkOption types;
+in
+{
+  options.andromeda = {
+    user = {
+      name = mkOption {
+        type = types.str;
+        default = "nyxiz";
+        description = "Primary login username.";
+      };
+      uid = mkOption {
+        type = types.int;
+        default = 1000;
+        description = "Primary user UID.";
+      };
+      hashedPasswordFile = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Path to out-of-store hashed password file.";
+      };
+      authorizedKeys = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        description = "SSH authorized keys for the primary user.";
+      };
+      vault = {
+        enable = mkEnableOption "symlink personal data and XDG user dirs into /vault";
+        path = mkOption {
+          type = types.str;
+          default = "/vault";
+          description = "Mount path of the shared personal vault.";
+        };
+      };
+    };
+
+    boot = {
+      secureBoot.enable = mkEnableOption "Secure Boot via Lanzaboote";
+      zenKernel.enable = mkEnableOption "Zen kernel instead of the default Linux kernel";
+      tmpfs.enable = mkEnableOption "mount /tmp on tmpfs";
+      plymouth.enable = mkEnableOption "Plymouth boot splash";
+    };
+
+    profiles = {
+      desktop.enable = mkEnableOption "Hyprland + DMS desktop environment and GUI apps";
+      gaming.enable = mkEnableOption "Steam, Gamemode, MangoHud, Lutris, Heroic, PineconeMC";
+      vr.enable = mkEnableOption "WiVRn OpenXR VR streaming";
+      ai.enable = mkEnableOption "AI coding agents (Antigravity, Codex, Pi, T3 Code)";
+      docker.enable = mkEnableOption "Docker daemon";
+      lsw.enable = mkEnableOption "LSW Windows VM and libvirtd";
+      android.enable = mkEnableOption "Android Studio and SDK";
+      bluetooth.enable = mkEnableOption "Bluetooth stack";
+      solaar.enable = mkEnableOption "Logitech Solaar";
+      u2f.enable = mkEnableOption "FIDO2/U2F PAM login authentication";
+    };
+
+    monitors = {
+      greeterLua = mkOption {
+        type = types.lines;
+        default = ''hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })'';
+        description = "Monitor definitions for greetd/dux-greeter Hyprland config.";
+      };
+      workspaceRules = mkOption {
+        type = types.listOf types.attrs;
+        default = [ ];
+        description = "Hyprland monitor-to-workspace rules.";
+      };
+    };
+
+    unfreePackages = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      description = "List of unfree package names allowed by allowUnfreePredicate.";
+    };
+  };
+}

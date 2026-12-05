@@ -1,5 +1,5 @@
 {
-  description = "NixOS configuration for orion (flake-parts)";
+  description = "Andromeda NixOS configuration (flake-parts)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

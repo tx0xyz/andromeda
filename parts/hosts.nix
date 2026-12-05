@@ -1,13 +1,22 @@
-# NixOS configurations exposed by the flake.
+# NixOS host configurations exposed by the Andromeda flake.
 { inputs, ... }:
 let
-  system = "x86_64-linux";
-  # Auto-import every .nix file under a directory (github:yunfachi/nypkgs).
-  inherit (inputs.nypkgs.lib.${system}) umport;
+  mkHost =
+    {
+      name,
+      system ? "x86_64-linux",
+    }:
+    let
+      # Auto-import every .nix file under a directory (github:yunfachi/nypkgs).
+      inherit (inputs.nypkgs.lib.${system}) umport;
+    in
+    inputs.nixpkgs.lib.nixosSystem {
+      specialArgs = { inherit inputs umport; };
+      modules = [ ../hosts/${name} ];
+    };
 in
 {
-  flake.nixosConfigurations.orion = inputs.nixpkgs.lib.nixosSystem {
-    specialArgs = { inherit inputs umport; };
-    modules = [ ../hosts/orion ];
+  flake.nixosConfigurations = {
+    orion = mkHost { name = "orion"; };
   };
 }
