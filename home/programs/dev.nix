@@ -2,7 +2,13 @@
 { pkgs, ... }:
 {
   programs = {
-    uv.enable = true;
+    uv = {
+      enable = true;
+      settings = {
+        python-preference = "managed";
+        python-downloads = "automatic";
+      };
+    };
     bun = {
       enable = true;
       enableGitIntegration = false;

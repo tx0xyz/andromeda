@@ -1,4 +1,10 @@
 {
-  programs.bat.enable = true;
+  programs.bat = {
+    enable = true;
+    config = {
+      italic-text = "always";
+      style = "numbers,changes,header";
+    };
+  };
   programs.fish.shellAliases.cat = "bat";
 }
