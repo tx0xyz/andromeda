@@ -74,5 +74,11 @@ in
       default = [ ];
       description = "List of unfree package names allowed by allowUnfreePredicate.";
     };
+
+    solaar.devices = mkOption {
+      type = types.attrsOf (types.attrsOf types.str);
+      default = { };
+      description = "Declarative Logitech device settings applied via `solaar config <device> <key> <value>`.";
+    };
   };
 }
