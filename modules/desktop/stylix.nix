@@ -16,8 +16,8 @@ let
     pkgs.runCommand "matugen-palette.json"
       {
         nativeBuildInputs = [
-          pkgs.matugen
-          pkgs.python3
+          pkgs.buildPackages.matugen
+          pkgs.buildPackages.python3
         ];
       }
       ''

@@ -12,7 +12,10 @@ let
     in
     inputs.nixpkgs.lib.nixosSystem {
       specialArgs = { inherit inputs umport; };
-      modules = [ ../hosts/${name} ];
+      modules = [
+        { nixpkgs.hostPlatform = inputs.nixpkgs.lib.mkDefault system; }
+        ../hosts/${name}
+      ];
     };
 in
 {

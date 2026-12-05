@@ -5,7 +5,7 @@
   pkgs,
   ...
 }:
-lib.mkIf osConfig.andromeda.profiles.ai.enable {
+lib.mkIf (osConfig.andromeda.profiles.ai.enable && osConfig.andromeda.profiles.desktop.enable) {
   home.packages = [ pkgs.antigravity-acp ];
 
   programs.t3code = {

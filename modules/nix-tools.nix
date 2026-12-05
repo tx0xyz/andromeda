@@ -5,6 +5,11 @@
   programs.nh = {
     enable = true;
     flake = "/etc/nixos"; # default flake for `nh os switch`
+    clean = {
+      enable = true;
+      dates = "weekly";
+      extraArgs = "--keep-since 7d --keep 5";
+    };
   };
 
   environment.systemPackages = [

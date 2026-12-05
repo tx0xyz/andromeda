@@ -6,7 +6,7 @@
   pkgs,
   ...
 }:
-lib.mkIf config.andromeda.profiles.lsw.enable {
+lib.mkIf (config.andromeda.profiles.lsw.enable && pkgs.stdenv.hostPlatform.isx86_64) {
   environment.systemPackages = [
     inputs.lsw.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
