@@ -7,7 +7,7 @@
   pkgs,
   ...
 }:
-lib.mkIf config.andromeda.profiles.desktop.enable {
+lib.mkIf (config.andromeda.profiles.desktop.enable && pkgs.stdenv.hostPlatform.isx86_64) {
   andromeda.unfreePackages = [ "spotify" ];
   networking.firewall.allowedTCPPorts = [ 57621 ];
 

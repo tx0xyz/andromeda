@@ -1,3 +1,4 @@
+{ lib, ... }:
 {
-  time.timeZone = "Asia/Yekaterinburg";
+  time.timeZone = lib.mkDefault "Asia/Yekaterinburg";
 }

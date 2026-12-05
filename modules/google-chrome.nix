@@ -9,7 +9,7 @@
 let
   chromeExe = "${lib.getBin pkgs.google-chrome}/bin/google-chrome-stable";
 in
-lib.mkIf config.andromeda.profiles.desktop.enable {
+lib.mkIf (config.andromeda.profiles.desktop.enable && pkgs.stdenv.hostPlatform.isx86_64) {
   andromeda.unfreePackages = [ "google-chrome" ];
 
   # System-wide Chromium/Chrome managed policies (/etc/opt/chrome/policies/managed/).
