@@ -29,9 +29,4 @@ lib.mkIf config.andromeda.profiles.vr.enable {
       };
     };
   };
-
-  # Make WiVRn the active OpenXR runtime for every OpenXR application (the
-  # dashboard can also do this per user in ~/.config/openxr).
-  environment.etc."xdg/openxr/1/active_runtime.json".source =
-    "${config.services.wivrn.package}/share/openxr/1/openxr_wivrn.json";
 }

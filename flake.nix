@@ -44,10 +44,6 @@
       url = "github:gfhdhytghd/HyprCapture";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    hyprglass = {
-      url = "github:hyprnux/hyprglass";
-      flake = false;
-    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";

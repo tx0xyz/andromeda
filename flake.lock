@@ -512,22 +512,6 @@
         "type": "github"
       }
     },
-    "hyprglass": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794863201,
-        "narHash": "sha256-tycHnHJZg121g75WhBEszpoAYdOhjPFXOUrOc6heZtw=",
-        "owner": "hyprnux",
-        "repo": "hyprglass",
-        "rev": "c65931aa81827f5f21a88e4d8a1087a03f689f2d",
-        "type": "github"
-      },
-      "original": {
-        "owner": "hyprnux",
-        "repo": "hyprglass",
-        "type": "github"
-      }
-    },
     "hyprgraphics": {
       "inputs": {
         "hyprutils": [
@@ -1126,7 +1110,6 @@
         "helium": "helium",
         "home-manager": "home-manager",
         "hyprcapture": "hyprcapture",
-        "hyprglass": "hyprglass",
         "lanzaboote": "lanzaboote",
         "lsw": "lsw",
         "nixpkgs": "nixpkgs_2",
