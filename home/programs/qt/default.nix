@@ -1,6 +1,6 @@
 # Qt5/Qt6 and KDE/KF6 theming: Darkly widget style + qt6ct-kde (patched with
 # qt6ct-shenanigans.patch for KF6 KColorScheme and KIconEngine support), driven
-# by the Stylix Base16 palette independently of DMS.
+# directly by matugen's native Material 3 palette independently of DMS.
 {
   config,
   lib,
@@ -9,8 +9,9 @@
   ...
 }:
 let
-  hasTheme = osConfig.andromeda.profiles.desktop.enable && osConfig.andromeda.theme.image != null;
-  c = config.lib.stylix.colors;
+  hasTheme = osConfig.andromeda.theme.enable;
+  polarity = osConfig.andromeda.theme.polarity;
+  iconThemeName = if polarity == "dark" then "breeze-dark" else "breeze";
 
   # Arch AUR qt6ct-kde (0.11): adds KF6::ColorScheme, KF6::ConfigCore,
   # KF6::IconThemes (KIconEngine), and Qt6::QuickControls2 to qt6ct.
@@ -26,34 +27,13 @@ let
     ];
   });
 
-  hex = name: "#${c.${name}}";
-  rgb = name: "${c."${name}-rgb-r"},${c."${name}-rgb-g"},${c."${name}-rgb-b"}";
+  m3 = osConfig.andromeda.theme.material.${polarity};
+  h = role: m3.${role}.hex;
+  r = role: m3.${role}.rgb;
 
-  # Map Stylix Base16 slots to Material 3 UI roles.
-  # Avoid ANSI terminal accents (base0C cyan / base0E magenta) for UI highlights
-  # and containers — keep surfaces and primary accent cohesive with the wallpaper.
-  m3 = {
-    background = "base00";
-    surface = "base00";
-    surface_container_low = "base01";
-    surface_container = "base01";
-    surface_variant = "base02";
-    outline = "base03";
-    outline_variant = "base02";
-    shadow = "base00";
-    on_surface = "base05";
-    on_surface_variant = "base04";
-    primary = "base0D";
-    on_primary = "base00";
-    primary_container = "base02";
-    secondary = "base02";
-    on_secondary = "base05";
-    tertiary = "base0D";
-    error = "base08";
-  };
-
-  h = role: hex m3.${role};
-  r = role: rgb m3.${role};
+  monoFont = if hasTheme then config.stylix.fonts.monospace.name else "JetBrainsMono Nerd Font";
+  sansFont = if hasTheme then config.stylix.fonts.sansSerif.name else "Google Sans Flex";
+  appFontSize = toString (if hasTheme then config.stylix.fonts.sizes.applications else 12);
 
   # Exact DMS qtct-colors.conf [ColorScheme] 21-role lists (for qt5ct fallback).
   activeColors = lib.concatStringsSep ", " [
@@ -71,8 +51,8 @@ let
     (h "shadow")
     (h "primary")
     (h "on_primary")
-    (h "primary")
-    (h "on_surface_variant")
+    (h "secondary")
+    (h "secondary")
     (h "surface_container_low")
     (h "surface")
     (h "surface")
@@ -117,10 +97,10 @@ let
     (h "surface")
     (h "surface")
     (h "shadow")
+    (h "secondary_container")
+    (h "on_secondary_container")
     (h "secondary")
-    (h "on_secondary")
-    (h "primary")
-    (h "on_surface_variant")
+    (h "secondary")
     (h "surface_container_low")
     (h "surface")
     (h "surface")
@@ -142,15 +122,15 @@ let
       DecorationHover = r "primary";
       ForegroundActive = r fgActive;
       ForegroundInactive = r "on_surface_variant";
-      ForegroundLink = r "primary";
+      ForegroundLink = r "tertiary";
       ForegroundNegative = r "error";
-      ForegroundNeutral = rgb "base0A";
+      ForegroundNeutral = r "secondary";
       ForegroundNormal = r fg;
-      ForegroundPositive = rgb "base0B";
-      ForegroundVisited = r "on_surface_variant";
+      ForegroundPositive = r "tertiary";
+      ForegroundVisited = r "secondary";
     };
 
-  # Shared KDE color sections (exact DMS kcolorscheme.colors / qtct-colors.conf layout).
+  # Shared KDE color sections (exact DMS kcolorscheme.colors layout).
   kdeColorSections = {
     "ColorEffects:Disabled" = {
       Color = r "on_surface_variant";
@@ -253,6 +233,7 @@ let
   mkQtctSettings = schemeFile: {
     Appearance = {
       style = "Darkly";
+      icon_theme = iconThemeName;
       standard_dialogs = "default";
       custom_palette = hasTheme;
     }
@@ -262,12 +243,14 @@ let
       color_scheme_path = "${schemeFile}";
     };
     Fonts = {
-      fixed = ''"JetBrainsMono Nerd Font,12"'';
-      general = ''"Google Sans Flex,12"'';
+      fixed = ''"${monoFont},${appFontSize}"'';
+      general = ''"${sansFont},${appFontSize}"'';
     };
   };
 in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
+  home.packages = [ pkgs.kdePackages.breeze-icons ];
+
   qt = {
     enable = true;
     platformTheme = {
@@ -295,7 +278,6 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
 
   xdg.configFile = lib.mkIf hasTheme {
     "qt5ct/colors/stylix.conf".source = qtctColorSchemeFile;
-    "qt6ct/colors/stylix.conf".source = qtctColorSchemeFile;
   };
 
   xdg.dataFile = lib.mkIf hasTheme {
@@ -303,6 +285,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   };
 
   kconfig.kdeglobals = {
+    Icons.Theme = iconThemeName;
     KDE = {
       contrast = 4;
       widgetStyle = "Darkly";
