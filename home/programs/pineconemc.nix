@@ -20,6 +20,7 @@ let
       IconTheme = "pe_colored";
       AutomaticJavaDownload = false;
       AutomaticJavaSwitch = true;
+      JavaPath = "${pkgs.jdk21}/bin/java";
       GarbageCollectorPreset = "ZGC";
       MinMemAlloc = 512;
       MaxMemAlloc = 10240;
@@ -28,7 +29,15 @@ let
   };
 in
 lib.mkIf osConfig.andromeda.profiles.gaming.enable {
-  home.packages = [ pkgs.pineconemc ];
+  home.packages = [
+    (pkgs.pineconemc.override {
+      jdks = [
+        pkgs.jdk8
+        pkgs.jdk17
+        pkgs.jdk21
+      ];
+    })
+  ];
 
   home.activation.pineconemcConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run mkdir -p ${lib.escapeShellArg dataDir}
