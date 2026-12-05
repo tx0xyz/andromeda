@@ -1,270 +1,10 @@
-# Hyprland (Lua config) generated from Nix. The dms/*.lua files it requires are
-# owned by DMS, see home/programs/dms/default.nix.
-{
-  inputs,
-  lib,
-  pkgs,
-  ...
-}:
+# Hyprland (Lua config) generated from Nix. Sibling modules in this directory
+# generate hypr/nix/*.lua; dms/*.lua files are owned by DMS.
+{ lib, ... }:
 let
-  # Plugins are built against the nixpkgs Hyprland, replacing hyprpm.
-
-  # hyprglass main follows Hyprland development; releases are pinned in its
-  # hyprpm.toml ("hyprland X -> hyprglass vY"). Pick the pin that matches the
-  # Hyprland in nixpkgs so a system update keeps working, and fall back to main
-  # (with a warning) when no pin exists yet.
-  glassPins = lib.concatMap (
-    line:
-    let
-      m = builtins.match "[[:space:]]*\\[\"[0-9a-f]+\", \"([0-9a-f]+)\"],[[:space:]]*# hyprland ([0-9.]+) -> hyprglass v([0-9.]+).*" line;
-    in
-    lib.optional (m != null) {
-      rev = builtins.elemAt m 0;
-      hyprland = builtins.elemAt m 1;
-      version = builtins.elemAt m 2;
-    }
-  ) (lib.splitString "\n" (builtins.readFile "${inputs.hyprglass}/hyprpm.toml"));
-  glassPin = lib.findFirst (p: p.hyprland == pkgs.hyprland.version) null glassPins;
-  glassSrc =
-    if glassPin != null then
-      builtins.fetchGit {
-        url = "https://github.com/hyprnux/hyprglass";
-        inherit (glassPin) rev;
-      }
-    else
-      lib.warn "hyprglass has no release pin for Hyprland ${pkgs.hyprland.version}; building main" inputs.hyprglass;
-  hyprglass = pkgs.hyprlandPlugins.mkHyprlandPlugin {
-    pluginName = "hyprglass";
-    version = if glassPin != null then glassPin.version else "main";
-    src = glassSrc;
-    nativeBuildInputs = [
-      pkgs.pkg-config
-      pkgs.wayland-scanner
-    ];
-    buildInputs = [
-      pkgs.wayland
-      pkgs.pixman
-      pkgs.libdrm
-    ];
-    installPhase = "install -Dm755 hyprglass.so $out/lib/libhyprglass.so";
-    meta = {
-      description = "Liquid glass effect for Hyprland";
-      homepage = "https://github.com/hyprnux/hyprglass";
-      license = lib.licenses.mit;
-    };
-  };
-  hyprcapture = pkgs.callPackage "${inputs.hyprcapture}/nix/package.nix" {
-    src = inputs.hyprcapture;
-  };
-
-  glassLayers = [
-    "quickshell"
-    "dms:plugins:wallpaperCarousel:precache"
-    "dms:plugins:wallpaperCarousel"
-    "dms:frame-exclusion"
-    "dms:app-launcher"
-    "dms:dash"
-    "dms:control-center"
-    "dms:process-list-popout"
-    "dms:desktop-context-menu"
-  ];
   toLua = lib.generators.toLua { };
   config = settings: "hl.config(${toLua settings})";
-  windowRule = rule: "hl.window_rule(${toLua rule})";
-  layerRule = rule: "hl.layer_rule(${toLua rule})";
-  bind =
-    key: dsp: desc:
-    ''hl.bind("${key}", ${dsp}, { description = "${desc}" })'';
-  exec = cmd: "hl.dsp.exec_cmd(${toLua cmd})";
-
-  monitor = {
-    philips = "desc:Philips Consumer Electronics Company PHL346E2LA UK02237005922";
-    rzd = "desc:RZD HDMI NA";
-    xya = "desc:XYA AI27AXC 0x00000111";
-    ancor = "desc:Ancor Communications Inc PA248 C9LMQS037003";
-    mi = "desc:Xiaomi Corporation Mi Monitor 6644260003585";
-  };
-
-  # Applied only while the monitor is connected.
-  workspaceRules = [
-    {
-      workspace = "1";
-      monitor = monitor.philips;
-      default = true;
-    }
-    {
-      workspace = "1";
-      monitor = monitor.mi;
-      default = true;
-    }
-    {
-      workspace = "1";
-      monitor = monitor.rzd;
-      default = true;
-    }
-    {
-      workspace = "9";
-      monitor = monitor.philips;
-    }
-    {
-      workspace = "9";
-      monitor = monitor.mi;
-    }
-    {
-      workspace = "2";
-      monitor = monitor.xya;
-    }
-    {
-      workspace = "3";
-      monitor = monitor.ancor;
-    }
-    {
-      workspace = "3";
-      monitor = monitor.xya;
-    }
-  ];
-
-  windowRules = [
-    {
-      match.class = "^(org\\.wezfurlong\\.wezterm)$";
-      tile = true;
-    }
-    {
-      match.class = "^(org\\.gnome\\.)";
-      rounding = 12;
-    }
-    {
-      match.class = "^(gnome-control-center)$";
-      tile = true;
-    }
-    {
-      match.class = "^(pavucontrol)$";
-      tile = true;
-    }
-    {
-      match.class = "^(nm-connection-editor)$";
-      tile = true;
-    }
-    {
-      match.class = "^(org\\.gnome\\.Calculator)$";
-      float = true;
-    }
-    {
-      match.class = "^(gnome-calculator)$";
-      float = true;
-    }
-    {
-      match.class = "^(galculator)$";
-      float = true;
-    }
-    {
-      match.class = "^(blueman-manager)$";
-      float = true;
-    }
-    {
-      match.class = "^(org\\.gnome\\.Nautilus)$";
-      float = true;
-    }
-    {
-      match.class = "^(xdg-desktop-portal)$";
-      float = true;
-    }
-    {
-      match = {
-        class = "^(steam)$";
-        title = "^(notificationtoasts)";
-      };
-      no_initial_focus = true;
-      pin = true;
-    }
-    {
-      match = {
-        class = "^(firefox)$";
-        title = "^(Picture-in-Picture)$";
-      };
-      float = true;
-    }
-    {
-      match.class = "^(zoom)$";
-      float = true;
-    }
-    {
-      name = "spotify on third monitor";
-      match.class = "spotify";
-      workspace = "3 silent";
-    }
-    {
-      name = "obs on third monitor";
-      match = {
-        class = "com.obsproject.Studio";
-        float = false;
-      };
-      workspace = "3 silent";
-    }
-    {
-      name = "cyberpunk 2077";
-      match.title = "^(Cyberpunk 2077.*)$";
-      workspace = "9";
-      content = "game";
-      idle_inhibit = "fullscreen";
-      fullscreen_state = 2;
-    }
-    {
-      name = "Extension: (Bitwarden Password Manager)";
-      match = {
-        class = "zen";
-        title = "^(Extension: (Bitwarden Password Manager).*)$";
-      };
-      float = true;
-    }
-    {
-      name = "Libreoffice no maximize";
-      match.class = "^(libreoffice.*)$";
-      suppress_event = "maximize";
-    }
-    {
-      name = "Remmina no maximize";
-      match.class = "org.remmina.Remmina";
-      suppress_event = "maximize";
-    }
-    {
-      name = "Zen Picture-in-Picture";
-      match = {
-        class = "zen";
-        title = "Picture-in-Picture";
-      };
-      float = true;
-      pin = true;
-      size = [
-        840
-        480
-      ];
-      move = [
-        "(monitor_w - window_w) - 23"
-        "(monitor_h - window_h) - 56"
-      ];
-    }
-    {
-      name = "IntelliJ IDEA welcome float";
-      match.title = "Welcome to IntelliJ IDEA";
-      float = true;
-      size = [
-        800
-        600
-      ];
-    }
-  ];
-
-  layerRules = [
-    {
-      match.namespace = "^(quickshell)$";
-      no_anim = true;
-    }
-    {
-      match.namespace = "^dms:.*";
-      no_anim = true;
-    }
-  ];
+  lines = lib.concatStringsSep "\n";
 
   animations =
     map
@@ -294,24 +34,8 @@ let
         bezier = "default";
       }
     ];
-
-  binds = [
-    (bind "SUPER + E" (exec "dolphin") "Open File Manager")
-    (bind "SUPER + T" (exec "Telegram") "Open Telegram")
-    (bind "SUPER + D" (exec "vesktop") "Open Vesktop")
-    (bind "SUPER + B" (exec "zen-beta") "Open Zen Browser")
-    (bind "SUPER + X" ''hl.dsp.layout("togglesplit")'' "Toggle the split of the current window")
-    (bind "SUPER + P" "hl.dsp.window.pseudo()" "Toggle pseudo for the current window")
-    (bind "SUPER + SHIFT + G" "hl.dsp.group.toggle()" "Group: Toggle")
-    (bind "SUPER + SHIFT + TAB" "hl.dsp.group.next()" "Group: Next")
-    (bind "SUPER + C" ''hl.dsp.window.float({ action = "toggle" })'' "Window: Float/Tile")
-  ];
-
-  lines = lib.concatStringsSep "\n";
 in
 {
-  home.packages = [ hyprcapture ];
-
   # Editor support for the Lua configs: `hl` is Hyprland's global API, typed by
   # the stubs it installs (lua-language-server) and declared for luacheck.
   xdg.configFile."hypr/.luarc.json".text = builtins.toJSON {
@@ -339,8 +63,7 @@ in
     hl.env("QT_QPA_PLATFORM", "wayland;xcb")
     hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
-    hl.plugin.load("${hyprglass}/lib/libhyprglass.so")
-    hl.plugin.load("${hyprcapture}/lib/libhyprcapture.so")
+    require("nix.plugins")
 
     ${config {
       input = {
@@ -413,42 +136,8 @@ in
 
     ${lines (map (a: "hl.animation(${toLua a})") animations)}
 
-    ${lines (map windowRule windowRules)}
-    ${lines (map layerRule layerRules)}
-
-    local workspace_rules = ${toLua workspaceRules}
-    local function apply_workspace_rules()
-      for _, rule in ipairs(workspace_rules) do
-        if hl.get_monitor(rule.monitor) ~= nil then
-          hl.workspace_rule(rule)
-        end
-      end
-    end
-    apply_workspace_rules()
-    hl.on("monitor.added", apply_workspace_rules)
-
-    if hl.plugin.hyprglass then
-      local hg = hl.plugin.hyprglass
-      hg.config({ default_theme = "dark", default_preset = "liquid", layers = { enabled = true } })
-      hg.preset("liquid", ${
-        toLua {
-          inherits = "pomme";
-          blur_strength = 1.2;
-          noise_strength = 0.05;
-          refraction_strength = 0.6;
-          chromatic_aberration = 0.3;
-          edge_thickness_px = 20;
-          edge_height = 30;
-          fresnel_reflection = 0.3;
-          bevel_strength = 0.5;
-          specular_strength = 0.7;
-          focus_light = 0.6;
-        }
-      })
-      hl.window_rule({ match = { class = "mpv" }, tag = "+hyprglass_disabled" })
-      hl.window_rule({ match = { fullscreen = true }, tag = "+hyprglass_disabled" })
-      for _, ns in ipairs(${toLua glassLayers}) do hg.layer(ns) end
-    end
+    require("nix.rules")
+    require("nix.monitors")
 
     -- Files owned by DMS (seeded from home/programs/dms/hypr)
     require("dms.colors")
@@ -459,7 +148,7 @@ in
     require("dms.binds-user")
     require("dms.windowrules")
 
-    ${lines binds}
+    require("nix.binds")
 
     require("dms.input")
   '';
