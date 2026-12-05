@@ -49,6 +49,25 @@
       solaar.enable = true;
       u2f.enable = true;
     };
+
+    solaar.devices = {
+      "MX Master 3S" = {
+        dpi = "1000";
+        hires-scroll-mode = "false";
+        hires-smooth-invert = "false";
+        hires-smooth-resolution = "false";
+        scroll-ratchet = "2";
+        smart-shift = "10";
+        thumb-scroll-invert = "false";
+        thumb-scroll-mode = "false";
+      };
+      "M720 Triathlon" = {
+        pointer_speed = "256";
+        hires-scroll-mode = "false";
+        hires-smooth-invert = "false";
+        hires-smooth-resolution = "false";
+      };
+    };
   };
 
   system.stateVersion = "26.11";

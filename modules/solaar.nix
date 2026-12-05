@@ -1,5 +1,28 @@
-# Logitech devices: udev rules plus the tray application as a user service.
-{ config, lib, ... }:
+# Logitech devices: udev rules, tray service, and system-level declarative
+# device configuration via `solaar config` (no user session or config.yaml seed
+# required).
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  devices = config.andromeda.solaar.devices;
+  solaarBin = lib.getExe config.programs.solaar.package;
+
+  applyCommands = lib.concatStringsSep "\n" (
+    lib.flatten (
+      lib.mapAttrsToList (
+        device: settings:
+        lib.mapAttrsToList (
+          key: value:
+          "${solaarBin} config ${lib.escapeShellArg device} ${lib.escapeShellArg key} ${lib.escapeShellArg value} || true"
+        ) settings
+      ) devices
+    )
+  );
+in
 lib.mkIf config.andromeda.profiles.solaar.enable {
   programs.solaar = {
     enable = true;
@@ -8,4 +31,21 @@ lib.mkIf config.andromeda.profiles.solaar.enable {
       window = "hide";
     };
   };
+
+  systemd.services.solaar-config = lib.mkIf (devices != { }) {
+    description = "Apply declarative Logitech device settings via solaar config";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "systemd-udev-settle.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = pkgs.writeShellScript "solaar-apply-config" ''
+        set -u
+        ${applyCommands}
+      '';
+    };
+  };
+
+  services.udev.extraRules = lib.mkIf (devices != { }) ''
+    ACTION=="add", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", TAG+="systemd", ENV{SYSTEMD_WANTS}+="solaar-config.service"
+  '';
 }
