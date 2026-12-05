@@ -1,7 +1,15 @@
-{ inputs, ... }:
+{
+  inputs,
+  lib,
+  osConfig,
+  ...
+}:
 {
   imports = [ inputs.pi.homeModules.default ];
-  programs.pi.coding-agent.enable = true;
 
-  home.file.".pi/agent/AGENTS.md".source = ../ai/context.md;
+  config = lib.mkIf osConfig.andromeda.profiles.ai.enable {
+    programs.pi.coding-agent.enable = true;
+
+    home.file.".pi/agent/AGENTS.md".source = ../ai/context.md;
+  };
 }

@@ -1,6 +1,6 @@
 # Solaar rewrites its config.yaml itself; it is only seeded when missing.
-{ lib, ... }:
-{
+{ lib, osConfig, ... }:
+lib.mkIf osConfig.andromeda.profiles.solaar.enable {
   home.activation.solaarSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     dst="$HOME/.config/solaar"
     run mkdir -p "$dst"

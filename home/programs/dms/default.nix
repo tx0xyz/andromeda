@@ -1,8 +1,8 @@
 # DMS user config is NOT managed by Nix: DMS rewrites these files itself
 # (settings UI, theming, keybind editor). They are only seeded from this
 # directory when missing and stay writable afterwards.
-{ lib, ... }:
-{
+{ lib, osConfig, ... }:
+lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   home.activation.dmsSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     seed() {
       src="$1"; dst="$2"

@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
@@ -45,7 +46,7 @@ let
       '';
     };
 in
-{
+lib.mkIf osConfig.andromeda.profiles.ai.enable {
   home.activation.antigravitySandboxReads = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     ${mergeSandboxPermissions "antigravity-cli/settings.json" [
       "permissions"

@@ -2,6 +2,7 @@
 {
   inputs,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
@@ -69,7 +70,7 @@ let
   ];
   toLua = lib.generators.toLua { };
 in
-{
+lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   home.packages = [ hyprcapture ];
 
   xdg.configFile."hypr/nix/plugins.lua".text = ''

@@ -1,8 +1,13 @@
 # Lutris. The program and GE-Proton are declared here; its library state
 # (database, game configs, UI settings) is written by Lutris itself, so it is
 # only seeded from this directory when missing.
-{ lib, pkgs, ... }:
 {
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
+lib.mkIf osConfig.andromeda.profiles.gaming.enable {
   programs.lutris = {
     enable = true;
     # The games use the "ge-proton" runner.

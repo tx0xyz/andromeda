@@ -1,10 +1,11 @@
 # T3 Code: GUI control plane for local coding agents (Codex, Antigravity ACP).
 {
   lib,
+  osConfig,
   pkgs,
   ...
 }:
-{
+lib.mkIf osConfig.andromeda.profiles.ai.enable {
   home.packages = [ pkgs.antigravity-acp ];
 
   programs.t3code = {

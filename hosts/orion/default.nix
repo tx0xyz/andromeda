@@ -49,14 +49,6 @@
       solaar.enable = true;
       u2f.enable = true;
     };
-
-    # Home Manager unfree packages (moved to home/default.nix in Commit 3).
-    unfreePackages = [
-      "vscode"
-      "code"
-      "antigravity-acp"
-      "antigravity-cli"
-    ];
   };
 
   system.stateVersion = "26.11";

@@ -1,6 +1,11 @@
 # Bitwarden desktop; enable "SSH agent" in its settings to create the socket.
-{ pkgs, ... }:
 {
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
+lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   home.packages = [ pkgs.bitwarden-desktop ];
 
   # Use Bitwarden's agent instead of the GNOME one (disabled in modules/),
