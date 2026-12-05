@@ -3,7 +3,12 @@
 # widget), talk to notifications, the secret service, the tray and the portals,
 # and nothing else on the bus. Port 57621 is used for local-network track sync;
 # mDNS for Spotify Connect is covered by Avahi.
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   # The stock profile plus the adjustments the Nix store layout needs.
   profile = pkgs.writeText "spotify.profile" ''
@@ -29,7 +34,8 @@ let
     dbus-system none
   '';
 in
-{
+lib.mkIf config.andromeda.profiles.desktop.enable {
+  andromeda.unfreePackages = [ "spotify" ];
   environment.systemPackages = [ pkgs.spotify ];
   networking.firewall.allowedTCPPorts = [ 57621 ];
 

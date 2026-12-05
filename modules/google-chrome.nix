@@ -2,7 +2,12 @@
 # it may own its MPRIS name (media keys, DMS player widget), talk to
 # notifications, the secret service, screen-saver inhibition, the tray and
 # desktop portals, and nothing else on the bus.
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   profile = pkgs.writeText "google-chrome.profile" ''
     # ChatGPT Chrome integration: allow Chrome to execute the native messaging
@@ -38,7 +43,8 @@ let
   '';
   chromeExe = "${lib.getBin pkgs.google-chrome}/bin/google-chrome-stable";
 in
-{
+lib.mkIf config.andromeda.profiles.desktop.enable {
+  andromeda.unfreePackages = [ "google-chrome" ];
   environment.systemPackages = [ pkgs.google-chrome ];
 
   programs.firejail = {

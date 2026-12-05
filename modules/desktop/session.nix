@@ -1,6 +1,11 @@
 # Services the Hyprland session needs that the GNOME desktop used to pull in.
-{ pkgs, ... }:
 {
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+lib.mkIf config.andromeda.profiles.desktop.enable {
   # Keyboard layouts (Hyprland sets its own kb_layout in home/programs/hyprland/default.nix).
   services.xserver.xkb = {
     layout = "us,ru";
@@ -21,5 +26,4 @@
   services.udisks2.enable = true;
   # Trash, MTP and network locations in GTK file dialogs.
   services.gvfs.enable = true;
-
 }

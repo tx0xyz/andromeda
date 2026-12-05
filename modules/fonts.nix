@@ -1,6 +1,12 @@
 # System fonts: the set from Arch that is available in nixpkgs, plus Google
 # Sans Flex (the UI font of the DMS/Qt setup, not in nixpkgs).
-{ inputs, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 let
   google-sans-flex = pkgs.stdenvNoCC.mkDerivation {
     pname = "google-sans-flex";
@@ -15,7 +21,7 @@ let
     meta.license = pkgs.lib.licenses.ofl;
   };
 in
-{
+lib.mkIf config.andromeda.profiles.desktop.enable {
   fonts = {
     packages = [
       pkgs.noto-fonts

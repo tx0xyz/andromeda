@@ -50,19 +50,10 @@
       u2f.enable = true;
     };
 
-    # Distributed to individual modules in Commit 2/3.
+    # Home Manager unfree packages (moved to home/default.nix in Commit 3).
     unfreePackages = [
-      "steam"
-      "steam-unwrapped"
-      "steam-original"
-      "steam-run"
-      "spotify"
-      "google-chrome"
-      "chatgpt"
-      "chatgpt-primary-runtime"
       "vscode"
       "code"
-      "android-studio"
       "antigravity-acp"
       "antigravity-cli"
     ];
