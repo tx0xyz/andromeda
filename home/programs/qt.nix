@@ -230,14 +230,18 @@ let
     ${renderedKdeSections}
   '';
 
-  qtctCommon = colorDir: {
+  qtctColorSchemeFile = pkgs.writeText "stylix-qtct.conf" qtctColorScheme;
+
+  qtctCommon = {
     Appearance = {
       style = "Darkly";
       standard_dialogs = "default";
       custom_palette = hasTheme;
     }
     // lib.optionalAttrs hasTheme {
-      color_scheme_path = "${config.xdg.configHome}/${colorDir}/colors/stylix.conf";
+      # Using the store path directly ensures qt{5,6}ct.conf changes whenever the
+      # palette changes, triggering qt6ct's QFileSystemWatcher for live reloads.
+      color_scheme_path = "${qtctColorSchemeFile}";
     };
     Fonts = {
       fixed = ''"JetBrainsMono Nerd Font,12"'';
@@ -253,13 +257,13 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
       name = "qt6ct-style";
       package = pkgs.darkly;
     };
-    qt5ctSettings = qtctCommon "qt5ct";
-    qt6ctSettings = qtctCommon "qt6ct";
+    qt5ctSettings = qtctCommon;
+    qt6ctSettings = qtctCommon;
   };
 
   xdg.configFile = lib.mkIf hasTheme {
-    "qt5ct/colors/stylix.conf".text = qtctColorScheme;
-    "qt6ct/colors/stylix.conf".text = qtctColorScheme;
+    "qt5ct/colors/stylix.conf".source = qtctColorSchemeFile;
+    "qt6ct/colors/stylix.conf".source = qtctColorSchemeFile;
   };
 
   xdg.dataFile = lib.mkIf hasTheme {
@@ -280,5 +284,27 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
       };
     }
     // kdeColorSections
+  );
+
+  # Live-reload running KDE/KF6 and GTK4 apps on activation (mirrors DMS matugen.go
+  # without depending on DMS or plasma-workspace).
+  home.activation.themeLiveReload = lib.mkIf hasTheme (
+    lib.hm.dag.entryAfter [ "kconfig" "linkGeneration" ] ''
+      bus="''${DBUS_SESSION_BUS_ADDRESS:-unix:path=/run/user/$(id -u)/bus}"
+      if [ -S "/run/user/$(id -u)/bus" ] || [ -n "''${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+        DBUS_SESSION_BUS_ADDRESS="$bus" ${pkgs.dbus}/bin/dbus-send --session --type=signal \
+          /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0 2>/dev/null || true
+
+        current="$(DBUS_SESSION_BUS_ADDRESS="$bus" ${pkgs.glib}/bin/gsettings get org.gnome.desktop.a11y.interface reduced-motion 2>/dev/null || true)"
+        if [ -n "$current" ]; then
+          current="''${current#\'}"
+          current="''${current%\'}"
+          if [ "$current" = "reduce" ]; then toggle="no-preference"; else toggle="reduce"; fi
+          DBUS_SESSION_BUS_ADDRESS="$bus" ${pkgs.glib}/bin/gsettings set org.gnome.desktop.a11y.interface reduced-motion "$toggle" 2>/dev/null || true
+          sleep 0.1
+          DBUS_SESSION_BUS_ADDRESS="$bus" ${pkgs.glib}/bin/gsettings set org.gnome.desktop.a11y.interface reduced-motion "$current" 2>/dev/null || true
+        fi
+      fi
+    ''
   );
 }
