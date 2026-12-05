@@ -18,16 +18,15 @@ lib.mkIf osConfig.andromeda.profiles.gaming.enable {
     ];
   };
 
-  home.activation.lutrisSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    dst="$HOME/.local/share/lutris"
-    run mkdir -p "$dst/games" "$dst/banners" "$dst/coverart"
-    for f in lutris.conf pga.db; do
-      [ -e "$dst/$f" ] || run install -m 644 ${./.}/"$f" "$dst/$f"
-    done
-    for d in games banners coverart; do
-      for f in ${./.}/"$d"/*; do
-        [ -e "$dst/$d/$(basename "$f")" ] || run install -m 644 "$f" "$dst/$d/"
-      done
-    done
-  '';
+  andromeda.seed = {
+    files = {
+      ".local/share/lutris/lutris.conf" = ./lutris.conf;
+      ".local/share/lutris/pga.db" = ./pga.db;
+    };
+    dirs = {
+      ".local/share/lutris/games" = ./games;
+      ".local/share/lutris/banners" = ./banners;
+      ".local/share/lutris/coverart" = ./coverart;
+    };
+  };
 }

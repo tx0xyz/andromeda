@@ -73,7 +73,7 @@ in
   config = lib.mkIf (cfg != { }) {
     # After themeSeed, which copies the colour scheme into kdeglobals only when
     # that file does not exist yet.
-    home.activation.kconfig = lib.hm.dag.entryAfter [ "writeBoundary" "themeSeed" ] ''
+    home.activation.kconfig = lib.hm.dag.entryAfter [ "writeBoundary" "andromedaSeed" "themeSeed" ] ''
       export XDG_CONFIG_HOME="''${XDG_CONFIG_HOME:-$HOME/.config}"
       ${commands}
     '';

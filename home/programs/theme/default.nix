@@ -55,10 +55,10 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   ];
   home.sessionVariables.QT_QPA_PLATFORMTHEME = "qt6ct";
 
-  home.activation.themeSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    qt="$HOME/.config/qt6ct"
-    run mkdir -p "$qt/colors"
-    [ -e "$qt/qt6ct.conf" ] || run install -m 644 ${./qt6ct.conf} "$qt/qt6ct.conf"
+  andromeda.seed.files.".config/qt6ct/qt6ct.conf" = ./qt6ct.conf;
+
+  home.activation.themeSeed = lib.hm.dag.entryAfter [ "writeBoundary" "andromedaSeed" ] ''
+    run mkdir -p "$HOME/.config/qt6ct/colors"
 
     # kdeglobals in the KDE colour-scheme format; DMS switches it afterwards
     # with plasma-apply-colorscheme.
