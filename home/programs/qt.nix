@@ -256,16 +256,17 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     enable = true;
     platformTheme.name = "qtct";
     style = {
-      name = "qt6ct-style";
+      name = "Darkly";
       package = pkgs.darkly;
     };
     qt5ctSettings = qtctCommon;
     qt6ctSettings = qtctCommon;
   };
 
-  # Home Manager's qtct platformTheme defaults QT_QPA_PLATFORMTHEME to "qt5ct",
-  # which Qt6 background workers (e.g. kioworker / directorythumbnail) ignore.
+  # Home Manager's qtct platformTheme defaults QT_QPA_PLATFORMTHEME to "qt5ct"
+  # in both shell and systemd user environments, which Qt6 apps/workers ignore.
   home.sessionVariables.QT_QPA_PLATFORMTHEME = lib.mkForce "qt6ct";
+  systemd.user.sessionVariables.QT_QPA_PLATFORMTHEME = lib.mkForce "qt6ct";
 
   xdg.configFile = lib.mkIf hasTheme {
     "qt5ct/colors/stylix.conf".source = qtctColorSchemeFile;

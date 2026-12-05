@@ -175,6 +175,7 @@ in
           # Managed in home/programs/qt.nix using Darkly + Stylix palette
           # (Stylix's default qt target uses Kvantum and leaves qt6ct color_scheme_path unset).
           qt.enable = false;
+          kde.enable = false;
         };
       }
     ];
