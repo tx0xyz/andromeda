@@ -1,6 +1,11 @@
 # MangoHud overlay; settings are the ones MangoJuice generated on Arch.
-{ pkgs, ... }:
 {
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
+lib.mkIf osConfig.andromeda.profiles.gaming.enable {
   programs.mangohud = {
     enable = true;
     settings = {

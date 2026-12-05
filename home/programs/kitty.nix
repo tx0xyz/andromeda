@@ -1,5 +1,10 @@
-{ pkgs, ... }:
 {
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
+lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   programs.kitty = {
     enable = true;
     # Colors and tab bar come from DMS (matugen writes these files).

@@ -1,7 +1,12 @@
 # Dolphin file manager and settings (from Arch), applied key by key with
 # kwriteconfig6 so the files stay writable for the apps.
-{ pkgs, ... }:
 {
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
+lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   home.packages = [
     pkgs.kdePackages.dolphin
     # Thumbnails and protocols Dolphin uses for previews, trash, MTP, etc.

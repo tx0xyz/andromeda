@@ -1,39 +1,44 @@
-# Personal data lives in the shared @vault subvolume (/vault); the home dirs
-# are symlinks into it, same as on Arch. Also points the XDG user dirs there.
-{ config, ... }:
+# Personal data symlinks into the shared vault when enabled; otherwise standard
+# XDG user directories in $HOME are used.
+{
+  config,
+  lib,
+  osConfig,
+  ...
+}:
 let
+  vault = osConfig.andromeda.user.vault;
   link = config.lib.file.mkOutOfStoreSymlink;
 in
 {
-  xdg = {
-    enable = true; # XDG_{CONFIG,DATA,CACHE,STATE}_HOME at standard paths
-    userDirs = {
-      enable = true;
-      createDirectories = false; # they are symlinks into /vault
-      desktop = "/vault/Desktop";
-      documents = "/vault/Documents";
-      download = "/vault/Downloads";
-      music = "/vault/Music";
-      pictures = "/vault/Pictures";
-      publicShare = "/vault/Public";
-      templates = "/vault/Templates";
-      videos = "/vault/Videos";
-    };
+  xdg.enable = true; # XDG_{CONFIG,DATA,CACHE,STATE}_HOME at standard paths
+
+  xdg.userDirs = lib.mkIf vault.enable {
+    enable = true;
+    createDirectories = false; # they are symlinks into the vault
+    desktop = "${vault.path}/Desktop";
+    documents = "${vault.path}/Documents";
+    download = "${vault.path}/Downloads";
+    music = "${vault.path}/Music";
+    pictures = "${vault.path}/Pictures";
+    publicShare = "${vault.path}/Public";
+    templates = "${vault.path}/Templates";
+    videos = "${vault.path}/Videos";
   };
 
-  home.file = {
-    "Desktop".source = link "/vault/Desktop";
-    "Documents".source = link "/vault/Documents";
-    "Downloads".source = link "/vault/Downloads";
-    "Music".source = link "/vault/Music";
-    "Pictures".source = link "/vault/Pictures";
-    "Projects".source = link "/vault/Projects";
-    "Public".source = link "/vault/Public";
-    "Templates".source = link "/vault/Templates";
-    "Videos".source = link "/vault/Videos";
-    ".thunderbird".source = link "/vault/AppData/ThunderBird";
-    ".vscode".source = link "/vault/AppData/VSCode/dotdir";
-    ".config/vesktop".source = link "/vault/AppData/Vesktop";
-    ".local/share/TelegramDesktop".source = link "/vault/AppData/TelegramDesktop";
+  home.file = lib.mkIf vault.enable {
+    "Desktop".source = link "${vault.path}/Desktop";
+    "Documents".source = link "${vault.path}/Documents";
+    "Downloads".source = link "${vault.path}/Downloads";
+    "Music".source = link "${vault.path}/Music";
+    "Pictures".source = link "${vault.path}/Pictures";
+    "Projects".source = link "${vault.path}/Projects";
+    "Public".source = link "${vault.path}/Public";
+    "Templates".source = link "${vault.path}/Templates";
+    "Videos".source = link "${vault.path}/Videos";
+    ".thunderbird".source = link "${vault.path}/AppData/ThunderBird";
+    ".vscode".source = link "${vault.path}/AppData/VSCode/dotdir";
+    ".config/vesktop".source = link "${vault.path}/AppData/Vesktop";
+    ".local/share/TelegramDesktop".source = link "${vault.path}/AppData/TelegramDesktop";
   };
 }

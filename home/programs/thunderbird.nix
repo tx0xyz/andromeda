@@ -1,5 +1,10 @@
-{ pkgs, ... }:
 {
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
+lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   programs.thunderbird = {
     enable = true;
     # Use the existing shared profile instead of a new profile for this installation.

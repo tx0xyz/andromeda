@@ -1,55 +1,10 @@
 # Hyprland monitor-to-workspace assignments (applied only when connected).
-{ lib, ... }:
+{ lib, osConfig, ... }:
 let
   toLua = lib.generators.toLua { };
-
-  monitor = {
-    philips = "desc:Philips Consumer Electronics Company PHL346E2LA UK02237005922";
-    rzd = "desc:RZD HDMI NA";
-    xya = "desc:XYA AI27AXC 0x00000111";
-    ancor = "desc:Ancor Communications Inc PA248 C9LMQS037003";
-    mi = "desc:Xiaomi Corporation Mi Monitor 6644260003585";
-  };
-
-  workspaceRules = [
-    {
-      workspace = "1";
-      monitor = monitor.philips;
-      default = true;
-    }
-    {
-      workspace = "1";
-      monitor = monitor.mi;
-      default = true;
-    }
-    {
-      workspace = "1";
-      monitor = monitor.rzd;
-      default = true;
-    }
-    {
-      workspace = "9";
-      monitor = monitor.philips;
-    }
-    {
-      workspace = "9";
-      monitor = monitor.mi;
-    }
-    {
-      workspace = "2";
-      monitor = monitor.xya;
-    }
-    {
-      workspace = "3";
-      monitor = monitor.ancor;
-    }
-    {
-      workspace = "3";
-      monitor = monitor.xya;
-    }
-  ];
+  workspaceRules = osConfig.andromeda.monitors.workspaceRules;
 in
-{
+lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   xdg.configFile."hypr/nix/monitors.lua".text = ''
     -- Generated from Nix (home/programs/hyprland/monitors.nix); do not edit.
     local workspace_rules = ${toLua workspaceRules}

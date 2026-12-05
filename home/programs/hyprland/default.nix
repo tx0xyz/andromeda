@@ -1,6 +1,6 @@
 # Hyprland (Lua config) generated from Nix. Sibling modules in this directory
 # generate hypr/nix/*.lua; dms/*.lua files are owned by DMS.
-{ lib, ... }:
+{ lib, osConfig, ... }:
 let
   toLua = lib.generators.toLua { };
   config = settings: "hl.config(${toLua settings})";
@@ -35,7 +35,7 @@ let
       }
     ];
 in
-{
+lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   # Editor support for the Lua configs: `hl` is Hyprland's global API, typed by
   # the stubs it installs (lua-language-server) and declared for luacheck.
   xdg.configFile."hypr/.luarc.json".text = builtins.toJSON {

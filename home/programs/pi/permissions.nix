@@ -1,4 +1,9 @@
-{ pkgs, ... }:
+{
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
 let
   packages = pkgs.buildNpmPackage {
     pname = "pi-sandbox-extensions";
@@ -19,7 +24,7 @@ let
     '';
   };
 in
-{
+lib.mkIf osConfig.andromeda.profiles.ai.enable {
   # Replace the old npm-installed permission/reviewer entries with pinned copies.
   programs.pi.coding-agent.settings.packages = map (name: "${packages}/node_modules/${name}") [
     "@gotgenes/pi-permission-system"

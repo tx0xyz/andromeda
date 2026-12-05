@@ -1,5 +1,5 @@
 # Custom Hyprland keybindings loaded after DMS defaults.
-{ lib, ... }:
+{ lib, osConfig, ... }:
 let
   toLua = lib.generators.toLua { };
   bind =
@@ -20,7 +20,7 @@ let
     (bind "SUPER + C" ''hl.dsp.window.float({ action = "toggle" })'' "Window: Float/Tile")
   ];
 in
-{
+lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   xdg.configFile."hypr/nix/binds.lua".text = ''
     -- Generated from Nix (home/programs/hyprland/binds.nix); do not edit.
     ${lines binds}

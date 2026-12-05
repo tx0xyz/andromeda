@@ -1,8 +1,8 @@
 # EasyEffects: the service is declared here, but its settings (db) and presets
 # are written by the GUI, so they are only seeded from this directory when
 # missing.
-{ lib, ... }:
-{
+{ lib, osConfig, ... }:
+lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   services.easyeffects.enable = true;
 
   home.activation.easyeffectsSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

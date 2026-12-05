@@ -1,25 +1,37 @@
 # home-manager wiring (NixOS module, no separate `home-manager switch`).
 # Every .nix file in this directory (except this one) is a home-manager
-# module for nyxiz, auto-imported with umport: one file per concern/program.
-# To disable a program, delete its file or add it to `exclude`.
+# module for the primary Andromeda user, auto-imported with umport.
 {
-  inputs,
   config,
+  inputs,
+  lib,
   umport,
   ...
 }:
 let
   stateVersion = config.system.stateVersion;
+  user = config.andromeda.user.name;
+  profiles = config.andromeda.profiles;
 in
 {
   imports = [ inputs.home-manager.nixosModules.home-manager ];
+
+  andromeda.unfreePackages =
+    lib.optionals profiles.desktop.enable [
+      "vscode"
+      "code"
+    ]
+    ++ lib.optionals profiles.ai.enable [
+      "antigravity-acp"
+      "antigravity-cli"
+    ];
 
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "hm-bak";
     extraSpecialArgs = { inherit inputs; };
-    users.nyxiz = {
+    users.${user} = {
       imports = umport {
         path = ./.;
         exclude = [ ./default.nix ];

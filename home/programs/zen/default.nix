@@ -1,10 +1,23 @@
-# Zen Browser (github:0xc000022070/zen-browser-flake). The profile is kept in
-# the vault and is the only config not managed by Nix.
-{ config, inputs, ... }:
+# Zen Browser (github:0xc000022070/zen-browser-flake). When the vault is
+# enabled, the profile is symlinked into the shared vault.
+{
+  config,
+  inputs,
+  lib,
+  osConfig,
+  ...
+}:
+let
+  vault = osConfig.andromeda.user.vault;
+in
 {
   imports = [ inputs.zen-browser.homeModules.default ];
 
-  programs.zen-browser.enable = true;
+  config = lib.mkIf osConfig.andromeda.profiles.desktop.enable {
+    programs.zen-browser.enable = true;
 
-  xdg.configFile."zen".source = config.lib.file.mkOutOfStoreSymlink "/vault/AppData/ZenBrowser";
+    xdg.configFile."zen" = lib.mkIf vault.enable {
+      source = config.lib.file.mkOutOfStoreSymlink "${vault.path}/AppData/ZenBrowser";
+    };
+  };
 }

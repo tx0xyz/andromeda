@@ -1,7 +1,12 @@
 # GTK (adw-gtk3), Qt (qt6ct + Darkly) and KDE look. The colours are written by
 # DMS (matugen) at runtime, so the files it edits are seeded once and stay
 # writable: qt6ct.conf and kdeglobals.
-{ lib, pkgs, ... }:
+{
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
 let
   # qt6ct patched to work with KDE applications (Arch 'qt6ct-kde', patch from
   # its PKGBUILD: KDE color schemes, icon themes and QQC2 desktop style).
@@ -17,7 +22,7 @@ let
     ];
   });
 in
-{
+lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   gtk = {
     enable = true;
     theme = {
