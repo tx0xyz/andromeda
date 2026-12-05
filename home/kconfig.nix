@@ -40,12 +40,17 @@ let
         lib.concatLists (
           lib.mapAttrsToList (
             group: keys:
+            let
+              groupFlags = lib.concatMapStringsSep " " (g: "--group ${lib.escapeShellArg g}") (
+                lib.splitString "][" group
+              );
+            in
             lib.mapAttrsToList (
               key: value:
               let
                 r = render value;
               in
-              "run ${kwrite} --file ${lib.escapeShellArg file} --group ${lib.escapeShellArg group} --key ${lib.escapeShellArg key} --type ${r.type} ${lib.escapeShellArg r.value}"
+              "run ${kwrite} --file ${lib.escapeShellArg file} ${groupFlags} --key ${lib.escapeShellArg key} --type ${r.type} ${lib.escapeShellArg r.value}"
             ) keys
           ) groups
         )

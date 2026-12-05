@@ -141,6 +141,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
       bgAlt = "base02";
     };
     "Colors:Header" = mkKdeColors { };
+    "Colors:Header][Inactive" = mkKdeColors { };
     "Colors:Tooltip" = mkKdeColors {
       bg = "base01";
       bgAlt = "base02";
