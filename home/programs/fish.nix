@@ -4,13 +4,10 @@
     interactiveShellInit = ''
       set fish_greeting
 
-      # `kitten ssh` copies terminfo/shell integration; fall back to plain ssh.
+      # `kitten ssh` copies terminfo/shell integration; use `command ssh` to bypass.
       if test -z "$SSH_CONNECTION"; and test "$TERM" = xterm-kitty
-        function ssh
+        function ssh --wraps ssh
           kitten ssh $argv
-          if test $status = 1
-            command ssh $argv
-          end
         end
       end
     '';

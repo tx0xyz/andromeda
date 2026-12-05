@@ -31,7 +31,7 @@ let
     );
 in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
-  home.activation.obsConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  home.activation.obsConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run mkdir -p ${lib.escapeShellArg profileDir}
     run mkdir -p ${lib.escapeShellArg recordingsDir}
     [ -e ${lib.escapeShellArg basicIni} ] || run touch ${lib.escapeShellArg basicIni}
