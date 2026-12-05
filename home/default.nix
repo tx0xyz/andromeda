@@ -27,6 +27,7 @@ in
     ++ lib.optionals profiles.ai.enable [
       "antigravity-acp"
       "antigravity-cli"
+      "antigravity-hub"
     ];
 
   home-manager = {
