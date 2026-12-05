@@ -23,10 +23,10 @@ AGENTS.md, .agents/skills/nix-*/    # repo-local agent instructions and NixOS sk
 - `umport` (github:yunfachi/nypkgs) imports EVERY `.nix` file under `modules/` and `home/` recursively. No aggregator `default.nix` files; a new file is picked up automatically.
 - Optional features are toggled per host via `andromeda.profiles.*` / `andromeda.boot.*` (all opt-in, default `false`): wrap system modules with `lib.mkIf config.andromeda.*` and Home Manager modules with `lib.mkIf osConfig.andromeda.*`. Keep `imports = [ ... ];` at the top level outside `lib.mkIf`.
 - Declare unfree package names via `andromeda.unfreePackages = [ "..." ];` inside the module that enables them (or in `home/default.nix` for Home Manager packages). Never set global `allowUnfree = true`.
-- Give complex program configurations a dedicated directory (e.g. `hyprland/`, `nvf/`, `pi/`). Keep the main module, sibling modules, and related raw config files together; do not add top-level `<program>-<plugin>.nix` files.
+- Give complex program configurations a dedicated directory (e.g. `hyprland/`, `nvf/`). Keep the main module, sibling modules, and related raw config files together; do not add top-level `<program>-<plugin>.nix` files.
 - A program's `default.nix` configures the program itself; it does not import sibling `.nix` modules because `umport` already discovers them.
 - Raw config files inside a program directory must not end in `.nix`.
 - System modules go in `modules/`, home-manager modules in `home/`; never mix them.
-- Keep out-of-store/mutable state to a minimum and document why it exists: `/vault` symlinks (`home/vault.nix`, `zen/default.nix`), impure JSON/YAML/TOML mergers (`mkImpureConfigMerger` in `dms/`, `antigravity/`, `heroic`, `obs-studio`; HM `mutableSettings` in `codex`, `t3code`, `vesktop`), INI mergers (`crudini` in `obs-studio`, `qbittorrent`, `pineconemc`), and KDE KConfig (`home/kconfig.nix` in `dolphin`, `qt/`).
+- Keep out-of-store/mutable state to a minimum and document why it exists: `/vault` symlinks (`home/vault.nix`, `zen.nix`), impure JSON/YAML/TOML mergers (`mkImpureConfigMerger` in `dms/`, `ai/antigravity.nix`, `heroic`, `obs-studio`; HM `mutableSettings` in `ai/codex.nix`, `ai/t3code.nix`, `vesktop`), INI mergers (`crudini` in `obs-studio`, `qbittorrent`, `pineconemc`), and KDE KConfig (`home/kconfig.nix` in `dolphin`, `qt/`).
 - New files must be `git add`ed before building (flakes ignore untracked files).
 - Format with `nixfmt`; keep code, comments, and commit messages in English.
