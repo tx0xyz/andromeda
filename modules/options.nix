@@ -81,6 +81,44 @@ in
       description = "Declarative Logitech device settings applied via `solaar config <device> <key> <value>`.";
     };
 
+    gaming = {
+      gamesDir = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Root directory for game installations (defaults to ~/Games when null).";
+      };
+      # Portability note: AMD/x86_64-specific (sysfs amdgpu + gpu_device index).
+      # Keep null on non-AMD, laptop, and aarch64 hosts.
+      amdGpuDevice = mkOption {
+        type = types.nullOr types.int;
+        default = null;
+        description = "AMD GPU device index for GameMode GPU performance tuning (null disables GPU tuning; x86_64/AMD-only).";
+      };
+    };
+
+    obs = {
+      recordEncoder = mkOption {
+        type = types.str;
+        default = "x264";
+        description = "OBS Advanced Output recording encoder.";
+      };
+      streamEncoder = mkOption {
+        type = types.str;
+        default = "x264";
+        description = "OBS Advanced Output streaming encoder.";
+      };
+      recordVaapiDevice = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "DRM render node path written to OBS recordEncoder.json when set.";
+      };
+      streamVaapiDevice = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "DRM render node path written to OBS streamEncoder.json when set.";
+      };
+    };
+
     theme = {
       image = mkOption {
         type = types.nullOr types.path;

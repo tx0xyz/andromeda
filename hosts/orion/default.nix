@@ -55,6 +55,19 @@
       polarity = "dark";
     };
 
+    gaming = {
+      gamesDir = "/games";
+      # Portability blocker on non-AMD / aarch64 hosts; keep host-specific here.
+      amdGpuDevice = 0;
+    };
+
+    obs = {
+      recordEncoder = "av1_ffmpeg_vaapi_tex";
+      streamEncoder = "ffmpeg_vaapi_tex";
+      recordVaapiDevice = "/dev/dri/by-path/pci-0000:03:00.0-render";
+      streamVaapiDevice = "/dev/dri/by-path/pci-0000:12:00.0-render";
+    };
+
     solaar.devices = {
       "MX Master 3S" = {
         dpi = "1000";
