@@ -14,7 +14,7 @@ in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   home.packages = [ pkgs.qbittorrent ];
 
-  home.activation.qbittorrentConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  home.activation.qbittorrentConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run mkdir -p ${lib.escapeShellArg downloadDir}
     run mkdir -p ${lib.escapeShellArg "${config.xdg.configHome}/qBittorrent"}
     [ -e ${lib.escapeShellArg confFile} ] || run touch ${lib.escapeShellArg confFile}

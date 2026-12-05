@@ -44,7 +44,9 @@ lib.mkIf osConfig.andromeda.profiles.gaming.enable {
     ${lib.optionalString (gamesDir != null) ''
       run mkdir -p ${lib.escapeShellArg instancesDir}
     ''}
-    [ -e ${lib.escapeShellArg cfgFile} ] || printf '[General]\n' > ${lib.escapeShellArg cfgFile}
+    if [ ! -e ${lib.escapeShellArg cfgFile} ] && [ -z "''${DRY_RUN:-}" ]; then
+      printf '[General]\n' > ${lib.escapeShellArg cfgFile}
+    fi
     run ${lib.getExe pkgs.crudini} --merge --ini-options=nospace ${lib.escapeShellArg cfgFile} < ${staticCfg}
   '';
 }

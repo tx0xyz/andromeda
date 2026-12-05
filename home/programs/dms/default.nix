@@ -50,7 +50,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     source = stylixTheme;
   };
 
-  home.activation.dmsSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  home.activation.dmsSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     ${lib.hm.generators.mkImpureConfigMerger {
       inherit pkgs;
       format = "json";
