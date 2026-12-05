@@ -6,7 +6,7 @@
   ...
 }:
 let
-  hasTheme = osConfig.andromeda.profiles.desktop.enable && osConfig.andromeda.theme.image != null;
+  hasTheme = osConfig.andromeda.theme.enable;
 in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   programs.kitty = {
