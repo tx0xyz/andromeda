@@ -280,7 +280,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   kconfig.kdeglobals = {
     KDE = {
       contrast = 4;
-      widgetStyle = "qt6ct-style";
+      widgetStyle = "Darkly";
     };
   }
   // lib.optionalAttrs hasTheme (
@@ -289,6 +289,9 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
         ColorScheme = "Stylix";
         Name = "Stylix";
       };
+      # KF6's KColorSchemeManager reads [UiSettings] ColorScheme to load
+      # ~/.local/share/color-schemes/Stylix.colors (required when QT_STYLE_OVERRIDE=Darkly).
+      UiSettings.ColorScheme = "Stylix";
     }
     // kdeColorSections
   );
