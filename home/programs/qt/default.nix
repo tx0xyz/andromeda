@@ -1,5 +1,6 @@
-# Qt5/Qt6 and KDE/KF6 theming: Darkly widget style via qt6ct-style, using DMS's
-# qtct-colors.conf and kcolorscheme.colors mapping driven by the Stylix Base16 palette.
+# Qt5/Qt6 and KDE/KF6 theming: Darkly widget style + qt6ct-kde (patched with
+# qt6ct-shenanigans.patch for KF6 KColorScheme and KIconEngine support), driven
+# by the Stylix Base16 palette independently of DMS.
 {
   config,
   lib,
@@ -10,6 +11,20 @@
 let
   hasTheme = osConfig.andromeda.profiles.desktop.enable && osConfig.andromeda.theme.image != null;
   c = config.lib.stylix.colors;
+
+  # Arch AUR qt6ct-kde (0.11): adds KF6::ColorScheme, KF6::ConfigCore,
+  # KF6::IconThemes (KIconEngine), and Qt6::QuickControls2 to qt6ct.
+  qt6ctKde = pkgs.kdePackages.qt6ct.overrideAttrs (old: {
+    pname = "qt6ct-kde";
+    patches = (old.patches or [ ]) ++ [ ./qt6ct-shenanigans.patch ];
+    buildInputs = (old.buildInputs or [ ]) ++ [
+      pkgs.qt6.qtdeclarative
+      pkgs.kdePackages.kconfig
+      pkgs.kdePackages.kcolorscheme
+      pkgs.kdePackages.kiconthemes
+      pkgs.kdePackages.qqc2-desktop-style
+    ];
+  });
 
   hex = name: "#${c.${name}}";
   rgb = name: "${c."${name}-rgb-r"},${c."${name}-rgb-g"},${c."${name}-rgb-b"}";
@@ -40,7 +55,7 @@ let
   h = role: hex m3.${role};
   r = role: rgb m3.${role};
 
-  # Exact DMS qtct-colors.conf [ColorScheme] 21-role lists.
+  # Exact DMS qtct-colors.conf [ColorScheme] 21-role lists (for qt5ct fallback).
   activeColors = lib.concatStringsSep ", " [
     (h "on_surface")
     (h "surface")
@@ -233,8 +248,9 @@ let
   '';
 
   qtctColorSchemeFile = pkgs.writeText "stylix-qtct.conf" qtctColorScheme;
+  kcolorSchemeFile = pkgs.writeText "Stylix.colors" kcolorScheme;
 
-  qtctCommon = {
+  mkQtctSettings = schemeFile: {
     Appearance = {
       style = "Darkly";
       standard_dialogs = "default";
@@ -243,7 +259,7 @@ let
     // lib.optionalAttrs hasTheme {
       # Using the store path directly ensures qt{5,6}ct.conf changes whenever the
       # palette changes, triggering qt6ct's QFileSystemWatcher for live reloads.
-      color_scheme_path = "${qtctColorSchemeFile}";
+      color_scheme_path = "${schemeFile}";
     };
     Fonts = {
       fixed = ''"JetBrainsMono Nerd Font,12"'';
@@ -254,13 +270,22 @@ in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   qt = {
     enable = true;
-    platformTheme.name = "qtct";
+    platformTheme = {
+      name = "qtct";
+      package = lib.mkForce [
+        pkgs.libsForQt5.qt5ct
+        qt6ctKde
+        pkgs.kdePackages.qqc2-desktop-style
+      ];
+    };
     style = {
       name = "Darkly";
       package = pkgs.darkly;
     };
-    qt5ctSettings = qtctCommon;
-    qt6ctSettings = qtctCommon;
+    qt5ctSettings = mkQtctSettings qtctColorSchemeFile;
+    # qt6ct-kde detects .colors files via Qt6CT::isKColorScheme() and enables
+    # native KF6 KColorScheme + KIconEngine tinting across Qt6/KDE apps and kioworker.
+    qt6ctSettings = mkQtctSettings kcolorSchemeFile;
   };
 
   # Home Manager's qtct platformTheme defaults QT_QPA_PLATFORMTHEME to "qt5ct"
@@ -274,7 +299,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   };
 
   xdg.dataFile = lib.mkIf hasTheme {
-    "color-schemes/Stylix.colors".text = kcolorScheme;
+    "color-schemes/Stylix.colors".source = kcolorSchemeFile;
   };
 
   kconfig.kdeglobals = {
