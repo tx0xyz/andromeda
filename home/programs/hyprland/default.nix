@@ -1,6 +1,11 @@
 # Hyprland (Lua config) generated from Nix. Sibling modules in this directory
 # generate hypr/nix/*.lua; dms/*.lua files are owned by DMS.
-{ lib, osConfig, ... }:
+{
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
 let
   toLua = lib.generators.toLua { };
   config = settings: "hl.config(${toLua settings})";
@@ -62,6 +67,8 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
     hl.env("QT_QPA_PLATFORM", "wayland;xcb")
     hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
+    hl.env("QT_STYLE_OVERRIDE", "Darkly")
+    hl.env("QT_PLUGIN_PATH", "/etc/profiles/per-user/${osConfig.andromeda.user.name}/${pkgs.qt6.qtbase.qtPluginPrefix}:/etc/profiles/per-user/${osConfig.andromeda.user.name}/${pkgs.qt5.qtbase.qtPluginPrefix}")
 
     require("nix.plugins")
 
