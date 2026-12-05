@@ -23,10 +23,10 @@ hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("helium"), { description = "Launch 
 
 if hl.plugin.hyprcapture then
 	hl.unbind("SUPER + SHIFT + S")
-	hl.bind("SUPER + SHIFT + S", hl.plugin.hyprcapture.open, { description = "Teke screenshot" })
+	hl.bind("SUPER + SHIFT + S", hl.plugin.hyprcapture.open, { description = "Take screenshot" })
 end
 
 if hl.plugin.hyprmission then
 	hl.unbind("SUPER + TAB")
-	hl.bind("SUPER + TAB", hl.plugin.hymission.toggle, { description = "Toggle HyprMission" })
+	hl.bind("SUPER + TAB", hl.plugin.hyprmission.toggle, { description = "Toggle HyprMission" })
 end

@@ -352,18 +352,18 @@ in
         follow_mouse = 1;
         touchpad = {
           scroll_factor = 0.3;
-          tap_to_click = false;
+          tap_to_click = true;
           natural_scroll = true;
         };
       };
       general = {
-        gaps_in = 5;
-        gaps_out = 5;
+        gaps_in = 4;
+        gaps_out = 4;
         border_size = 2;
         layout = "dwindle";
       };
       decoration = {
-        rounding = 12;
+        rounding = 16;
         active_opacity = 1.0;
         inactive_opacity = 1.0;
         shadow = {
