@@ -1,0 +1,37 @@
+# T3 Code: GUI control plane for local coding agents (Codex, Antigravity ACP).
+{
+  lib,
+  pkgs,
+  ...
+}:
+{
+  home.packages = [ pkgs.antigravity-acp ];
+
+  programs.t3code = {
+    enable = true;
+    package = pkgs.t3code.override {
+      enableCodex = true;
+    };
+    mutableUserSettings = true;
+    userSettings = {
+      providerInstances = {
+        codex = {
+          driver = "codex";
+          enabled = true;
+          config = {
+            enabled = true;
+            binaryPath = "codex";
+          };
+        };
+        antigravity = {
+          driver = "antigravity";
+          enabled = true;
+          config = {
+            enabled = true;
+            binaryPath = lib.getExe pkgs.antigravity-acp;
+          };
+        };
+      };
+    };
+  };
+}

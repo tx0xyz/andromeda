@@ -37,6 +37,7 @@
       "vscode"
       "code"
       "android-studio"
+      "antigravity-acp"
       "antigravity-cli"
     ];
   nix.settings.experimental-features = [
