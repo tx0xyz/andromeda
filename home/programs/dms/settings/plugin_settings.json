@@ -45,9 +45,6 @@
     "middleClickAction": "region",
     "defaultHideControlCenter": false
   },
-  "claudeCodeUsage": {
-    "enabled": false
-  },
   "amdGpuMonitor": {
     "enabled": false,
     "variants": [
