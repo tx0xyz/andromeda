@@ -484,7 +484,8 @@
     }
   },
   "networkPreference": "ethernet",
-  "iconThemeDark": "breeze-plus",
+  "iconThemeDark": "breeze-dark",
+  "iconThemeLight": "breeze",
   "cursorSettings": {
     "theme": "Bibata-Modern-Classic",
     "size": 24,

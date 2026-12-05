@@ -64,6 +64,5 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     };
   };
 
-  home.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
   fonts.fontconfig.enable = true;
 }

@@ -4,7 +4,6 @@
 {
   # Firmware for amdgpu (Navi 48), ath12k Wi-Fi and Bluetooth.
   hardware.enableRedistributableFirmware = true;
-  hardware.cpu.amd.updateMicrocode = true;
 
   # Mesa userspace for the discrete GPU (RADV via Mesa; 32-bit for Steam/Wine).
   hardware.graphics = {

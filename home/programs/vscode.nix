@@ -49,8 +49,6 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
         "extensions.experimental.affinity" = {
           "asvetliakov.vscode-neovim" = 1;
         };
-        "google.antigravity.sandbox.enabled" = false;
-        "google.antigravity.terminal.sandbox" = false;
 
         # Share exact LSP binaries managed by nvf (home/programs/nvf/languages.nix).
         "nix.enableLanguageServer" = true;
@@ -68,6 +66,10 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
         "editor.fontLigatures" = true;
         "terminal.integrated.defaultProfile.linux" = "fish";
         "telemetry.telemetryLevel" = "off";
+      }
+      // lib.optionalAttrs osConfig.andromeda.profiles.ai.enable {
+        "google.antigravity.sandbox.enabled" = false;
+        "google.antigravity.terminal.sandbox" = false;
       };
     };
   };
