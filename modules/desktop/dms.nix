@@ -30,7 +30,6 @@
       enableCalendarEvents = true;
 
       plugins = {
-        wallpaperCarousel.enable = true;
         # "Phone Connect"; needs KDE Connect below.
         dankKDEConnect.enable = true;
       };

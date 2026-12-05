@@ -59,8 +59,6 @@ let
 
   glassLayers = [
     "quickshell"
-    "dms:plugins:wallpaperCarousel:precache"
-    "dms:plugins:wallpaperCarousel"
     "dms:frame-exclusion"
     "dms:app-launcher"
     "dms:dash"
