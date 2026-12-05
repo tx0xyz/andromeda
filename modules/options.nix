@@ -80,5 +80,26 @@ in
       default = { };
       description = "Declarative Logitech device settings applied via `solaar config <device> <key> <value>`.";
     };
+
+    theme = {
+      image = mkOption {
+        type = types.nullOr types.path;
+        default = null;
+        description = "Wallpaper image used by matugen and Stylix to generate the system theme.";
+      };
+      polarity = mkOption {
+        type = types.enum [
+          "dark"
+          "light"
+        ];
+        default = "dark";
+        description = "Color scheme polarity passed to matugen and Stylix.";
+      };
+      schemeType = mkOption {
+        type = types.str;
+        default = "scheme-tonal-spot";
+        description = "Material You scheme type passed to `matugen --type`.";
+      };
+    };
   };
 }

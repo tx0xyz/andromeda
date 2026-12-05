@@ -7,19 +7,9 @@
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   programs.kitty = {
     enable = true;
-    # Colors and tab bar come from DMS (matugen writes these files).
-    extraConfig = ''
-      include dank-tabs.conf
-      include dank-theme.conf
-    '';
-    font = {
-      name = "JetBrains Mono Nerd Font";
-      size = 14;
-    };
     settings = {
       shell = "fish";
       shell_integration = "enabled";
-      background_opacity = "0.80";
       remember_window_size = false;
       window_padding_width = 10;
       confirm_os_window_close = 0;

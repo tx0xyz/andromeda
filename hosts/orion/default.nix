@@ -50,6 +50,11 @@
       u2f.enable = true;
     };
 
+    theme = {
+      image = ../../theme/wallpaper.jpg;
+      polarity = "dark";
+    };
+
     solaar.devices = {
       "MX Master 3S" = {
         dpi = "1000";
