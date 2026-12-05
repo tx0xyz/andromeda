@@ -1,13 +1,10 @@
 # Neovim UI, navigation, git integration, and utility plugins.
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 {
   programs.nvf.settings.vim = {
     telescope.enable = true;
     filetree.neo-tree.enable = true;
-    statusline.lualine = {
-      enable = true;
-      setupOpts.options.theme = lib.mkForce "dms";
-    };
+    statusline.lualine.enable = true;
     tabline.nvimBufferline.enable = true;
 
     git.gitsigns = {

@@ -1,10 +1,9 @@
 # Neovim through nvf (github:NotAShelf/nvf); replaces the lazy.nvim/kickstart
 # config from Arch. LSP servers and formatters come from Nix, not Mason.
+# Colors and statusline theme are managed by Stylix.
 {
-  config,
   inputs,
   lib,
-  pkgs,
   ...
 }:
 let
@@ -59,18 +58,6 @@ in
         vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
       '';
 
-      # Colors come from DMS: it writes ~/.config/nvim/colors/dms.lua and
-      # lua/lualine/themes/dms.lua, which need the duxlabs-dev/base46 plugin.
-      # nvf runs as NVIM_APPNAME=nvf, so DMS's ~/.config/nvim is added explicitly.
-      additionalRuntimePaths = [ "${config.home.homeDirectory}/.config/nvim" ];
-
-      luaConfigRC.theme = ''
-        local ok = pcall(vim.cmd.colorscheme, "dms")
-        if not ok then
-          pcall(vim.cmd.colorscheme, "habamax")
-        end
-      '';
-
       autocmds = [
         {
           event = [ "TextYankPost" ];
@@ -78,15 +65,6 @@ in
           callback = mkLua "function() vim.hl.on_yank() end";
         }
       ];
-
-      extraPlugins.base46.package = pkgs.vimUtils.buildVimPlugin {
-        pname = "base46";
-        version = "git";
-        src = inputs.base46;
-        # Integration modules require plugins that are not installed.
-        doCheck = false;
-        dontUseNvimRequireCheck = true;
-      };
     };
   };
 
