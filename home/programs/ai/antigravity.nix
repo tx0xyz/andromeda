@@ -1,4 +1,5 @@
-# Antigravity CLI, Antigravity App (antigravity-hub), and declarative terminal sandbox permission rules.
+# Antigravity CLI, Antigravity App (antigravity-hub), declarative terminal
+# sandbox permission rules, and native Material 3 theme seeds from matugen.
 {
   config,
   lib,
@@ -7,10 +8,13 @@
   ...
 }:
 let
+  hasTheme = osConfig.andromeda.theme.enable;
+  jsonFormat = pkgs.formats.json { };
+
   # The terminal sandbox needs the NixOS loader and profile executables after pivot_root,
   # read-write access to the Nix daemon socket and Nix cache so `nix` works inside the sandbox,
   # plus command allow rules for routine NixOS/Git commands that need network or writable .git.
-  sandboxPermissions = (pkgs.formats.json { }).generate "antigravity-sandbox-permissions.json" [
+  sandboxPermissions = jsonFormat.generate "antigravity-sandbox-permissions.json" [
     "read_file(/nix/store/)"
     "read_file(/run/current-system/sw/)"
     "write_file(/nix/var/nix/daemon-socket/)"
@@ -30,6 +34,22 @@ let
     "command(git commit)"
   ];
 
+  # Map Material 3 tokens to Antigravity's jetbox_state_pb.CustomThemeSeeds schema.
+  mkThemeSeeds = m3: {
+    background = m3.background.hex;
+    primary = m3.primary.hex;
+    foregroundOverride = m3.on_background.hex;
+    primaryForegroundOverride = m3.on_primary.hex;
+    codeForegroundOverride = m3.tertiary.hex;
+  };
+
+  themeSettings = jsonFormat.generate "antigravity-theme-seeds.json" {
+    userSettings = {
+      customThemeSeedsLight = mkThemeSeeds osConfig.andromeda.theme.material.light;
+      customThemeSeedsDark = mkThemeSeeds osConfig.andromeda.theme.material.dark;
+    };
+  };
+
   mergeSandboxPermissions =
     file: keyPath:
     lib.hm.generators.mkImpureConfigMerger {
@@ -46,6 +66,18 @@ let
         | $dynamic * (reduce ($key | reverse[]) as $part ($rules; {($part): .}))
       '';
     };
+
+  mergeThemeSeeds = lib.hm.generators.mkImpureConfigMerger {
+    inherit pkgs;
+    format = "json";
+    empty = "{}";
+    mode = "600";
+    path = "${config.home.homeDirectory}/.gemini/config/config.json";
+    staticSettings = themeSettings;
+    # Replace customThemeSeedsLight/Dark wholesale while keeping every other
+    # field in ~/.gemini/config/config.json (including themeMode and grants).
+    jqOperation = "$dynamic | .userSettings = ((.userSettings // {}) + $static.userSettings)";
+  };
 in
 lib.mkIf osConfig.andromeda.profiles.ai.enable {
   programs.antigravity-cli.enable = true;
@@ -54,7 +86,7 @@ lib.mkIf osConfig.andromeda.profiles.ai.enable {
     pkgs.antigravity-hub
   ];
 
-  home.activation.antigravitySandboxReads = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+  home.activation.antigravityConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     ${mergeSandboxPermissions "antigravity-cli/settings.json" [
       "permissions"
       "allow"
@@ -64,5 +96,6 @@ lib.mkIf osConfig.andromeda.profiles.ai.enable {
       "globalPermissionGrants"
       "allow"
     ]}
+    ${lib.optionalString hasTheme mergeThemeSeeds}
   '';
 }
