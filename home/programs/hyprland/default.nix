@@ -16,7 +16,8 @@ let
     "QT_STYLE_OVERRIDE"
     "QT_PLUGIN_PATH"
   ];
-  qtEnvLines = lines (
+  sshAuthSock = config.systemd.user.sessionVariables.SSH_AUTH_SOCK or null;
+  sessionEnvLines = lines (
     lib.concatMap (
       name:
       let
@@ -24,6 +25,7 @@ let
       in
       lib.optional (val != null) "hl.env(${toLua name}, ${toLua val})"
     ) qtEnvVars
+    ++ lib.optional (sshAuthSock != null) "hl.env(\"SSH_AUTH_SOCK\", ${toLua sshAuthSock})"
   );
 
   animations =
@@ -83,7 +85,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
 
     hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
     hl.env("QT_QPA_PLATFORM", "wayland;xcb")
-    ${qtEnvLines}
+    ${sessionEnvLines}
 
     require("nix.plugins")
 
