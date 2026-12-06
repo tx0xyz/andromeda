@@ -5,8 +5,9 @@
 #   @arch/...                         -> Arch (not touched)
 #   @nixos/@root @nixos/@home @nixos/@config -> this system
 #   @vault, @shared                   -> shared by both systems (@shared nests the
-#                                         subvolumes sbctl, cryptsetup-keys.d, bluetooth;
-#                                         the former @sbkeys/@cryptdata were removed)
+#                                         subvolumes sbctl, cryptsetup-keys.d, bluetooth,
+#                                         libvirt-images; the former @sbkeys/@cryptdata
+#                                         were removed)
 _:
 let
   dataOpts = [
@@ -71,6 +72,16 @@ in
       ++ btrfsOpts;
     };
 
+    # Libvirt VM disk images (NOCOW set via chattr +C on the subvolume root);
+    # the system still boots without them.
+    "/var/lib/libvirt/images" = sub "@shared/libvirt-images" // {
+      options = [
+        "subvol=@shared/libvirt-images"
+        "nofail"
+      ]
+      ++ btrfsOpts;
+    };
+
     # --- Data drive (alphacrypt -> alphavg/alpha, btrfs, no compression).
     "/games" = data "@games";
     "/external" = data "@vault"; # NOT the main @vault (that one is /vault)
@@ -100,4 +111,11 @@ in
 
   # Ensure @shared/bluetooth is mounted before BlueZ starts.
   systemd.services.bluetooth.unitConfig.RequiresMountsFor = "/var/lib/bluetooth";
+
+  # Ensure @shared/libvirt-images is mounted before libvirtd starts, and keep
+  # the NOCOW (+C) attribute enforced on the mountpoint.
+  systemd.services.libvirtd.unitConfig.RequiresMountsFor = "/var/lib/libvirt/images";
+  systemd.tmpfiles.rules = [
+    "h /var/lib/libvirt/images - - - - +C"
+  ];
 }
