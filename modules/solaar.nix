@@ -10,6 +10,7 @@
 let
   devices = config.andromeda.solaar.devices;
   solaarBin = lib.getExe config.programs.solaar.package;
+  timeoutBin = lib.getExe' pkgs.coreutils "timeout";
 
   applyCommands = lib.concatStringsSep "\n" (
     lib.mapAttrsToList (
@@ -18,7 +19,7 @@ let
         keyCommands = lib.concatStringsSep "\n" (
           lib.mapAttrsToList (
             key: value:
-            "  ${solaarBin} config ${lib.escapeShellArg device} ${lib.escapeShellArg key} ${lib.escapeShellArg value} || true"
+            "  ${timeoutBin} 10s ${solaarBin} config ${lib.escapeShellArg device} ${lib.escapeShellArg key} ${lib.escapeShellArg value} || true"
           ) settings
         );
       in
@@ -44,10 +45,13 @@ lib.mkIf config.andromeda.profiles.solaar.enable {
     wantedBy = [ "multi-user.target" ];
     after = [ "systemd-udev-settle.service" ];
     serviceConfig = {
-      Type = "oneshot";
+      # Use Type=simple so a slow or hung `solaar` call never blocks
+      # multi-user.target (and downstream services like power-profiles-daemon).
+      Type = "simple";
+      RuntimeMaxSec = "90s";
       ExecStart = pkgs.writeShellScript "solaar-apply-config" ''
         set -u
-        online="$(${solaarBin} show 2>/dev/null || true)"
+        online="$(${timeoutBin} 10s ${solaarBin} show 2>/dev/null || true)"
         ${applyCommands}
       '';
     };
