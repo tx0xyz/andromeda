@@ -10,11 +10,24 @@
 let
   nvfLsp = name: builtins.head config.programs.nvf.settings.vim.lsp.servers.${name}.cmd;
   remoteServerName = pkgs.zed-editor.remoteServerExecutableName;
+
+  # Expose NixOS's CA bundle via SSL_CERT_FILE so upstream binaries launched by Zed
+  # (e.g. Registry ACP agents like antigravity-acp with embedded OpenSSL) verify TLS.
+  zedPackage = pkgs.symlinkJoin {
+    name = "zed-editor-fhs-${pkgs.zed-editor.version}";
+    paths = [ pkgs.zed-editor.fhs ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/zeditor \
+        --set-default SSL_CERT_FILE /etc/ssl/certs/ca-bundle.crt
+    '';
+    meta = pkgs.zed-editor.fhs.meta;
+  };
 in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   programs.zed-editor = {
     enable = true;
-    package = pkgs.zed-editor.fhs;
+    package = zedPackage;
     mutableUserSettings = true;
 
     extensions = [
