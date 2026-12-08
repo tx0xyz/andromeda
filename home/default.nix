@@ -16,19 +16,11 @@ in
 {
   imports = [ inputs.home-manager.nixosModules.home-manager ];
 
-  andromeda.unfreePackages =
-    lib.optionals profiles.desktop.enable [
-      "vscode"
-      "code"
-      "vscode-extension-MS-python-vscode-pylance"
-      "vscode-extension-ms-vscode-remote-remote-ssh"
-      "vscode-extension-ms-vscode-remote-remote-containers"
-    ]
-    ++ lib.optionals profiles.ai.enable [
-      "antigravity-acp"
-      "antigravity-cli"
-      "antigravity-hub"
-    ];
+  andromeda.unfreePackages = lib.optionals profiles.ai.enable [
+    "antigravity-acp"
+    "antigravity-cli"
+    "antigravity-hub"
+  ];
 
   home-manager = {
     useGlobalPkgs = true;
