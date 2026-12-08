@@ -19,6 +19,9 @@ lib.mkIf config.andromeda.profiles.desktop.enable {
             disable_hyprland_logo = true,
             disable_splash_rendering = true,
           },
+          render = {
+            cm_enabled = true,
+          },
         })
       '';
     };
