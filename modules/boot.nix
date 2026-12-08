@@ -33,6 +33,7 @@ in
 
       boot.loader.efi.efiSysMountPoint = lib.mkDefault "/boot";
       boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
+      boot.loader.timeout = lib.mkDefault 1;
 
       boot.consoleLogLevel = 3;
       boot.kernelParams = [
