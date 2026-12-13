@@ -26,4 +26,12 @@ lib.mkIf config.andromeda.profiles.desktop.enable {
   services.udisks2.enable = true;
   # Trash, MTP and network locations in GTK file dialogs.
   services.gvfs.enable = true;
+
+  # Expose KIO D-Bus helper services (kiod6 / kpasswdserver6 / kssld6 / kioexecd6
+  # and kmtpd5) to dbus-broker so Dolphin can prompt for SMB/network credentials
+  # and activate KIO daemons outside a KDE Plasma session.
+  services.dbus.packages = [
+    pkgs.kdePackages.kio
+    pkgs.kdePackages.kio-extras
+  ];
 }

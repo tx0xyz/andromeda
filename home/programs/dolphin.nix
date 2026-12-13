@@ -9,7 +9,8 @@
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   home.packages = [
     pkgs.kdePackages.dolphin
-    # Thumbnails and protocols Dolphin uses for previews, trash, MTP, etc.
+    # KIO daemons (kiod6 / kpasswdserver6), thumbnails, and protocols for SMB, trash, MTP, etc.
+    pkgs.kdePackages.kio
     pkgs.kdePackages.kio-extras
     pkgs.kdePackages.ffmpegthumbs
     pkgs.kdePackages.kdegraphics-thumbnailers
