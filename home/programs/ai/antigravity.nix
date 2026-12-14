@@ -80,7 +80,11 @@ let
   };
 in
 lib.mkIf osConfig.andromeda.profiles.ai.enable {
-  programs.antigravity-cli.enable = true;
+  programs.antigravity-cli = {
+    enable = true;
+    mutableSettings = true;
+    enableMcpIntegration = true;
+  };
 
   home.packages = lib.optionals osConfig.andromeda.profiles.desktop.enable [
     pkgs.antigravity-hub
