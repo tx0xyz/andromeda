@@ -48,7 +48,7 @@ in
       gaming.enable = mkEnableOption "Steam, Gamemode, MangoHud, Heroic, PineconeMC";
       vr.enable = mkEnableOption "WiVRn OpenXR VR streaming";
       ai.enable = mkEnableOption "AI coding agents (Antigravity, Codex, T3 Code)";
-      docker.enable = mkEnableOption "Docker daemon";
+      podman.enable = mkEnableOption "Podman container engine";
       lsw.enable = mkEnableOption "LSW Windows VM and libvirtd";
       android.enable = mkEnableOption "Android Studio and SDK";
       bluetooth.enable = mkEnableOption "Bluetooth stack";
