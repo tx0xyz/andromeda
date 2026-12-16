@@ -52,6 +52,10 @@
       url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    adwaita-for-steam = {
+      url = "github:tkashkin/Adwaita-for-Steam";
+      flake = false;
+    };
   };
 
   outputs =
