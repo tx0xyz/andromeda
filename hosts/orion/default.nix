@@ -42,7 +42,7 @@
       gaming.enable = true;
       vr.enable = true;
       ai.enable = true;
-      docker.enable = true;
+      podman.enable = true;
       lsw.enable = true;
       android.enable = true;
       bluetooth.enable = true;
