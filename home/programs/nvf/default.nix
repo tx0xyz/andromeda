@@ -4,6 +4,7 @@
 {
   inputs,
   lib,
+  osConfig,
   ...
 }:
 let
@@ -70,4 +71,34 @@ in
 
   programs.fish.shellAliases.v = "nvim";
   home.sessionVariables.MANPAGER = "nvim +Man!";
+
+  # xdg-open's generic launcher on Hyprland ignores Terminal=true; wrap nvim
+  # in kitty -1 so text files open reliably from Dolphin, xdg-open, and portals.
+  xdg.desktopEntries."org.neovim.nvim" = lib.mkIf osConfig.andromeda.profiles.desktop.enable {
+    name = "Neovim";
+    genericName = "Text Editor";
+    comment = "Edit text files";
+    exec = "kitty -1 -- nvim %F";
+    icon = "nvim";
+    terminal = false;
+    categories = [
+      "Utility"
+      "TextEditor"
+      "Development"
+    ];
+    mimeType = [
+      "text/plain"
+      "text/markdown"
+      "text/x-makefile"
+      "text/x-c"
+      "text/x-c++"
+      "text/x-shellscript"
+      "application/x-shellscript"
+      "application/json"
+      "application/yaml"
+      "application/toml"
+      "application/xml"
+      "application/x-zerosize"
+    ];
+  };
 }

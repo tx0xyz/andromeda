@@ -65,4 +65,9 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   };
 
   fonts.fontconfig.enable = true;
+
+  xdg.terminal-exec = {
+    enable = true;
+    settings.default = [ "kitty.desktop" ];
+  };
 }
