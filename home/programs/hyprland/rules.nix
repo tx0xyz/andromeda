@@ -135,6 +135,11 @@ let
         600
       ];
     }
+    {
+      name = "mpv fullscreen idle inhibit";
+      match.class = "mpv";
+      idle_inhibit = "fullscreen";
+    }
   ];
 
   layerRules = [

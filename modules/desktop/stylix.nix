@@ -226,11 +226,14 @@ in
           # deprecated `vim.statusline.lualine.theme` option warning.
           nvf.enable = false;
           # Managed with native Material 3 palettes in home/programs/gtk.nix,
-          # home/programs/qt/default.nix (Darkly + qt6ct-kde), and home/programs/vesktop.nix.
+          # home/programs/qt/default.nix (Darkly + qt6ct-kde), home/programs/vesktop.nix,
+          # home/programs/mpv.nix, and home/programs/zathura.nix.
           gtk.enable = false;
           qt.enable = false;
           kde.enable = false;
           vesktop.enable = false;
+          mpv.enable = false;
+          zathura.enable = false;
         };
       }
     ];

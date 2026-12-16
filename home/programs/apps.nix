@@ -10,5 +10,6 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     telegram-desktop
     libreoffice
     kdePackages.ark
+    loupe
   ];
 }
