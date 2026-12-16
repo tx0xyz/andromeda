@@ -9,6 +9,7 @@
 lib.mkIf config.andromeda.profiles.gaming.enable {
   andromeda.unfreePackages = [
     "steam"
+    "steam-with-millennium"
     "steam-unwrapped"
     "steam-original"
     "steam-run"
@@ -16,6 +17,7 @@ lib.mkIf config.andromeda.profiles.gaming.enable {
 
   programs.steam = {
     enable = true;
+    package = pkgs.steamWithMillennium;
     extraCompatPackages = [ pkgs.proton-ge-bin ];
     # Remote Play and the local game transfer ports.
     remotePlay.openFirewall = true;
