@@ -54,6 +54,7 @@ in
       bluetooth.enable = mkEnableOption "Bluetooth stack";
       solaar.enable = mkEnableOption "Logitech Solaar";
       u2f.enable = mkEnableOption "FIDO2/U2F PAM login authentication";
+      syncthing.enable = mkEnableOption "Syncthing continuous file synchronization";
     };
 
     monitors = {
