@@ -16,10 +16,20 @@ in
 {
   imports = [ inputs.home-manager.nixosModules.home-manager ];
 
-  andromeda.unfreePackages = lib.optionals profiles.ai.enable [
-    "antigravity-acp"
-    "antigravity-cli"
-    "antigravity-hub"
+  andromeda.unfreePackages =
+    lib.optionals profiles.ai.enable [
+      "antigravity-acp"
+      "antigravity-cli"
+      "antigravity-hub"
+    ]
+    ++ lib.optionals profiles.desktop.enable [
+      "intellij-idea"
+      "rider"
+    ];
+
+  # Rider 2026.2.4 is marked insecure in nixpkgs (CVE-2026-111497, CVE-2026-114938 / nixpkgs#590447).
+  nixpkgs.config.permittedInsecurePackages = lib.optionals profiles.desktop.enable [
+    "rider-2026.2.4"
   ];
 
   home-manager = {
