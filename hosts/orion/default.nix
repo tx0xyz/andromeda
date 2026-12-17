@@ -48,6 +48,7 @@
       bluetooth.enable = true;
       solaar.enable = true;
       u2f.enable = true;
+      syncthing.enable = true;
     };
 
     theme = {
