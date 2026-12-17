@@ -1,18 +1,22 @@
 # Host orion: host-specific hardware/storage, Andromeda profiles, and shared modules.
-{ inputs, umport, ... }:
 {
-  imports = [
-    # Host-specific (unique to this physical machine).
-    ./hardware-configuration.nix
-    ./hardware.nix
-    ./monitors.nix
-    ./storage.nix
+  inputs,
+  umport,
+  ...
+}: {
+  imports =
+    [
+      # Host-specific (unique to this physical machine).
+      ./hardware-configuration.nix
+      ./hardware.nix
+      ./monitors.nix
+      ./storage.nix
 
-    # Home-manager wiring and per-user config (home/).
-    ../../home
-  ]
-  # Shared system policy: every .nix file under modules/ is imported.
-  ++ umport { path = ../../modules; };
+      # Home-manager wiring and per-user config (home/).
+      ../../home
+    ]
+    # Shared system policy: every .nix file under modules/ is imported.
+    ++ umport {path = ../../modules;};
 
   networking.hostName = "orion";
   networking.domain = "lan";
@@ -52,7 +56,7 @@
     };
 
     theme = {
-      image = inputs.wallpapers + "/wallhaven-3lzdr3.jpg";
+      image = inputs.wallpapers + "/wallhaven-mlrmjk.jpg";
       polarity = "dark";
     };
 
