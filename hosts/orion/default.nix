@@ -1,5 +1,5 @@
 # Host orion: host-specific hardware/storage, Andromeda profiles, and shared modules.
-{ umport, ... }:
+{ inputs, umport, ... }:
 {
   imports = [
     # Host-specific (unique to this physical machine).
@@ -51,7 +51,7 @@
     };
 
     theme = {
-      image = ../../theme/wallpaper.jpg;
+      image = inputs.wallpapers + "/wallhaven-3lzdr3.jpg";
       polarity = "dark";
     };
 

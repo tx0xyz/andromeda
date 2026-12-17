@@ -2,6 +2,7 @@
 # XDG user directories in $HOME are used.
 {
   config,
+  inputs,
   lib,
   osConfig,
   ...
@@ -26,17 +27,23 @@ in
     videos = "${vault.path}/Videos";
   };
 
-  home.file = lib.mkIf vault.enable {
-    "Desktop".source = link "${vault.path}/Desktop";
-    "Documents".source = link "${vault.path}/Documents";
-    "Downloads".source = link "${vault.path}/Downloads";
-    "Music".source = link "${vault.path}/Music";
-    "Pictures".source = link "${vault.path}/Pictures";
-    "Projects".source = link "${vault.path}/Projects";
-    "Public".source = link "${vault.path}/Public";
-    "Templates".source = link "${vault.path}/Templates";
-    "Videos".source = link "${vault.path}/Videos";
-    ".thunderbird".source = link "${vault.path}/AppData/ThunderBird";
-    ".local/share/TelegramDesktop".source = link "${vault.path}/AppData/TelegramDesktop";
-  };
+  home.file =
+    if vault.enable then
+      {
+        "Desktop".source = link "${vault.path}/Desktop";
+        "Documents".source = link "${vault.path}/Documents";
+        "Downloads".source = link "${vault.path}/Downloads";
+        "Music".source = link "${vault.path}/Music";
+        "Pictures".source = link "${vault.path}/Pictures";
+        "Projects".source = link "${vault.path}/Projects";
+        "Public".source = link "${vault.path}/Public";
+        "Templates".source = link "${vault.path}/Templates";
+        "Videos".source = link "${vault.path}/Videos";
+        ".thunderbird".source = link "${vault.path}/AppData/ThunderBird";
+        ".local/share/TelegramDesktop".source = link "${vault.path}/AppData/TelegramDesktop";
+      }
+    else
+      {
+        "Pictures/Wallpapers".source = inputs.wallpapers;
+      };
 }
