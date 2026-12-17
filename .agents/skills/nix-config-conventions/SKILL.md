@@ -16,7 +16,7 @@ home/kconfig.nix                    # `kconfig.<file>.<group>.<key>` helper for 
 home/programs/<name>.nix            # simple, self-contained program configuration
 home/programs/<name>/default.nix    # main module for a complex program or one with sibling modules
 home/programs/<name>/<part>.nix     # sibling/plugin module next to its program's main module
-theme/, flakes/                     # shared wallpaper assets and local subflakes (e.g. `lsw`)
+flakes/                             # local subflakes (e.g. `lsw`)
 AGENTS.md, .agents/skills/nix-*/    # repo-local agent instructions and NixOS skills
 ```
 

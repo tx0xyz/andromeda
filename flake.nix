@@ -56,6 +56,10 @@
       url = "github:tkashkin/Adwaita-for-Steam";
       flake = false;
     };
+    wallpapers = {
+      url = "github:tx0xyz/wallpapers";
+      flake = false;
+    };
   };
 
   outputs =

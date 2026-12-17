@@ -984,6 +984,7 @@
         "nvf": "nvf",
         "nypkgs": "nypkgs",
         "stylix": "stylix",
+        "wallpapers": "wallpapers",
         "zen-browser": "zen-browser"
       }
     },
@@ -1219,6 +1220,22 @@
         "owner": "KhronosGroup",
         "ref": "v1.4.357",
         "repo": "Vulkan-Loader",
+        "type": "github"
+      }
+    },
+    "wallpapers": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797527977,
+        "narHash": "sha256-uRkIfey5GLDX+m/VEejemqdOjc6i79zlH1tCK3P5JFg=",
+        "owner": "tx0xyz",
+        "repo": "wallpapers",
+        "rev": "db925d624e700503fc92853e13436b0b0e736751",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tx0xyz",
+        "repo": "wallpapers",
         "type": "github"
       }
     },
