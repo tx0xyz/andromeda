@@ -4,6 +4,10 @@ result-*
 .direnv/
 .pre-commit-config.yaml
 
+# OS / editor artifacts
+.DS_Store
+*.bak
+
 # Never commit secrets or key material
 *.key
 *.pem
