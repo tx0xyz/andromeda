@@ -11,5 +11,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     libreoffice
     kdePackages.ark
     loupe
+    intellij-idea
+    rider
   ];
 }
