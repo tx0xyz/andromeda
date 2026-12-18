@@ -43,6 +43,7 @@
       syncthing.enable = true;
       easyeffects.enable = false;
       flatpak.enable = true;
+      kanata.enable = true;
     };
 
     theme = {

@@ -21,6 +21,10 @@ lib.mkIf config.andromeda.profiles.desktop.enable {
         ${config.andromeda.monitors.greeterLua}
 
         hl.config({
+          input = {
+            kb_layout = "us,ru",
+            kb_options = "${config.andromeda.keyboard.kbOptions}",
+          },
           misc = {
             disable_hyprland_logo = true,
             disable_splash_rendering = true,

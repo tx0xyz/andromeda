@@ -78,6 +78,7 @@ in
       syncthing.enable = mkEnableOption "Syncthing continuous file synchronization";
       easyeffects.enable = mkEnableOption "EasyEffects audio processing with host microphone presets";
       flatpak.enable = mkEnableOption "Flatpak application sandbox";
+      kanata.enable = mkEnableOption "Kanata keyboard remapper (Apple Fn layout toggle and Ctrl<->Caps swap)";
     };
 
     monitors = {
@@ -220,6 +221,14 @@ in
       type = types.str;
       default = "";
       description = "Mountpoint filter passed to btop disks_filter.";
+    };
+
+    keyboard = {
+      kbOptions = mkOption {
+        type = types.str;
+        default = "grp:caps_toggle";
+        description = "XKB options passed to Hyprland, dux-greeter, and xserver.xkb.";
+      };
     };
 
     theme = {

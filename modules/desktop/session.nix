@@ -9,7 +9,7 @@ lib.mkIf config.andromeda.profiles.desktop.enable {
   # Keyboard layouts (Hyprland sets its own kb_layout in home/programs/hyprland/default.nix).
   services.xserver.xkb = {
     layout = lib.mkDefault "us,ru";
-    options = lib.mkDefault "grp:win_space_toggle";
+    options = lib.mkDefault config.andromeda.keyboard.kbOptions;
   };
 
   # File chooser and other desktop portals next to the Hyprland one.
