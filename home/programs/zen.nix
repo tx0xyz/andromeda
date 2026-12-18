@@ -5,6 +5,7 @@
   inputs,
   lib,
   osConfig,
+  pkgs,
   ...
 }:
 let
@@ -14,7 +15,10 @@ in
   imports = [ inputs.zen-browser.homeModules.default ];
 
   config = lib.mkIf osConfig.andromeda.profiles.desktop.enable {
-    programs.zen-browser.enable = true;
+    programs.zen-browser = {
+      enable = true;
+      unwrappedPackage = (import inputs.zen-browser { inherit pkgs; }).beta-unwrapped;
+    };
 
     xdg.configFile."zen" = lib.mkIf vault.enable {
       source = config.lib.file.mkOutOfStoreSymlink "${vault.path}/AppData/ZenBrowser";
