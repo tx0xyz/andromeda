@@ -20,8 +20,6 @@ in
       "wheel"
       "networkmanager"
       "video"
-      "input"
-      "kvm"
     ];
   }
   // lib.optionalAttrs (user.hashedPasswordFile != null) {
@@ -31,15 +29,15 @@ in
     inherit (user) hashedPasswordFile;
   };
 
-  # doas replaces sudo; wheel members run commands without a password.
+  # doas replaces sudo; wheel members authenticate with cached credentials and minimal env.
   security.sudo.enable = false;
   security.doas = {
     enable = true;
     extraRules = [
       {
         groups = [ "wheel" ];
-        keepEnv = true;
-        noPass = true;
+        persist = true;
+        setEnv = [ "TERMINFO" ];
       }
     ];
   };
