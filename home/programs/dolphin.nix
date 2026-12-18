@@ -1,5 +1,5 @@
 # Dolphin file manager and settings (from Arch), applied key by key with
-# kwriteconfig6 so the files stay writable for the apps.
+# HM's qt.kde.settings (kwriteconfig6) so the files stay writable for the apps.
 {
   lib,
   osConfig,
@@ -16,7 +16,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     pkgs.kdePackages.kdegraphics-thumbnailers
   ];
 
-  kconfig = {
+  qt.kde.settings = {
     dolphinrc = {
       General = {
         GlobalViewProps = false;
