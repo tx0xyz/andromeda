@@ -10,6 +10,9 @@ in
     frameLauncherEmergeSide = "top";
     # BottomCenter (5) so volume/brightness OSD does not appear behind the notch.
     osdPosition = 5;
+    # Base settings.json sets touchpadAccelSpeed = 1 (max libinput speed).
+    # Use neutral 0.0 for apple-spi-trackpad.
+    touchpadAccelSpeed = 0;
     barConfigs = [
       (
         baseBar
