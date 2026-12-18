@@ -15,9 +15,17 @@ packages/                    # Local package derivations (e.g. `lsw-gpu.nix`)
 
 ## Features
 
-- **Per-host opt-in profiles (`andromeda.*`)**: `desktop`, `gaming`, `vr`, `ai`, `podman`, `lsw`, `android`, `bluetooth`, `solaar`, `u2f`, `syncthing`, `easyeffects`, plus `andromeda.boot.*` (`secureBoot`, `zenKernel`, `tmpfs`, `plymouth`).
-- **Build-time Material 3 theming**: `stylix` + `matugen` palette generation from `andromeda.theme.image`, applied across Hyprland, DMS, GTK, Qt (`Darkly` + `qt6ct`), Kitty, Neovim (`nvf`), `yazi`, `antigravity`, `steam`, `vesktop`, `mpv`, and `zathura`.
-- **Multi-host & Secure Boot / Impermanence-ready**: `x86_64` desktop `orion` (`lanzaboote` UKI, LUKS2 + FIDO2 unlock, LVM + compressed `btrfs` subvolumes) and `aarch64` Apple Silicon laptop `apollo` (NixOS Aurora + Touch ID), with Firejail sandboxing for desktop apps.
+- **Per-host opt-in profiles (`andromeda.*`)**: `desktop`, `gaming`, `vr`, `ai`, `podman`, `lsw`, `android`, `bluetooth`, `solaar`, `u2f`, `syncthing`, `easyeffects`, plus `andromeda.boot.*` (`loader`, `efiSysMountPoint`, `secureBoot`, `zenKernel`, `tmpfs`, `plymouth`).
+- **Build-time Material 3 theming**: `stylix` + `matugen` palette generation from `andromeda.theme.image`, applied across Hyprland, DMS, GTK, Qt (`Darkly` + `qt6ct-kde`), Kitty, Neovim (`nvf`), `yazi`, `antigravity`, `steam`, `vesktop`, `mpv`, and `zathura`.
+- **Single-`nixpkgs` multi-host architecture**: Both `x86_64` desktop `orion` (`lanzaboote` UKI, LUKS2 + FIDO2 unlock, LVM + compressed `btrfs` subvolumes, YubiKey U2F PAM) and `aarch64` Apple Silicon laptop `apollo` (MacBook Pro 14" M1 Pro via NixOS Aurora + Touch ID/FIDO2) evaluate against the single root `inputs.nixpkgs` (`nixos-unstable`), with Firejail sandboxing for desktop apps.
+
+## Apollo & NixOS Aurora Architecture
+
+`apollo` runs on the same root `inputs.nixpkgs` (`nixos-unstable`) as `orion` while keeping `inputs.aurora` **without** `inputs.nixpkgs.follows` (Aurora's *Bring your own Nixpkgs* model) so binary cache hits on `https://pkgs.aurorasilicon.org/nixos-aurora/cache` are preserved:
+
+- **Module composition (`hosts/apollo/hardware.nix`)**: imports `inputs.aurora.nixosModules.hardware`, `inputs.aurora.nixosModules.installed` (with minimal compatibility option shims for `boot.m1n1CustomLogo`, `boot.m1n1ExtraOptions`, and `hardware.asahi.pkgs.uboot-asahi`), internal Aurora modules (`sep`, `fido`, `power-budget`, `btsync`, `cec`, `camera-denoise`, `system-fixes`, `nixpkgs-grub`, `dbus`), and a local `boot-splash` compatibility wrapper.
+- **Surgical additive overlay & scoped `.package` overrides**: pulls prebuilt cached Aurora binaries (`m1n1`/`aura`, `uboot-asahi`, `aurora-*`, `libfprint`, `plymouth-theme-aurora`, and patched Apple trackpad `libinput` — Variant B, rebuilding only `aquamarine`, `hyprland`, and `hyprcapture`), lazily evaluates tiny host-ABI packages (`aurora-touchid-rearm`, `aurora-stage2`), swaps service packages in scope (`fprintd`, `upower`, `power-profiles-daemon`, `plymouth`), and enforces a `glibc` ABI assertion (`host glibc >= aurora glibc`).
+- **Touch ID & OpenSSH**: `modules/security/touchid.nix` enables Touch ID PAM and wires `aurora-touchid-rearm` into `doas` and `dankshell` when `pkgs ? aurora-touchid-rearm` (leaving `login` password-first after reboot). `modules/openssh.nix` no longer needs an `aurora.openssh.startAtBoot` shim because `aurora.nixosModules.hardware` does not disable `sshd`.
 
 ## Out-of-Store Prerequisites
 
@@ -35,6 +43,7 @@ Secrets and mutable user state are intentionally kept outside the repository and
 ```bash
 # Dry-build host configuration (orion or apollo)
 nixos-rebuild dry-build --flake /etc/nixos#orion
+nixos-rebuild dry-build --flake /etc/nixos#apollo
 
 # Apply configuration
 nh os switch /etc/nixos
