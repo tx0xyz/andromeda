@@ -7,12 +7,7 @@
   ...
 }:
 let
-  vault = osConfig.andromeda.user.vault;
-  envFile =
-    if vault.enable then
-      "${vault.path}/secrets/remnawave.env"
-    else
-      "${config.xdg.configHome}/remnawave-mcp/env";
+  ai = config.lib.andromedaAi;
 
   remnawaveMcp = pkgs.buildNpmPackage {
     pname = "remnawave-mcp";
@@ -35,27 +30,19 @@ let
     };
   };
 
-  remnawaveMcpWrapper = pkgs.writeShellApplication {
+  remnawaveMcpWrapper = ai.mkEnvMcpWrapper {
     name = "remnawave-mcp-wrapper";
-    runtimeInputs = [ remnawaveMcp ];
-    text = ''
-      env_file="''${REMNAWAVE_ENV_FILE:-${envFile}}"
-      if [[ -r "$env_file" ]]; then
-        set -a
-        # shellcheck disable=SC1090
-        source "$env_file"
-        set +a
-      elif [[ -z "''${REMNAWAVE_BASE_URL:-}" || ( -z "''${REMNAWAVE_API_TOKEN_READ:-}" && -z "''${REMNAWAVE_API_TOKEN:-}" ) ]]; then
-        printf 'remnawave-mcp: missing readable env file at %s (set REMNAWAVE_BASE_URL and REMNAWAVE_API_TOKEN_READ)\n' "$env_file" >&2
-        exit 1
-      fi
-      exec remnawave-mcp "$@"
-    '';
+    package = remnawaveMcp;
+    secretName = "remnawave";
+    envFileVar = "REMNAWAVE_ENV_FILE";
+    requiredVars = [ "REMNAWAVE_BASE_URL" ];
+    requiredAnyVars = [
+      "REMNAWAVE_API_TOKEN_READ"
+      "REMNAWAVE_API_TOKEN"
+    ];
   };
 in
 lib.mkIf osConfig.andromeda.profiles.ai.enable {
-  home.packages = [ remnawaveMcp ];
-
   programs.mcp = {
     enable = true;
     servers.remnawave = {

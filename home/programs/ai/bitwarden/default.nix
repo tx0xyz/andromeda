@@ -7,14 +7,7 @@
   ...
 }:
 let
-  vault = osConfig.andromeda.user.vault;
-  jsonFormat = pkgs.formats.json { };
-
-  envFile =
-    if vault.enable then
-      "${vault.path}/secrets/bitwarden.env"
-    else
-      "${config.xdg.configHome}/bitwarden-mcp/env";
+  ai = config.lib.andromedaAi;
 
   bitwardenMcp = pkgs.buildNpmPackage {
     pname = "bitwarden-mcp-server";
@@ -38,21 +31,13 @@ let
     };
   };
 
-  bitwardenMcpWrapper = pkgs.writeShellApplication {
+  bitwardenMcpWrapper = ai.mkEnvMcpWrapper {
     name = "bitwarden-mcp-wrapper";
-    runtimeInputs = [
-      bitwardenMcp
-      pkgs.bitwarden-cli
-    ];
-    text = ''
-      env_file="''${BITWARDEN_ENV_FILE:-${envFile}}"
-      if [[ -r "$env_file" ]]; then
-        set -a
-        # shellcheck disable=SC1090
-        source "$env_file"
-        set +a
-      fi
-
+    package = bitwardenMcp;
+    extraPackages = [ pkgs.bitwarden-cli ];
+    secretName = "bitwarden";
+    envFileVar = "BITWARDEN_ENV_FILE";
+    extraScript = ''
       runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
       session_file="''${BITWARDEN_SESSION_FILE:-$runtime_dir/bw-session}"
       if [[ -z "''${BW_SESSION:-}" && -r "$session_file" ]]; then
@@ -61,35 +46,21 @@ let
           export BW_SESSION="$bw_session"
         fi
       fi
-
-      exec mcp-server-bitwarden "$@"
     '';
   };
-
-  pluginManifest = jsonFormat.generate "bitwarden-plugin.json" {
+in
+lib.mkIf osConfig.andromeda.profiles.ai.enable {
+  home.file = ai.mkAntigravityPlugin {
     name = "bitwarden";
     displayName = "Bitwarden";
     description = "Search, read, and manage Bitwarden vault items and organization resources via the official Bitwarden MCP server.";
+    command = lib.getExe bitwardenMcpWrapper;
+    skillFile = ./SKILL.md;
     disabled = true;
     suggestedPrompts = [
       "Check my Bitwarden vault status"
       "Search Bitwarden for a login entry"
       "Generate a secure password with Bitwarden"
     ];
-  };
-
-  mcpConfig = jsonFormat.generate "bitwarden-mcp-config.json" {
-    mcpServers.bitwarden = {
-      command = lib.getExe bitwardenMcpWrapper;
-    };
-  };
-in
-lib.mkIf osConfig.andromeda.profiles.ai.enable {
-  home.packages = [ bitwardenMcp ];
-
-  home.file = {
-    ".gemini/config/plugins/bitwarden/plugin.json".source = pluginManifest;
-    ".gemini/config/plugins/bitwarden/mcp_config.json".source = mcpConfig;
-    ".gemini/config/plugins/bitwarden/skills/bitwarden/SKILL.md".source = ./SKILL.md;
   };
 }

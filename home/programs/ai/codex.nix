@@ -11,6 +11,7 @@ lib.mkIf osConfig.andromeda.profiles.ai.enable {
     package = pkgs.codex;
     mutableSettings = true;
     enableMcpIntegration = true;
-    settings.sandbox_mode = "danger-full-access";
+    settings.sandbox_mode = "workspace-write";
+    profiles.full-access.sandbox_mode = "danger-full-access";
   };
 }
