@@ -7,6 +7,7 @@
 {
   imports = [
     # Host-specific (unique to this physical machine).
+    ./dms.nix
     ./hardware-configuration.nix
     ./hardware.nix
     ./monitors.nix

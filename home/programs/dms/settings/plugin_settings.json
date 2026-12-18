@@ -1,8 +1,0 @@
-{
-  "dankKDEConnect": {
-    "enabled": true,
-    "scanSubdirectories": false,
-    "showDevicePlaceholder": true,
-    "showOngoingMedia": true
-  }
-}
