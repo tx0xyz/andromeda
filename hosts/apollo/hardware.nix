@@ -97,7 +97,13 @@ let
       # Variant B: keep Aurora's 7 Apple trackpad patches (rebuilds only aquamarine/hyprland/hyprcapture/weston/zathura).
       libinput = aPkgs.libinput;
       # Aurora gaming, x86 emulation, and Flatpak graphics providers.
-      steam = aPkgs.steam;
+      # Match apollo's eDP-1 scale = 2 under Hyprland's xwayland.force_zero_scaling:
+      # native ARM64 Steam (vgui2_s.so + libSDL3.so.0) reads GDK_SCALE.
+      steam = aPkgs.steam.override {
+        extraEnv = {
+          GDK_SCALE = "2";
+        };
+      };
       fex = aPkgs.fex;
       aurora-fex-mesa = aPkgs.fex-mesa;
       aurora-flatpak-gl = aPkgs.flatpak-gl;
