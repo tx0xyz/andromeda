@@ -15,7 +15,7 @@
       position = 0; # top
       spacing = 0;
       squareCorners = true;
-      innerPadding = 3;
+      innerPadding = 7;
       fontScale = 1.05;
       widgetStyle = "segments";
       screenPreferences = [
