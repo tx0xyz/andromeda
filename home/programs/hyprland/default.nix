@@ -36,6 +36,41 @@ let
     ''hl.env("XCURSOR_SIZE", ${toLua (toString osConfig.stylix.cursor.size)})''
   ]);
 
+  curves = [
+    {
+      name = "easeOutCubic";
+      spec = {
+        type = "bezier";
+        points = [
+          [
+            0.33
+            1
+          ]
+          [
+            0.68
+            1
+          ]
+        ];
+      };
+    }
+    {
+      name = "almostLinear";
+      spec = {
+        type = "bezier";
+        points = [
+          [
+            0.5
+            0.5
+          ]
+          [
+            0.75
+            1
+          ]
+        ];
+      };
+    }
+  ];
+
   animations =
     map
       (leaf: {
@@ -46,11 +81,25 @@ let
       })
       [
         "windowsIn"
-        "windowsOut"
         "fade"
         "border"
       ]
     ++ [
+      # Hyprland's built-in `default` curve (0, 0.75, 0.15, 1) finishes ~90% of
+      # its travel in the first ~60ms, making closing windows vanish almost
+      # instantly. Use gentler curves for exit animations.
+      {
+        leaf = "windowsOut";
+        enabled = true;
+        speed = 3.5;
+        bezier = "easeOutCubic";
+      }
+      {
+        leaf = "fadeOut";
+        enabled = true;
+        speed = 3.5;
+        bezier = "almostLinear";
+      }
       {
         leaf = "workspaces";
         enabled = true;
@@ -170,6 +219,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
       quirks.skip_non_kms_dmabuf_formats = true;
     }}
 
+    ${lines (map (c: "hl.curve(${toLua c.name}, ${toLua c.spec})") curves)}
     ${lines (map (a: "hl.animation(${toLua a})") animations)}
 
     require("nix.rules")
