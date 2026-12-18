@@ -21,8 +21,8 @@ let
       AutomaticJavaDownload = false;
       AutomaticJavaSwitch = true;
       GarbageCollectorPreset = "ZGC";
-      MinMemAlloc = 512;
-      MaxMemAlloc = 10240;
+      MinMemAlloc = osConfig.andromeda.gaming.pineconemc.minMemAlloc;
+      MaxMemAlloc = osConfig.andromeda.gaming.pineconemc.maxMemAlloc;
       InstanceDir = instancesDir;
     };
   };
