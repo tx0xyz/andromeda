@@ -99,7 +99,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     ${hlConfig {
       input = {
         kb_layout = "us,ru";
-        kb_options = "grp:caps_toggle";
+        kb_options = osConfig.andromeda.keyboard.kbOptions;
         repeat_delay = 250;
         repeat_rate = 35;
         numlock_by_default = true;
