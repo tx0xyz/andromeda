@@ -53,6 +53,7 @@ let
       aurora-camera-denoise-framing = aPkgs.camera-denoise-framing;
       plymouth-theme-aurora = aPkgs.plymouth-theme-aurora;
       libfprint = aPkgs.libfprint;
+      fprintd = aPkgs.fprintd;
       # Variant B: keep Aurora's 7 Apple trackpad patches (rebuilds only aquamarine/hyprland/hyprcapture).
       libinput = aPkgs.libinput;
 
