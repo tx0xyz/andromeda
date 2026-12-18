@@ -46,13 +46,21 @@ let
     currentThemeName = "custom";
     currentThemeCategory = "custom";
     customThemeFile = "${config.xdg.configHome}/dms/stylix-theme.json";
+    iconThemeDark = osConfig.stylix.icons.dark;
+    iconThemeLight = osConfig.stylix.icons.light;
+    cursorSettings = {
+      theme = osConfig.stylix.cursor.name;
+      size = osConfig.stylix.cursor.size;
+    };
   };
 
   baseWithHost = lib.recursiveUpdate (
     baseSettings
     // {
+      enableU2f = osConfig.andromeda.profiles.u2f.enable;
+      enableFprint = osConfig.services.fprintd.enable;
       barConfigs = [
-        ((builtins.head baseSettings.barConfigs) // dmsCfg.barOverrides)
+        (lib.recursiveUpdate (builtins.head baseSettings.barConfigs) dmsCfg.barOverrides)
       ]
       ++ builtins.tail baseSettings.barConfigs;
       controlCenterWidgets = map (
@@ -66,6 +74,16 @@ let
   ) dmsCfg.settings;
 
   finalSettings = lib.recursiveUpdate baseWithHost (lib.optionalAttrs hasTheme themeOverride);
+
+  sessionStaticSettings =
+    lib.optionalAttrs hasTheme {
+      wallpaperPath = "${osConfig.andromeda.theme.image}";
+      wallpaperPathDark = "${osConfig.andromeda.theme.image}";
+      wallpaperPathLight = "${osConfig.andromeda.theme.image}";
+    }
+    // lib.optionalAttrs (dmsCfg.lockScreenPositions != { }) {
+      desktopWidgetInstancePositions = dmsCfg.lockScreenPositions;
+    };
 
   pluginSettings = jsonFormat.generate "dms-plugin-settings.json" {
     dankKDEConnect = {
@@ -99,16 +117,14 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
       path = "${config.xdg.configHome}/dms/plugin_settings.json";
       staticSettings = pluginSettings;
     }}
-    ${lib.optionalString hasTheme (
+    ${lib.optionalString (sessionStaticSettings != { }) (
       lib.hm.generators.mkImpureConfigMerger {
         inherit pkgs;
         format = "json";
         empty = "{}";
         jqOperation = "$dynamic * $static";
         path = "${config.xdg.stateHome}/dms/session.json";
-        staticSettings = jsonFormat.generate "dms-session.json" {
-          wallpaperPath = "${osConfig.andromeda.theme.image}";
-        };
+        staticSettings = jsonFormat.generate "dms-session.json" sessionStaticSettings;
       }
     )}
   '';

@@ -84,5 +84,38 @@
         }
       ];
     };
+    # Fractional _synced coordinates for 2016x1310 logical with top-center notch.
+    lockScreenPositions = {
+      lock_status._synced = {
+        anchorX = "end";
+        anchorY = "start";
+        x = 0.015;
+        y = 0.02;
+      };
+      lock_clock._synced = {
+        anchorX = "center";
+        anchorY = "start";
+        x = 0.0;
+        y = 0.08;
+      };
+      lock_notifications._synced = {
+        anchorX = "center";
+        anchorY = "end";
+        x = 0.0;
+        y = 0.15;
+      };
+      lock_auth._synced = {
+        anchorX = "center";
+        anchorY = "end";
+        x = 0.0;
+        y = 0.07;
+      };
+      greeter_session._synced = {
+        anchorX = "start";
+        anchorY = "end";
+        x = 0.015;
+        y = 0.02;
+      };
+    };
   };
 }
