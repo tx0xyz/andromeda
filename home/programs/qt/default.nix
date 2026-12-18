@@ -19,7 +19,7 @@ let
     pname = "qt6ct-kde";
     patches = (old.patches or [ ]) ++ [ ./qt6ct-shenanigans.patch ];
     buildInputs = (old.buildInputs or [ ]) ++ [
-      pkgs.qt6.qtdeclarative
+      pkgs.kdePackages.qtdeclarative
       pkgs.kdePackages.kconfig
       pkgs.kdePackages.kcolorscheme
       pkgs.kdePackages.kiconthemes
@@ -227,6 +227,22 @@ let
     ${renderedKdeSections}
   '';
 
+  # HM's qt.kde.settings maps nested attrsets to `--group <parent> --group <child>`,
+  # whereas renderSection expects flat "[Group][Subgroup]" section headers.
+  kdeGlobalsColorSections = builtins.removeAttrs kdeColorSections [ "Colors:Header][Inactive" ] // {
+    "Colors:Header" = kdeColorSections."Colors:Header" // {
+      Inactive = kdeColorSections."Colors:Header][Inactive";
+    };
+  };
+
+  themeHash = builtins.hashString "sha256" (
+    builtins.toJSON {
+      image = lib.optionalString hasTheme "${osConfig.andromeda.theme.image}";
+      inherit polarity;
+      colors = m3;
+    }
+  );
+
   qtctColorSchemeFile = pkgs.writeText "stylix-qtct.conf" qtctColorScheme;
   kcolorSchemeFile = pkgs.writeText "Stylix.colors" kcolorScheme;
 
@@ -282,7 +298,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     "color-schemes/Stylix.colors".source = kcolorSchemeFile;
   };
 
-  kconfig.kdeglobals = {
+  qt.kde.settings.kdeglobals = {
     Icons.Theme = iconThemeName;
     KDE = {
       contrast = 4;
@@ -299,28 +315,34 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
       # ~/.local/share/color-schemes/Stylix.colors (required when QT_STYLE_OVERRIDE=Darkly).
       UiSettings.ColorScheme = "Stylix";
     }
-    // kdeColorSections
+    // kdeGlobalsColorSections
   );
 
-  # Live-reload running KDE/KF6 and GTK4 apps on activation (mirrors DMS matugen.go
-  # without depending on DMS or plasma-workspace).
+  # Live-reload running GTK4 apps on theme change (mirrors DMS matugen.go);
+  # KDE/KF6 apps are already notified by HM's qt.kde.settings activation.
   home.activation.themeLiveReload = lib.mkIf hasTheme (
     lib.hm.dag.entryAfter [ "kconfig" "linkGeneration" ] ''
       if [ -z "''${DRY_RUN:-}" ]; then
-        bus="''${DBUS_SESSION_BUS_ADDRESS:-unix:path=/run/user/$(id -u)/bus}"
-        if [ -S "/run/user/$(id -u)/bus" ] || [ -n "''${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
-          DBUS_SESSION_BUS_ADDRESS="$bus" ${pkgs.dbus}/bin/dbus-send --session --type=signal \
-            /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0 2>/dev/null || true
-
-          current="$(DBUS_SESSION_BUS_ADDRESS="$bus" ${pkgs.glib}/bin/gsettings get org.gnome.desktop.a11y.interface reduced-motion 2>/dev/null || true)"
-          if [ -n "$current" ]; then
-            current="''${current#\'}"
-            current="''${current%\'}"
-            if [ "$current" = "reduce" ]; then toggle="no-preference"; else toggle="reduce"; fi
-            DBUS_SESSION_BUS_ADDRESS="$bus" ${pkgs.glib}/bin/gsettings set org.gnome.desktop.a11y.interface reduced-motion "$toggle" 2>/dev/null || true
-            sleep 0.1
-            DBUS_SESSION_BUS_ADDRESS="$bus" ${pkgs.glib}/bin/gsettings set org.gnome.desktop.a11y.interface reduced-motion "$current" 2>/dev/null || true
+        hash_file=${lib.escapeShellArg "${config.xdg.cacheHome}/andromeda-theme-hash"}
+        prev_hash=""
+        if [ -r "$hash_file" ]; then
+          IFS= read -r prev_hash < "$hash_file" || true
+        fi
+        if [ "$prev_hash" != ${lib.escapeShellArg themeHash} ]; then
+          bus="''${DBUS_SESSION_BUS_ADDRESS:-unix:path=/run/user/$(id -u)/bus}"
+          if [ -S "/run/user/$(id -u)/bus" ] || [ -n "''${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+            current="$(DBUS_SESSION_BUS_ADDRESS="$bus" ${pkgs.glib}/bin/gsettings get org.gnome.desktop.a11y.interface reduced-motion 2>/dev/null || true)"
+            if [ -n "$current" ]; then
+              current="''${current#\'}"
+              current="''${current%\'}"
+              if [ "$current" = "reduce" ]; then toggle="no-preference"; else toggle="reduce"; fi
+              DBUS_SESSION_BUS_ADDRESS="$bus" ${pkgs.glib}/bin/gsettings set org.gnome.desktop.a11y.interface reduced-motion "$toggle" 2>/dev/null || true
+              sleep 0.1
+              DBUS_SESSION_BUS_ADDRESS="$bus" ${pkgs.glib}/bin/gsettings set org.gnome.desktop.a11y.interface reduced-motion "$current" 2>/dev/null || true
+            fi
           fi
+          mkdir -p ${lib.escapeShellArg config.xdg.cacheHome}
+          printf '%s\n' ${lib.escapeShellArg themeHash} > "$hash_file"
         fi
       fi
     ''
