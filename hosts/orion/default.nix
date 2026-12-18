@@ -38,6 +38,7 @@
       u2f.enable = true;
       syncthing.enable = true;
       easyeffects.enable = true;
+      flatpak.enable = false;
     };
 
     theme = {

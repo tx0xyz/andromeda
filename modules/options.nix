@@ -77,6 +77,7 @@ in
       u2f.enable = mkEnableOption "FIDO2/U2F PAM login authentication";
       syncthing.enable = mkEnableOption "Syncthing continuous file synchronization";
       easyeffects.enable = mkEnableOption "EasyEffects audio processing with host microphone presets";
+      flatpak.enable = mkEnableOption "Flatpak application sandbox";
     };
 
     monitors = {
@@ -139,6 +140,18 @@ in
         type = types.nullOr types.int;
         default = null;
         description = "AMD GPU device index for GameMode GPU performance tuning (null disables GPU tuning; x86_64/AMD-only).";
+      };
+      pineconemc = {
+        minMemAlloc = mkOption {
+          type = types.int;
+          default = 512;
+          description = "Minimum JVM heap size in MiB for PineconeMC (ElyPrismLauncher).";
+        };
+        maxMemAlloc = mkOption {
+          type = types.int;
+          default = 10240;
+          description = "Maximum JVM heap size in MiB for PineconeMC (ElyPrismLauncher).";
+        };
       };
     };
 
