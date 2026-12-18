@@ -10,10 +10,7 @@ lib.mkIf (osConfig.andromeda.profiles.ai.enable && osConfig.andromeda.profiles.d
 
   programs.t3code = {
     enable = true;
-    package = pkgs.t3code.override {
-      enableCodex = true;
-    };
-    mutableUserSettings = true;
+    package = pkgs.t3code;
     userSettings = {
       providerInstances = {
         codex = {
