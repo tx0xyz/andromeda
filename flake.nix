@@ -2,10 +2,10 @@
   description = "Andromeda NixOS configuration (flake-parts)";
 
   inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     # Keep Aurora's pinned nixpkgs un-overridden so its kernel, Mesa, PipeWire,
     # speakerguardd-v2, and firmware hit pkgs.aurorasilicon.org's binary cache.
     aurora.url = "github:aurora-silicon/nixos-aurora/channel-testing";
-    nixpkgs.follows = "aurora/nixpkgs";
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";

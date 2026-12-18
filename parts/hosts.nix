@@ -29,6 +29,7 @@ in
     apollo = mkHost {
       name = "apollo";
       system = "aarch64-linux";
+      nixpkgs = inputs.aurora.inputs.nixpkgs;
     };
   };
 }
