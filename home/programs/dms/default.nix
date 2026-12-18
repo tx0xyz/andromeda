@@ -69,5 +69,17 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
       path = "${config.xdg.configHome}/dms/plugin_settings.json";
       staticSettings = ./settings/plugin_settings.json;
     }}
+    ${lib.optionalString hasTheme (
+      lib.hm.generators.mkImpureConfigMerger {
+        inherit pkgs;
+        format = "json";
+        empty = "{}";
+        jqOperation = "$dynamic * $static";
+        path = "${config.xdg.stateHome}/dms/session.json";
+        staticSettings = jsonFormat.generate "dms-session.json" {
+          wallpaperPath = "${osConfig.andromeda.theme.image}";
+        };
+      }
+    )}
   '';
 }

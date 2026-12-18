@@ -28,6 +28,14 @@ let
     ++ lib.optional (sshAuthSock != null) "hl.env(\"SSH_AUTH_SOCK\", ${toLua sshAuthSock})"
   );
 
+  hasTheme = osConfig.andromeda.theme.enable;
+  cursorEnvLines = lib.optionalString hasTheme (lines [
+    ''hl.env("HYPRCURSOR_THEME", ${toLua osConfig.stylix.cursor.name})''
+    ''hl.env("XCURSOR_THEME", ${toLua osConfig.stylix.cursor.name})''
+    ''hl.env("HYPRCURSOR_SIZE", ${toLua (toString osConfig.stylix.cursor.size)})''
+    ''hl.env("XCURSOR_SIZE", ${toLua (toString osConfig.stylix.cursor.size)})''
+  ]);
+
   animations =
     map
       (leaf: {
@@ -86,6 +94,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
     hl.env("QT_QPA_PLATFORM", "wayland;xcb")
     ${sessionEnvLines}
+    ${cursorEnvLines}
 
     require("nix.plugins")
 

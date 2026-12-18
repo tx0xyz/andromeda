@@ -1,5 +1,10 @@
 # Custom Hyprland keybindings loaded after DMS defaults.
-{ lib, osConfig, ... }:
+{
+  inputs,
+  lib,
+  osConfig,
+  ...
+}:
 let
   toLua = lib.generators.toLua { };
   bind =
@@ -9,6 +14,11 @@ let
   exec = cmd: "hl.dsp.exec_cmd(${toLua cmd})";
   lines = lib.concatStringsSep "\n";
 
+  # Stock DMS Hyprland keybinds, normally written once by `dms setup`.
+  stockBinds = builtins.replaceStrings [ "{{TERMINAL_COMMAND}}" ] [ "kitty" ] (
+    builtins.readFile "${inputs.dms}/core/internal/config/embedded/hypr-binds.lua"
+  );
+
   binds = [
     # Overrides for DMS default bindings
     (unbind "ALT + CTRL + Q")
@@ -16,6 +26,10 @@ let
     (unbind "SUPER + CTRL + Q")
     (bind "SUPER + CTRL + Q" (exec "dms ipc call lock lock") "Lock Screen")
     (unbind "SUPER + Y")
+    (unbind "SUPER + T")
+    (unbind "SUPER + D")
+    (unbind "SUPER + P")
+    (unbind "SUPER + Return")
     (unbind "SUPER + RETURN")
     (bind "SUPER + RETURN" (exec "kitty") "Launch Kitty")
     (unbind "SUPER + ALT + L")
@@ -38,6 +52,8 @@ let
   ];
 in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
+  xdg.configFile."hypr/dms/binds.lua".text = stockBinds;
+
   xdg.configFile."hypr/nix/binds.lua".text = ''
     -- Generated from Nix (home/programs/hyprland/binds.nix); do not edit.
     ${lines binds}

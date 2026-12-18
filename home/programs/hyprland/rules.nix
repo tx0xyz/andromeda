@@ -140,6 +140,10 @@ let
       match.class = "mpv";
       idle_inhibit = "fullscreen";
     }
+    {
+      match.class = "^(dev\\.duxlabs\\.shell|com\\.danklinux\\.dms)$";
+      float = true;
+    }
   ];
 
   layerRules = [
