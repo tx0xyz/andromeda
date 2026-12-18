@@ -1,7 +1,8 @@
 # Shared Andromeda option schema for multi-host and multi-profile composition.
-{ lib, ... }:
+{ lib, pkgs, ... }:
 let
   inherit (lib) mkEnableOption mkOption types;
+  jsonType = (pkgs.formats.json { }).type;
 in
 {
   options.andromeda = {
@@ -93,14 +94,19 @@ in
 
     dms = {
       settings = mkOption {
-        type = types.attrs;
+        type = jsonType;
         default = { };
         description = "Per-host top-level DMS settings merged on top of home/programs/dms/settings.nix.";
       };
       barOverrides = mkOption {
-        type = types.attrs;
+        type = jsonType;
         default = { };
         description = "Per-host overrides merged into the primary DMS bar (barConfigs[0]).";
+      };
+      lockScreenPositions = mkOption {
+        type = jsonType;
+        default = { };
+        description = "Per-host DMS lock screen widget positions.";
       };
       brightnessDevice = mkOption {
         type = types.nullOr types.str;
@@ -157,6 +163,50 @@ in
         default = null;
         description = "DRM render node path written to OBS streamEncoder.json when set.";
       };
+      baseWidth = mkOption {
+        type = types.int;
+        default = 1920;
+        description = "OBS base (canvas) video width in pixels.";
+      };
+      baseHeight = mkOption {
+        type = types.int;
+        default = 1080;
+        description = "OBS base (canvas) video height in pixels.";
+      };
+      outputWidth = mkOption {
+        type = types.int;
+        default = 1920;
+        description = "OBS scaled (output) video width in pixels.";
+      };
+      outputHeight = mkOption {
+        type = types.int;
+        default = 1080;
+        description = "OBS scaled (output) video height in pixels.";
+      };
+      fps = mkOption {
+        type = types.int;
+        default = 60;
+        description = "OBS video frame rate (FPS).";
+      };
+    };
+
+    easyeffects = {
+      inputDevice = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "PipeWire/ALSA input device name for EasyEffects.";
+      };
+      outputDevice = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "PipeWire/ALSA output device name for EasyEffects.";
+      };
+    };
+
+    btop.disksFilter = mkOption {
+      type = types.str;
+      default = "";
+      description = "Mountpoint filter passed to btop disks_filter.";
     };
 
     theme = {
