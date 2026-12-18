@@ -9,11 +9,33 @@
 }:
 let
   obs = osConfig.andromeda.obs;
-  crudini = lib.getExe pkgs.crudini;
+  iniFormat = pkgs.formats.ini { };
   jsonFormat = pkgs.formats.json { };
   profileDir = "${config.xdg.configHome}/obs-studio/basic/profiles/Untitled";
   basicIni = "${profileDir}/basic.ini";
   recordingsDir = "${config.home.homeDirectory}/Videos/Recordings";
+
+  staticIni = iniFormat.generate "obs-basic.ini" {
+    General.Name = "Untitled";
+    Output.Mode = "Advanced";
+    AdvOut = {
+      Encoder = obs.streamEncoder;
+      RecType = "Standard";
+      RecEncoder = obs.recordEncoder;
+      RecFormat2 = "hybrid_mp4";
+      RecFilePath = recordingsDir;
+      AudioEncoder = "libfdk_aac";
+      RecAudioEncoder = "libfdk_aac";
+    };
+    Video = {
+      BaseCX = obs.baseWidth;
+      BaseCY = obs.baseHeight;
+      OutputCX = obs.outputWidth;
+      OutputCY = obs.outputHeight;
+      FPSCommon = obs.fps;
+      ScaleType = "lanczos";
+    };
+  };
 
   mkVaapiMerge =
     file: device:
@@ -36,21 +58,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     run mkdir -p ${lib.escapeShellArg recordingsDir}
     [ -e ${lib.escapeShellArg basicIni} ] || run touch ${lib.escapeShellArg basicIni}
 
-    run ${crudini} --set ${lib.escapeShellArg basicIni} General Name Untitled
-    run ${crudini} --set ${lib.escapeShellArg basicIni} Output Mode Advanced
-    run ${crudini} --set ${lib.escapeShellArg basicIni} AdvOut Encoder ${lib.escapeShellArg obs.streamEncoder}
-    run ${crudini} --set ${lib.escapeShellArg basicIni} AdvOut RecType Standard
-    run ${crudini} --set ${lib.escapeShellArg basicIni} AdvOut RecEncoder ${lib.escapeShellArg obs.recordEncoder}
-    run ${crudini} --set ${lib.escapeShellArg basicIni} AdvOut RecFormat2 hybrid_mp4
-    run ${crudini} --set ${lib.escapeShellArg basicIni} AdvOut RecFilePath ${lib.escapeShellArg recordingsDir}
-    run ${crudini} --set ${lib.escapeShellArg basicIni} AdvOut AudioEncoder libfdk_aac
-    run ${crudini} --set ${lib.escapeShellArg basicIni} AdvOut RecAudioEncoder libfdk_aac
-    run ${crudini} --set ${lib.escapeShellArg basicIni} Video BaseCX 2560
-    run ${crudini} --set ${lib.escapeShellArg basicIni} Video BaseCY 1440
-    run ${crudini} --set ${lib.escapeShellArg basicIni} Video OutputCX 2560
-    run ${crudini} --set ${lib.escapeShellArg basicIni} Video OutputCY 1440
-    run ${crudini} --set ${lib.escapeShellArg basicIni} Video FPSCommon 60
-    run ${crudini} --set ${lib.escapeShellArg basicIni} Video ScaleType lanczos
+    run ${lib.getExe pkgs.crudini} --merge --ini-options=nospace ${lib.escapeShellArg basicIni} < ${staticIni}
 
     ${mkVaapiMerge "recordEncoder.json" obs.recordVaapiDevice}
     ${mkVaapiMerge "streamEncoder.json" obs.streamVaapiDevice}
