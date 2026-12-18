@@ -61,6 +61,8 @@ let
       clash_core = "verge-mihomo";
       enable_tun_mode = true;
       enable_system_proxy = false;
+      enable_auto_launch = false;
+      enable_silent_start = true;
       tun_tray_icon = true;
     }
     // lib.optionalAttrs hasTheme {
@@ -82,6 +84,9 @@ let
 in
 lib.mkIf osConfig.andromeda.profiles.clashVerge.enable {
   home.activation.clashVergeConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    # Remove any GUI-generated autostart entry pointing to `.clash-verge-wrapped`
+    # in /nix/store; autostart is managed declaratively via programs.clash-verge.autoStart.
+    rm -f "${config.xdg.configHome}/autostart/Clash Verge.desktop"
     ${lib.hm.generators.mkImpureConfigMerger {
       inherit pkgs;
       format = "yaml";
