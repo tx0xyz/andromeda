@@ -1,31 +1,140 @@
 # Hardware support for apollo (Apple MacBook Pro 14" M1 Pro, j314s / t6000)
-# via NixOS Aurora (default + installed Stage 2 updater).
+# on root nixpkgs via Aurora's decoupled hardware module + composed Apple modules.
 {
+  config,
   inputs,
+  lib,
+  pkgs,
   ...
 }:
+let
+  system = pkgs.stdenv.hostPlatform.system;
+  auroraPkgs = inputs.aurora.packages.${system};
+  auroraGlibcVersion = inputs.aurora.inputs.nixpkgs.legacyPackages.${system}.glibc.version;
+
+  bootSplash = import "${inputs.aurora}/modules/boot-splash.nix";
+  bootSplashCompat =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }@args:
+    bootSplash (
+      args
+      // {
+        config = config // {
+          aurora = (config.aurora or { }) // {
+            desktop = "minimal";
+          };
+        };
+      }
+    );
+
+  auroraAdditiveOverlay =
+    final: prev:
+    let
+      aPkgs = inputs.aurora.packages.${prev.stdenv.hostPlatform.system};
+      aOverlay = inputs.aurora.overlays.default final prev;
+    in
+    {
+      # Prebuilt & signed in https://pkgs.aurorasilicon.org/nixos-aurora/cache
+      m1n1 = aPkgs.aura;
+      uboot-asahi = aPkgs.uboot;
+      aurora-sep = aPkgs.sep;
+      aurora-xart = aPkgs.xart;
+      aurora-sep-sk = aPkgs.sep-sk;
+      aurora-sep-host-state = aPkgs.sep-host-state;
+      aurora-fido = aPkgs.fido;
+      aurora-power-budget = aPkgs.power-budget;
+      aurora-btsync = aPkgs.btsync;
+      aurora-cec = aPkgs.cec;
+      aurora-camera-denoise = aPkgs.camera-denoise;
+      aurora-camera-denoise-framing = aPkgs.camera-denoise-framing;
+      plymouth-theme-aurora = aPkgs.plymouth-theme-aurora;
+      libfprint = aPkgs.libfprint;
+      # Variant B: keep Aurora's 7 Apple trackpad patches (rebuilds only aquamarine/hyprland/hyprcapture).
+      libinput = aPkgs.libinput;
+
+      # Small unexported Aurora packages evaluated lazily against host pkgs
+      # (matches host PAM/Python ABI, ~1-2s local build).
+      inherit (aOverlay) aurora-touchid-rearm aurora-stage2;
+    };
+in
 {
   imports = [
-    inputs.aurora.inputs.apple-silicon.nixosModules.default
-    inputs.aurora.nixosModules.default
+    inputs.aurora.nixosModules.hardware
     inputs.aurora.nixosModules.installed
+    "${inputs.aurora}/modules/sep.nix"
+    "${inputs.aurora}/modules/fido.nix"
+    "${inputs.aurora}/modules/power-budget.nix"
+    "${inputs.aurora}/modules/btsync.nix"
+    "${inputs.aurora}/modules/cec.nix"
+    "${inputs.aurora}/modules/camera-denoise.nix"
+    "${inputs.aurora}/modules/system-fixes.nix"
+    "${inputs.aurora}/modules/nixpkgs-grub.nix"
+    "${inputs.aurora}/modules/dbus.nix"
+    bootSplashCompat
   ];
 
-  nixpkgs.overlays = [
-    inputs.aurora.inputs.apple-silicon.overlays.default
-    inputs.aurora.overlays.default
-  ];
+  # Minimal option shims expected by aurora.nixosModules.installed without
+  # pulling in apple-silicon.nixosModules.default.
+  options = {
+    boot.m1n1CustomLogo = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      description = "Optional custom m1n1 boot logo (compat shim for aurora.nixosModules.installed).";
+    };
+    boot.m1n1ExtraOptions = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      description = "Extra m1n1 options appended to Stage 2 boot.bin (compat shim).";
+    };
+    hardware.asahi.pkgs.uboot-asahi = lib.mkOption {
+      type = lib.types.package;
+      default = config.aurora.hardware.packages.uboot;
+      description = "Cached Aurora U-Boot package (compat shim for aurora.nixosModules.installed).";
+    };
+  };
 
-  aurora = {
-    # Andromeda provides Hyprland + DMS + dux-greeter.
-    desktop = "minimal";
+  config = {
+    assertions = [
+      {
+        assertion = lib.versionAtLeast pkgs.glibc.version auroraGlibcVersion;
+        message = "apollo host nixpkgs glibc (${pkgs.glibc.version}) must be >= Aurora's glibc (${auroraGlibcVersion}) for binary-cached Mesa/PipeWire/fprintd/libinput ABI compatibility.";
+      }
+    ];
 
-    # aurora-wifisync 0.4.4 writes key-mgmt=wpa-psk when importing macOS NVRAM
-    # profiles, which breaks WPA3-only networks such as "catalyst" (key-mgmt=sae).
-    wifisync.enable = false;
+    nixpkgs.overlays = [ auroraAdditiveOverlay ];
 
-    fido.enable = true;
+    # Scoped service package overrides (100% Aurora binary cache, zero downstream rebuilds).
+    services.fprintd.package = auroraPkgs.fprintd;
+    services.upower = {
+      enable = true;
+      package = auroraPkgs.upower;
+    };
+    services.power-profiles-daemon.package = auroraPkgs.power-profiles-daemon;
+    boot.plymouth.package = auroraPkgs.plymouth;
 
-    update.flake = "/etc/nixos#apollo";
+    # Missing conveniences from aurora.nixosModules.default.
+    services.hardware.bolt.enable = true;
+    nix.settings.http-connections = lib.mkDefault 8;
+    boot.kernelParams = [
+      "rd.udev.log_level=3"
+      "udev.log_level=3"
+      "systemd.show_status=auto"
+    ];
+    environment.extraInit = ''
+      export GST_VA_ALL_DRIVERS="''${GST_VA_ALL_DRIVERS:-1}"
+    '';
+    environment.etc."environment.d/60-aurora-vaapi.conf".text = ''
+      GST_VA_ALL_DRIVERS=''${GST_VA_ALL_DRIVERS:-1}
+    '';
+
+    aurora = {
+      fido.enable = true;
+      cameraDenoise.framing.enable = false;
+      update.flake = "/etc/nixos#apollo";
+    };
   };
 }
