@@ -4,14 +4,16 @@
     brightnessDevice = "backlight:apple-panel-bl";
     settings = {
       networkPreference = "wifi";
-      # Match the 74 physical px notch scaled to 4032x2620 at scale = 2 (74 * 2620 / 1964 / 2 ≈ 49.4 -> 50 logical px).
-      frameBarSize = 50;
+      frameBarSize = 43;
       frameLauncherEmergeSide = "top";
       # BottomCenter (5) so volume/brightness OSD does not appear behind the notch.
       osdPosition = 5;
     };
     barOverrides = {
       position = 0; # top
+      innerPadding = 3;
+      fontScale = 1.05;
+      widgetStyle = "segments";
       screenPreferences = [
         {
           name = "eDP-1";
