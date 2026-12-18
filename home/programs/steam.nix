@@ -141,7 +141,7 @@ let
     };
   };
 in
-lib.mkIf osConfig.andromeda.profiles.gaming.enable {
+lib.mkIf (osConfig.andromeda.profiles.gaming.enable && pkgs.stdenv.hostPlatform.isx86_64) {
   # Millennium resolves themes via ~/.steam/steam/millennium/themes (symlinked to ~/.local/share/Steam).
   xdg.dataFile."Steam/millennium/themes/${themeName}".source = adwaitaTheme;
 

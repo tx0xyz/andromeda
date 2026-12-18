@@ -1,13 +1,16 @@
-# Steam. The library lives on the games disk (/games/SteamLibrary, shared with
-# Arch): add it in Steam -> Settings -> Storage after the first start.
+# Steam. On x86_64 uses Millennium + Proton-GE (library on /games/SteamLibrary);
+# on aarch64 uses Aurora's native ARM64 launcher with bundled Aurora-Proton11-9.
 {
   config,
   lib,
   pkgs,
   ...
 }:
+let
+  isX86 = pkgs.stdenv.hostPlatform.isx86_64;
+in
 lib.mkIf config.andromeda.profiles.gaming.enable {
-  andromeda.unfreePackages = [
+  andromeda.unfreePackages = lib.optionals isX86 [
     "steam"
     "steam-with-millennium"
     "steam-unwrapped"
@@ -17,8 +20,8 @@ lib.mkIf config.andromeda.profiles.gaming.enable {
 
   programs.steam = {
     enable = true;
-    package = pkgs.steamWithMillennium;
-    extraCompatPackages = [ pkgs.proton-ge-bin ];
+    package = lib.mkDefault (if isX86 then pkgs.steamWithMillennium else pkgs.steam);
+    extraCompatPackages = lib.optionals isX86 [ pkgs.proton-ge-bin ];
     # Remote Play and the local game transfer ports.
     remotePlay.openFirewall = true;
     localNetworkGameTransfers.openFirewall = true;
