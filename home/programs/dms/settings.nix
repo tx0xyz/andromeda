@@ -268,7 +268,7 @@
       "enabled" = true;
       "w" = 1;
       "h" = 1;
-      "small" = true;
+      "small" = false;
       "col" = 7;
       "row" = 1;
     }
@@ -277,7 +277,7 @@
       "enabled" = true;
       "w" = 1;
       "h" = 1;
-      "small" = true;
+      "small" = false;
       "col" = 7;
       "row" = 3;
     }
@@ -329,7 +329,7 @@
       "h" = 1;
       "col" = 7;
       "row" = 2;
-      "small" = true;
+      "small" = false;
     }
     {
       "id" = "brightnessSlider";
@@ -347,7 +347,7 @@
       "h" = 1;
       "col" = 3;
       "row" = 2;
-      "small" = true;
+      "small" = false;
     }
     {
       "id" = "audioInput";
@@ -356,7 +356,7 @@
       "h" = 1;
       "col" = 3;
       "row" = 3;
-      "small" = true;
+      "small" = false;
     }
     {
       "id" = "builtin_vpn";
@@ -371,7 +371,7 @@
       "enabled" = true;
       "w" = 1;
       "h" = 1;
-      "small" = true;
+      "small" = false;
       "col" = 7;
       "row" = 4;
     }
@@ -388,7 +388,7 @@
       "h" = 1;
       "col" = 0;
       "row" = 5;
-      "small" = true;
+      "small" = false;
     }
   ];
   "appIdSubstitutions" = [ ];
