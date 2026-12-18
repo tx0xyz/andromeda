@@ -211,7 +211,10 @@ in
         sizes.terminal = 14;
       };
 
-      targets.plymouth.enable = false;
+      targets = {
+        plymouth.enable = false;
+        grub.enable = lib.mkDefault false;
+      };
     };
 
     home-manager.sharedModules = [

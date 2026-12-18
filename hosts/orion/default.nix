@@ -3,20 +3,20 @@
   inputs,
   umport,
   ...
-}: {
-  imports =
-    [
-      # Host-specific (unique to this physical machine).
-      ./hardware-configuration.nix
-      ./hardware.nix
-      ./monitors.nix
-      ./storage.nix
+}:
+{
+  imports = [
+    # Host-specific (unique to this physical machine).
+    ./hardware-configuration.nix
+    ./hardware.nix
+    ./monitors.nix
+    ./storage.nix
 
-      # Home-manager wiring and per-user config (home/).
-      ../../home
-    ]
-    # Shared system policy: every .nix file under modules/ is imported.
-    ++ umport {path = ../../modules;};
+    # Home-manager wiring and per-user config (home/).
+    ../../home
+  ]
+  # Shared system policy: every .nix file under modules/ is imported.
+  ++ umport { path = ../../modules; };
 
   networking.hostName = "orion";
   networking.domain = "lan";
@@ -53,6 +53,7 @@
       solaar.enable = true;
       u2f.enable = true;
       syncthing.enable = true;
+      easyeffects.enable = true;
     };
 
     theme = {
