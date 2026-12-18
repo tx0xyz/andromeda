@@ -30,7 +30,7 @@ lib.mkIf (config.andromeda.profiles.desktop.enable && pkgs.stdenv.hostPlatform.i
     # ChatGPT Chrome integration: allow Chrome to execute the native messaging
     # host (com.openai.codexextension) installed by ChatGPT under ~/.codex or
     # ~/.cache/chatgpt while keeping both directories read-only to Chrome.
-    preLines = ''
+    preLines = lib.optionalString config.andromeda.profiles.ai.enable ''
       ignore private-cache
       ignore noexec ''${HOME}
 
@@ -44,7 +44,10 @@ lib.mkIf (config.andromeda.profiles.desktop.enable && pkgs.stdenv.hostPlatform.i
       read-only ''${HOME}/.cache/chatgpt
     '';
     dbusOwn = [ "org.mpris.MediaPlayer2.chromium.*" ];
-    extraDbusTalk = [ "org.freedesktop.ScreenSaver" ];
+    extraDbusTalk = [
+      "org.freedesktop.ScreenSaver"
+      "org.freedesktop.secrets"
+    ];
     binaries = {
       google-chrome-stable = {
         executable = chromeExe;
