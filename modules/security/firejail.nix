@@ -11,7 +11,6 @@ let
 
   defaultDbusTalk = [
     "org.freedesktop.Notifications"
-    "org.freedesktop.secrets"
     "org.kde.StatusNotifierWatcher"
     "org.freedesktop.portal.*"
   ];

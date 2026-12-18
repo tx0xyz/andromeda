@@ -74,11 +74,14 @@ lib.mkIf
 
         # Chrome integration: check Chrome extension status and write the native
         # messaging host manifest under ~/.config/google-chrome/NativeMessagingHosts.
-        noblacklist ''${HOME}/.config/google-chrome
-        mkdir ''${HOME}/.config/google-chrome
-        whitelist ''${HOME}/.config/google-chrome
+        noblacklist ''${HOME}/.config/google-chrome/NativeMessagingHosts
+        mkdir ''${HOME}/.config/google-chrome/NativeMessagingHosts
+        whitelist ''${HOME}/.config/google-chrome/NativeMessagingHosts
       '';
-      extraDbusTalk = [ "org.freedesktop.ScreenSaver" ];
+      extraDbusTalk = [
+        "org.freedesktop.ScreenSaver"
+        "org.freedesktop.secrets"
+      ];
       binaries.chatgpt = {
         executable = "${lib.getBin pkgs.chatgpt}/bin/chatgpt";
         desktop = "${pkgs.chatgpt}/share/applications/chatgpt.desktop";
