@@ -16,7 +16,7 @@
         "showDigitalSeconds" = false;
         "showAnalogNumbers" = false;
         "showAnalogSeconds" = true;
-        "autoPosition" = true;
+        "autoPosition" = false;
         "colorMode" = "default";
         "customColor" = "#ffffff";
         "fontFamily" = "Notable";
@@ -95,7 +95,7 @@
         "showDigitalSeconds" = false;
         "showAnalogNumbers" = false;
         "showAnalogSeconds" = true;
-        "autoPosition" = true;
+        "autoPosition" = false;
         "colorMode" = "default";
         "customColor" = "#ffffff";
         "fontFamily" = "Notable";
@@ -479,7 +479,7 @@
   "acPostLockMonitorTimeout" = 15;
   "lockBeforeSuspend" = true;
   "terminalsAlwaysDark" = true;
-  "matugenTemplateNeovim" = true;
+  "matugenTemplateNeovim" = false;
   "enableU2f" = true;
   "greeterEnableU2f" = false;
   "u2fMode" = "and";
@@ -487,7 +487,7 @@
   "notificationPopupPosition" = 3;
   "osdPosition" = 4;
   "osdPowerProfileEnabled" = true;
-  "updaterCheckOnStart" = true;
+  "updaterCheckOnStart" = false;
   "connectedFrameBarStyleBackups" = {
     "default" = {
       "shadowIntensity" = 0;
