@@ -157,6 +157,8 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
           scroll_factor = 0.3;
           tap_to_click = true;
           natural_scroll = true;
+          clickfinger_behavior = true;
+          tap_button_map = "lrm";
         };
       };
       general = {
