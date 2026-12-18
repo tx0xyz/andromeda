@@ -381,6 +381,7 @@ in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   programs.vesktop = {
     enable = true;
+    # Keep client UI preferences (window geometry, audio/keybind tweaks) writable across activations.
     mutableSettings = true;
 
     settings = {
@@ -416,6 +417,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
 
     vencord = {
       useSystem = true;
+      # Keep in-app Vencord plugin toggles and plugin UI state writable across activations.
       mutableSettings = true;
 
       themes = lib.optionalAttrs hasTheme {

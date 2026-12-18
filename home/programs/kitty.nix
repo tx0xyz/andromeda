@@ -24,9 +24,11 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
         ''
       )
     );
+    # Prevent kitty-shell-integration.fish from wrapping sudo with TERMINFO=...,
+    # which breaks doas-sudo-shim.
+    shellIntegration.mode = "no-rc no-sudo";
     settings = {
       shell = "fish";
-      shell_integration = "enabled";
       remember_window_size = false;
       window_padding_width = 10;
       confirm_os_window_close = 0;

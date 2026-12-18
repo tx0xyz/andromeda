@@ -1,12 +1,14 @@
 {
+  config,
   lib,
   osConfig,
   pkgs,
   ...
 }:
 let
+  vault = osConfig.andromeda.user.vault;
   thunderbirdPkg =
-    if osConfig.andromeda.user.vault.enable then
+    if vault.enable then
       # Use the existing shared profile in /vault instead of creating a new one.
       pkgs.symlinkJoin {
         name = "thunderbird-shared-profile";
@@ -23,5 +25,9 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   programs.thunderbird = {
     enable = true;
     package = thunderbirdPkg;
+  };
+
+  home.file.".thunderbird" = lib.mkIf vault.enable {
+    source = config.lib.file.mkOutOfStoreSymlink "${vault.path}/AppData/ThunderBird";
   };
 }

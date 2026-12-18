@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, osConfig, ... }:
 {
   programs.btop = {
     enable = true;
@@ -18,7 +18,7 @@
       show_cpu_watts = true;
       mem_below_net = true;
       io_mode = true;
-      disks_filter = "/ /external";
+      disks_filter = osConfig.andromeda.btop.disksFilter;
       # The config is a read-only store symlink; btop cannot write it back.
       save_config_on_exit = false;
     };

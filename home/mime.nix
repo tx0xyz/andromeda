@@ -2,10 +2,12 @@
 {
   lib,
   osConfig,
+  pkgs,
   ...
 }:
 let
   profiles = osConfig.andromeda.profiles;
+  isx86_64 = pkgs.stdenv.hostPlatform.isx86_64;
   textEditors = [
     "org.neovim.nvim.desktop"
     "dev.zed.Zed.desktop"
@@ -127,14 +129,20 @@ lib.mkIf profiles.desktop.enable {
       "x-scheme-handler/discord" = "vesktop.desktop";
       "x-scheme-handler/bitwarden" = "bitwarden.desktop";
       "x-scheme-handler/zed" = "dev.zed.Zed.desktop";
-      "x-scheme-handler/spotify" = "spotify.desktop";
       "x-scheme-handler/dms" = "dms-open.desktop";
     }
-    // lib.optionalAttrs profiles.ai.enable {
-      "x-scheme-handler/antigravity" = "antigravity-hub.desktop";
-      "x-scheme-handler/codex" = "chatgpt.desktop";
-      "x-scheme-handler/t3code" = "t3code.desktop";
+    // lib.optionalAttrs isx86_64 {
+      "x-scheme-handler/spotify" = "spotify.desktop";
     }
+    // lib.optionalAttrs profiles.ai.enable (
+      {
+        "x-scheme-handler/antigravity" = "antigravity-hub.desktop";
+        "x-scheme-handler/t3code" = "t3code.desktop";
+      }
+      // lib.optionalAttrs isx86_64 {
+        "x-scheme-handler/codex" = "chatgpt.desktop";
+      }
+    )
     // lib.optionalAttrs profiles.gaming.enable {
       "x-scheme-handler/steam" = "steam.desktop";
       "x-scheme-handler/steamlink" = "steam.desktop";
@@ -150,16 +158,16 @@ lib.mkIf profiles.desktop.enable {
       "image/*" = "kitty-open.desktop";
       "text/*" = "kitty-open.desktop";
       "application/zip" = "io.github.elyprismlauncher.ElyPrismLauncher.desktop";
-      "x-scheme-handler/http" = [
-        "chatgpt.desktop"
+      "x-scheme-handler/http" = lib.optional isx86_64 "chatgpt.desktop" ++ [
         "dms-open.desktop"
       ];
-      "x-scheme-handler/https" = [
-        "chatgpt.desktop"
+      "x-scheme-handler/https" = lib.optional isx86_64 "chatgpt.desktop" ++ [
         "dms-open.desktop"
       ];
       "text/html" = "dms-open.desktop";
       "application/xhtml+xml" = "dms-open.desktop";
+    }
+    // lib.optionalAttrs isx86_64 {
       "text/csv" = "chatgpt.desktop";
       "text/tab-separated-values" = "chatgpt.desktop";
       "application/vnd.ms-excel" = "chatgpt.desktop";

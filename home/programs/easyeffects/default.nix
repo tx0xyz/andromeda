@@ -1,5 +1,8 @@
 # EasyEffects: declarative presets and KConfig settings via Home Manager.
 { lib, osConfig, ... }:
+let
+  eeCfg = osConfig.andromeda.easyeffects;
+in
 lib.mkIf osConfig.andromeda.profiles.easyeffects.enable {
   services.easyeffects = {
     enable = true;
@@ -10,14 +13,12 @@ lib.mkIf osConfig.andromeda.profiles.easyeffects.enable {
       main = builtins.fromJSON (builtins.readFile ./input/main.json);
     };
 
-    settings = {
-      StreamInputs = {
-        inputDevice = "alsa_input.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo";
+    settings =
+      lib.optionalAttrs (eeCfg.inputDevice != null) {
+        StreamInputs.inputDevice = eeCfg.inputDevice;
+      }
+      // lib.optionalAttrs (eeCfg.outputDevice != null) {
+        StreamOutputs.outputDevice = eeCfg.outputDevice;
       };
-      StreamOutputs = {
-        outputDevice = "alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo";
-      };
-      Window.autostartOnLogin = true;
-    };
   };
 }
