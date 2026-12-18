@@ -63,7 +63,7 @@ let
     )
   '';
 in
-lib.mkIf osConfig.andromeda.profiles.gaming.enable {
+lib.mkIf (osConfig.andromeda.profiles.gaming.enable && pkgs.stdenv.hostPlatform.isx86_64) {
   home.packages = [
     (pkgs.heroic.override {
       extraPkgs = pkgs: [
