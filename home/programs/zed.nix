@@ -1,14 +1,12 @@
 # Zed editor with declarative settings, auto-installed extensions, Stylix theme,
-# native Vim mode, shared LSP binaries from nvf, remote SSH server, and ACP agents.
+# native Vim mode, Nix-managed LSP binaries, remote SSH server, and ACP agents.
 {
-  config,
   lib,
   osConfig,
   pkgs,
   ...
 }:
 let
-  nvfLsp = name: builtins.head config.programs.nvf.settings.vim.lsp.servers.${name}.cmd;
   remoteServerName = pkgs.zed-editor.remoteServerExecutableName;
 
   # Expose NixOS's CA bundle via SSL_CERT_FILE so upstream binaries launched by Zed
@@ -28,7 +26,15 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   programs.zed-editor = {
     enable = true;
     package = zedPackage;
-    mutableUserSettings = true;
+
+    extraPackages = with pkgs; [
+      nil
+      nixfmt
+      ruff
+      gopls
+      clang-tools
+      lua-language-server
+    ];
 
     extensions = [
       "nix"
@@ -60,18 +66,6 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
       telemetry = {
         diagnostics = false;
         metrics = false;
-      };
-
-      # Share exact LSP binaries managed by nvf (home/programs/nvf/languages.nix).
-      lsp = {
-        nil = {
-          binary.path = nvfLsp "nil";
-          initialization_options.formatting.command = [ (lib.getExe pkgs.nixfmt) ];
-        };
-        ruff.binary.path = nvfLsp "ruff";
-        gopls.binary.path = nvfLsp "gopls";
-        clangd.binary.path = nvfLsp "clangd";
-        lua-language-server.binary.path = nvfLsp "lua-language-server";
       };
 
       languages.Nix = {

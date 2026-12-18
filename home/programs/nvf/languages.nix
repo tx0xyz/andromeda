@@ -21,7 +21,6 @@
       enable = true;
       formatOnSave = true;
       inlayHints.enable = true;
-      presets.nixd.enable = false;
     };
 
     languages = {
@@ -32,6 +31,7 @@
       go.enable = true;
       python = {
         enable = true;
+        extraDiagnostics.enable = false;
         format.type = [ "ruff" ];
         lsp = {
           enable = true;
@@ -53,12 +53,9 @@
       enable = true;
       highlight.enable = true;
       indent.enable = true;
-      grammars = with pkgs.vimPlugins.nvim-treesitter.builtGrammars; [
+      grammars = with pkgs.vimPlugins.nvim-treesitter.grammarPlugins; [
         diff
-        vim
-        vimdoc
         luadoc
-        query
         hyprlang
       ];
     };
