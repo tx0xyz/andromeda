@@ -44,6 +44,7 @@
       easyeffects.enable = false;
       flatpak.enable = true;
       kanata.enable = true;
+      clashVerge.enable = true;
     };
 
     theme = {
