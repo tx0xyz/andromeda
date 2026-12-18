@@ -9,6 +9,7 @@ lib.mkIf config.andromeda.profiles.clashVerge.enable {
     enable = true;
     serviceMode = true;
     tunMode = true;
+    autoStart = true;
     group = "wheel";
   };
 }
