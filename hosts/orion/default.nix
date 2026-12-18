@@ -1,7 +1,6 @@
-# Host orion: host-specific hardware/storage, Andromeda profiles, and shared modules.
+# Host orion: host-specific hardware/storage and Andromeda profiles.
 {
   inputs,
-  umport,
   ...
 }:
 {
@@ -12,28 +11,12 @@
     ./hardware.nix
     ./monitors.nix
     ./storage.nix
-
-    # Home-manager wiring and per-user config (home/).
-    ../../home
-  ]
-  # Shared system policy: every .nix file under modules/ is imported.
-  ++ umport { path = ../../modules; };
+  ];
 
   networking.hostName = "orion";
-  networking.domain = "lan";
-  nixpkgs.hostPlatform = "x86_64-linux";
 
   andromeda = {
-    user = {
-      name = "nyxiz";
-      uid = 1000;
-      hashedPasswordFile = "/etc/secrets/nyxiz.passwd";
-      authorizedKeys = [
-        # priv-infra
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFRkzEj6ookNFrjGAh0ExzaLZ8P5V3PKkqJNnyfmjhVn tx0@apollo"
-      ];
-      vault.enable = true;
-    };
+    user.hashedPasswordFile = "/etc/secrets/nyxiz.passwd";
 
     boot = {
       secureBoot.enable = true;
@@ -73,26 +56,19 @@
       streamEncoder = "ffmpeg_vaapi_tex";
       recordVaapiDevice = "/dev/dri/by-path/pci-0000:03:00.0-render";
       streamVaapiDevice = "/dev/dri/by-path/pci-0000:12:00.0-render";
+      baseWidth = 2560;
+      baseHeight = 1440;
+      outputWidth = 2560;
+      outputHeight = 1440;
+      fps = 60;
     };
 
-    solaar.devices = {
-      "MX Master 3S" = {
-        dpi = "1000";
-        hires-scroll-mode = "false";
-        hires-smooth-invert = "false";
-        hires-smooth-resolution = "false";
-        scroll-ratchet = "Ratcheted";
-        smart-shift = "50";
-        thumb-scroll-invert = "false";
-        thumb-scroll-mode = "false";
-      };
-      "M720 Triathlon" = {
-        pointer_speed = "256";
-        hires-scroll-mode = "false";
-        hires-smooth-invert = "false";
-        hires-smooth-resolution = "false";
-      };
+    easyeffects = {
+      inputDevice = "alsa_input.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo";
+      outputDevice = "alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo";
     };
+
+    btop.disksFilter = "/ /external";
   };
 
   system.stateVersion = "26.11";

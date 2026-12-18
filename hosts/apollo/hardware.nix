@@ -24,6 +24,8 @@
     # profiles, which breaks WPA3-only networks such as "catalyst" (key-mgmt=sae).
     wifisync.enable = false;
 
+    fido.enable = true;
+
     update.flake = "/etc/nixos#apollo";
   };
 }

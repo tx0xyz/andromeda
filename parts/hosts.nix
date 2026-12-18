@@ -15,8 +15,12 @@ let
       specialArgs = { inherit inputs umport; };
       modules = [
         { nixpkgs.hostPlatform = nixpkgs.lib.mkDefault system; }
+        ../hosts/common.nix
         ../hosts/${name}
-      ];
+        ../home
+      ]
+      # Shared system policy: every .nix file under modules/ is imported.
+      ++ umport { path = ../modules; };
     };
 in
 {
@@ -25,7 +29,6 @@ in
     apollo = mkHost {
       name = "apollo";
       system = "aarch64-linux";
-      nixpkgs = inputs.aurora.inputs.nixpkgs;
     };
   };
 }
