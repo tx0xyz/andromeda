@@ -5,16 +5,15 @@ let
     {
       name,
       system ? "x86_64-linux",
-      nixpkgs ? inputs.nixpkgs,
     }:
     let
       # Auto-import every .nix file under a directory (github:yunfachi/nypkgs).
       inherit (inputs.nypkgs.lib.${system}) umport;
     in
-    nixpkgs.lib.nixosSystem {
+    inputs.nixpkgs.lib.nixosSystem {
       specialArgs = { inherit inputs umport; };
       modules = [
-        { nixpkgs.hostPlatform = nixpkgs.lib.mkDefault system; }
+        { nixpkgs.hostPlatform = inputs.nixpkgs.lib.mkDefault system; }
         ../hosts/common.nix
         ../hosts/${name}
         ../home
@@ -29,7 +28,6 @@ in
     apollo = mkHost {
       name = "apollo";
       system = "aarch64-linux";
-      nixpkgs = inputs.aurora.inputs.nixpkgs;
     };
   };
 }
