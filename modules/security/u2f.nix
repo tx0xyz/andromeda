@@ -3,7 +3,7 @@
 # (the DMS lock screen uses `dankshell-u2f` in modules/desktop/dms.nix).
 #
 # Register the key once into the root-owned mapping file (outside Nix):
-#   pamu2fcfg -P | doas tee -a /etc/u2f_keys >/dev/null
+#   pamu2fcfg -P -u nyxiz | doas tee -a /etc/u2f_keys >/dev/null
 #   doas chmod 0644 /etc/u2f_keys
 {
   config,
