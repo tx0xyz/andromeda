@@ -79,6 +79,7 @@ in
       easyeffects.enable = mkEnableOption "EasyEffects audio processing with host microphone presets";
       flatpak.enable = mkEnableOption "Flatpak application sandbox";
       kanata.enable = mkEnableOption "Kanata keyboard remapper (Apple Fn layout toggle and Ctrl<->Caps swap)";
+      clashVerge.enable = mkEnableOption "Clash Verge Rev (mihomo) proxy client with TUN service mode";
     };
 
     monitors = {
