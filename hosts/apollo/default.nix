@@ -31,7 +31,7 @@
 
     profiles = {
       desktop.enable = true;
-      gaming.enable = false;
+      gaming.enable = true;
       vr.enable = false;
       ai.enable = true;
       podman.enable = true;
@@ -42,6 +42,7 @@
       u2f.enable = false;
       syncthing.enable = true;
       easyeffects.enable = false;
+      flatpak.enable = true;
     };
 
     theme = {
