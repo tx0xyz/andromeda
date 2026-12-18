@@ -5,8 +5,8 @@ let
 in
 {
   andromeda.dms.settings = {
-    # Match the 74 physical px notch at scale = 2 (37 logical px) + 1 px margin.
-    frameBarSize = 38;
+    # Match the 74 physical px notch scaled to 3476x2256 at scale = 2 (74 * 2256 / 1964 / 2 ≈ 42.5 -> 43 logical px).
+    frameBarSize = 43;
     frameLauncherEmergeSide = "top";
     # BottomCenter (5) so volume/brightness OSD does not appear behind the notch.
     osdPosition = 5;
