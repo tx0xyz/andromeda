@@ -37,10 +37,30 @@ in
     };
 
     boot = {
+      loader = mkOption {
+        type = types.enum [
+          "systemd-boot"
+          "grub"
+        ];
+        default = "systemd-boot";
+        description = "UEFI bootloader to use when Secure Boot is disabled.";
+      };
+      efiSysMountPoint = mkOption {
+        type = types.str;
+        default = "/boot";
+        description = "Mount point of the EFI System Partition.";
+      };
       secureBoot.enable = mkEnableOption "Secure Boot via Lanzaboote";
       zenKernel.enable = mkEnableOption "Zen kernel instead of the default Linux kernel";
       tmpfs.enable = mkEnableOption "mount /tmp on tmpfs";
-      plymouth.enable = mkEnableOption "Plymouth boot splash";
+      plymouth = {
+        enable = mkEnableOption "Plymouth boot splash";
+        theme = mkOption {
+          type = types.str;
+          default = "bgrt";
+          description = "Plymouth theme name.";
+        };
+      };
     };
 
     profiles = {
@@ -55,6 +75,7 @@ in
       solaar.enable = mkEnableOption "Logitech Solaar";
       u2f.enable = mkEnableOption "FIDO2/U2F PAM login authentication";
       syncthing.enable = mkEnableOption "Syncthing continuous file synchronization";
+      easyeffects.enable = mkEnableOption "EasyEffects audio processing with host microphone presets";
     };
 
     monitors = {

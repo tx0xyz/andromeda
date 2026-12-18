@@ -15,6 +15,13 @@ in
 
   config = lib.mkMerge [
     {
+      assertions = [
+        {
+          assertion = !cfg.secureBoot.enable || cfg.loader == "systemd-boot";
+          message = "andromeda.boot.secureBoot (Lanzaboote) requires andromeda.boot.loader = \"systemd-boot\".";
+        }
+      ];
+
       # Prune old system generations daily.
       systemd.services.nixos-prune-generations = {
         description = "Keep the five most recent NixOS system generations";
@@ -31,7 +38,7 @@ in
         };
       };
 
-      boot.loader.efi.efiSysMountPoint = lib.mkDefault "/boot";
+      boot.loader.efi.efiSysMountPoint = cfg.efiSysMountPoint;
       boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
       boot.loader.timeout = lib.mkDefault 1;
 
@@ -62,10 +69,21 @@ in
       environment.systemPackages = [ pkgs.sbctl ];
     })
 
-    (lib.mkIf (!cfg.secureBoot.enable) {
+    (lib.mkIf (!cfg.secureBoot.enable && cfg.loader == "systemd-boot") {
       boot.loader.systemd-boot = {
         enable = lib.mkDefault true;
         configurationLimit = lib.mkDefault 5;
+      };
+    })
+
+    (lib.mkIf (!cfg.secureBoot.enable && cfg.loader == "grub") {
+      boot.loader.systemd-boot.enable = false;
+      boot.loader.grub = {
+        enable = true;
+        efiSupport = lib.mkDefault true;
+        efiInstallAsRemovable = lib.mkDefault true;
+        device = lib.mkDefault "nodev";
+        configurationLimit = 5;
       };
     })
 

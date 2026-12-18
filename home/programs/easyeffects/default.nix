@@ -1,6 +1,6 @@
 # EasyEffects: declarative presets and KConfig settings via Home Manager.
 { lib, osConfig, ... }:
-lib.mkIf osConfig.andromeda.profiles.desktop.enable {
+lib.mkIf osConfig.andromeda.profiles.easyeffects.enable {
   services.easyeffects = {
     enable = true;
     preset.input = "voice";
