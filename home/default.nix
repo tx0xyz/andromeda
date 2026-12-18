@@ -40,7 +40,10 @@ in
     users.${user} = {
       imports = umport {
         path = ./.;
-        exclude = [ ./default.nix ];
+        exclude = [
+          ./default.nix
+          ./programs/dms/settings.nix
+        ];
       };
       home.stateVersion = stateVersion;
     };

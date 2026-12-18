@@ -91,10 +91,22 @@ in
       };
     };
 
-    dms.settings = mkOption {
-      type = types.attrs;
-      default = { };
-      description = "Per-host DMS settings merged on top of home/programs/dms/settings/settings.json (before theme overrides).";
+    dms = {
+      settings = mkOption {
+        type = types.attrs;
+        default = { };
+        description = "Per-host top-level DMS settings merged on top of home/programs/dms/settings.nix.";
+      };
+      barOverrides = mkOption {
+        type = types.attrs;
+        default = { };
+        description = "Per-host overrides merged into the primary DMS bar (barConfigs[0]).";
+      };
+      brightnessDevice = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Backlight or DDC device name written to the DMS controlCenterWidgets brightnessSlider.";
+      };
     };
 
     unfreePackages = mkOption {

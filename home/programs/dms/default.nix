@@ -1,6 +1,7 @@
-# DMS user config is merged declaratively on activation (Nix keys always win)
-# while keeping the files writable for the GUI. Native Material 3 palettes from
-# matugen supply the custom color theme file for both dark and light modes.
+# DMS settings.json is strictly declarative (force-linked from the Nix store).
+# plugin_settings.json (KDE Connect paired device state) and session.json
+# (wallpaperPath + runtime launcher/widget state) are merged on activation
+# while keeping runtime fields writable.
 {
   config,
   lib,
@@ -10,6 +11,8 @@
 }:
 let
   hasTheme = osConfig.andromeda.theme.enable;
+  dmsCfg = osConfig.andromeda.dms;
+  baseSettings = import ./settings.nix;
   jsonFormat = pkgs.formats.json { };
 
   mkDmsTheme = m3: {
@@ -45,13 +48,45 @@ let
     customThemeFile = "${config.xdg.configHome}/dms/stylix-theme.json";
   };
 
-  staticSettings = jsonFormat.generate "dms-static-settings.json" (
-    lib.recursiveUpdate (builtins.fromJSON (builtins.readFile ./settings/settings.json)) osConfig.andromeda.dms.settings
-  );
+  baseWithHost = lib.recursiveUpdate (
+    baseSettings
+    // {
+      barConfigs = [
+        ((builtins.head baseSettings.barConfigs) // dmsCfg.barOverrides)
+      ]
+      ++ builtins.tail baseSettings.barConfigs;
+      controlCenterWidgets = map (
+        w:
+        if (w.id or null) == "brightnessSlider" && dmsCfg.brightnessDevice != null then
+          w // { deviceName = dmsCfg.brightnessDevice; }
+        else
+          w
+      ) baseSettings.controlCenterWidgets;
+    }
+  ) dmsCfg.settings;
+
+  finalSettings = lib.recursiveUpdate baseWithHost (lib.optionalAttrs hasTheme themeOverride);
+
+  pluginSettings = jsonFormat.generate "dms-plugin-settings.json" {
+    dankKDEConnect = {
+      enabled = true;
+      scanSubdirectories = false;
+      showDevicePlaceholder = true;
+      showOngoingMedia = true;
+    };
+  };
 in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
-  xdg.configFile."dms/stylix-theme.json" = lib.mkIf hasTheme {
-    source = stylixTheme;
+  xdg.configFile = {
+    "dms/stylix-theme.json" = lib.mkIf hasTheme {
+      source = stylixTheme;
+    };
+    # Strictly declarative; force = true restores the symlink if Quickshell's
+    # atomicWrites replaces it after a GUI change.
+    "dms/settings.json" = {
+      source = jsonFormat.generate "dms-settings.json" finalSettings;
+      force = true;
+    };
   };
 
   home.activation.dmsSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
@@ -59,19 +94,10 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
       inherit pkgs;
       format = "json";
       empty = "{}";
-      jqOperation =
-        if hasTheme then "$dynamic * $static * ${builtins.toJSON themeOverride}" else "$dynamic * $static";
-      path = "${config.xdg.configHome}/dms/settings.json";
-      inherit staticSettings;
-    }}
-    ${lib.hm.generators.mkImpureConfigMerger {
-      inherit pkgs;
-      format = "json";
-      empty = "{}";
       # Keep only plugins declared in Nix while preserving runtime fields (e.g. device IDs).
       jqOperation = "reduce ($static | keys_unsorted[]) as $k ({}; .[$k] = (($dynamic[$k] // {}) * $static[$k]))";
       path = "${config.xdg.configHome}/dms/plugin_settings.json";
-      staticSettings = ./settings/plugin_settings.json;
+      staticSettings = pluginSettings;
     }}
     ${lib.optionalString hasTheme (
       lib.hm.generators.mkImpureConfigMerger {
