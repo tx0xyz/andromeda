@@ -1,6 +1,5 @@
-# Logitech devices: udev rules, tray service, and system-level declarative
-# device configuration via `solaar config` (no user session or config.yaml seed
-# required).
+# Logitech devices: udev rules, tray service, and user-level declarative
+# device configuration via `solaar config` (writes ~/.config/solaar/config.yaml).
 {
   config,
   lib,
@@ -40,15 +39,15 @@ lib.mkIf config.andromeda.profiles.solaar.enable {
     };
   };
 
-  systemd.services.solaar-config = lib.mkIf (devices != { }) {
+  systemd.user.services.solaar-config = lib.mkIf (devices != { }) {
     description = "Apply declarative Logitech device settings via solaar config";
-    wantedBy = [ "multi-user.target" ];
-    after = [ "systemd-udev-settle.service" ];
+    wantedBy = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    before = [ "solaar.service" ];
+    unitConfig.ConditionUser = "!@system";
     serviceConfig = {
-      # Use Type=simple so a slow or hung `solaar` call never blocks
-      # multi-user.target (and downstream services like power-profiles-daemon).
-      Type = "simple";
-      RuntimeMaxSec = "90s";
+      Type = "oneshot";
+      TimeoutStartSec = "90s";
       ExecStart = pkgs.writeShellScript "solaar-apply-config" ''
         set -u
         online="$(${timeoutBin} 10s ${solaarBin} show 2>/dev/null || true)"
@@ -58,6 +57,6 @@ lib.mkIf config.andromeda.profiles.solaar.enable {
   };
 
   services.udev.extraRules = lib.mkIf (devices != { }) ''
-    ACTION=="add", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", TAG+="systemd", ENV{SYSTEMD_WANTS}+="solaar-config.service"
+    ACTION=="add", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", TAG+="systemd", TAG+="uaccess", ENV{SYSTEMD_USER_WANTS}+="solaar-config.service"
   '';
 }
