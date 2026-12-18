@@ -14,7 +14,6 @@ let
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       wrapProgram "$out/bin/helium" \
-        --add-flags "--ozone-platform-hint=auto" \
         --add-flags "--enable-features=AcceleratedVideoDecodeLinuxGL" \
         --add-flags "--enable-wayland-ime"
     '';

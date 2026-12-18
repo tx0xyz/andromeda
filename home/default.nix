@@ -18,8 +18,10 @@ in
 
   andromeda.unfreePackages =
     lib.optionals profiles.ai.enable [
-      "antigravity-acp"
       "antigravity-cli"
+    ]
+    ++ lib.optionals (profiles.ai.enable && profiles.desktop.enable) [
+      "antigravity-acp"
       "antigravity-hub"
     ]
     ++ lib.optionals profiles.desktop.enable [

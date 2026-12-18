@@ -15,12 +15,14 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   home.packages = [ pkgs.qbittorrent ];
 
   home.activation.qbittorrentConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    run mkdir -p ${lib.escapeShellArg downloadDir}
+    if [ -d ${lib.escapeShellArg "${config.home.homeDirectory}/Downloads"} ]; then
+      run mkdir -p ${lib.escapeShellArg downloadDir}
+    fi
     run mkdir -p ${lib.escapeShellArg "${config.xdg.configHome}/qBittorrent"}
     [ -e ${lib.escapeShellArg confFile} ] || run touch ${lib.escapeShellArg confFile}
-    run ${crudini} --set ${lib.escapeShellArg confFile} LegalNotice Accepted true
-    run ${crudini} --set ${lib.escapeShellArg confFile} BitTorrent 'Session\DefaultSavePath' ${lib.escapeShellArg downloadDir}
-    run ${crudini} --set ${lib.escapeShellArg confFile} BitTorrent 'Session\TempPathEnabled' false
-    run ${crudini} --set ${lib.escapeShellArg confFile} Preferences 'Downloads\SavePath' ${lib.escapeShellArg downloadDir}
+    run ${crudini} --set --ini-options=nospace ${lib.escapeShellArg confFile} LegalNotice Accepted true
+    run ${crudini} --set --ini-options=nospace ${lib.escapeShellArg confFile} BitTorrent 'Session\DefaultSavePath' ${lib.escapeShellArg downloadDir}
+    run ${crudini} --set --ini-options=nospace ${lib.escapeShellArg confFile} BitTorrent 'Session\TempPathEnabled' false
+    run ${crudini} --set --ini-options=nospace ${lib.escapeShellArg confFile} Preferences 'Downloads\SavePath' ${lib.escapeShellArg downloadDir}
   '';
 }
