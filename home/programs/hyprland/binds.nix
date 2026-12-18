@@ -30,10 +30,8 @@ let
     (unbind "SUPER + D")
     (unbind "SUPER + P")
     (unbind "SUPER + Return")
-    (unbind "SUPER + RETURN")
     (bind "SUPER + RETURN" (exec "kitty") "Launch Kitty")
     (unbind "SUPER + ALT + L")
-    (unbind "SUPER + Delete")
     (unbind "SUPER + X")
 
     # Applications
@@ -61,11 +59,6 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     if hl.plugin.hyprcapture then
       hl.unbind("SUPER + SHIFT + S")
       hl.bind("SUPER + SHIFT + S", hl.plugin.hyprcapture.open, { description = "Take screenshot" })
-    end
-
-    if hl.plugin.hyprmission then
-      hl.unbind("SUPER + TAB")
-      hl.bind("SUPER + TAB", hl.plugin.hyprmission.toggle, { description = "Toggle HyprMission" })
     end
   '';
 }

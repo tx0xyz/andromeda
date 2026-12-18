@@ -95,7 +95,7 @@ let
       name = "Extension: (Bitwarden Password Manager)";
       match = {
         class = "zen";
-        title = "^(Extension: (Bitwarden Password Manager).*)$";
+        title = "^(Extension: \\(Bitwarden Password Manager\\).*)$";
       };
       float = true;
     }
