@@ -168,6 +168,18 @@ in
     # Missing conveniences from aurora.nixosModules.default.
     services.hardware.bolt.enable = true;
     nix.settings.http-connections = lib.mkDefault 8;
+    # Workaround for upstream nixos-aurora pkgs/kernel.nix: out-of-tree
+    # extra/apfs.ko is not in modules.order, so nixpkgs' aggregateModules
+    # (triggered by boot.extraModulePackages like v4l2loopback) fails on
+    # missing extra/apfs.ko.cer. Use lowPrio so an upstream fix wins cleanly.
+    boot.extraModulePackages = [
+      (lib.lowPrio (
+        pkgs.runCommand "aurora-apfs-kmod-cer" { } ''
+          mkdir -p "$out/lib/modules/${config.boot.kernelPackages.kernel.modDirVersion}/extra"
+          : > "$out/lib/modules/${config.boot.kernelPackages.kernel.modDirVersion}/extra/apfs.ko.cer"
+        ''
+      ))
+    ];
     boot.kernelParams = [
       "rd.udev.log_level=3"
       "udev.log_level=3"
