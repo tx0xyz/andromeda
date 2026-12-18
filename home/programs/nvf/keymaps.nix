@@ -49,10 +49,10 @@ in
       (nmap "<Tab>" "<Cmd>BufferLineCycleNext<CR>" "Next tab")
       (nmap "<leader>x" "<Cmd>bdelete<CR>" "Close buffer")
 
-      (nmap "<C-h>" "<Cmd>TmuxNavigateLeft<CR>" "Tmux left")
-      (nmap "<C-j>" "<Cmd>TmuxNavigateDown<CR>" "Tmux down")
-      (nmap "<C-k>" "<Cmd>TmuxNavigateUp<CR>" "Tmux up")
-      (nmap "<C-l>" "<Cmd>TmuxNavigateRight<CR>" "Tmux right")
+      (nmap "<C-h>" "<C-w>h" "Focus left window")
+      (nmap "<C-j>" "<C-w>j" "Focus lower window")
+      (nmap "<C-k>" "<C-w>k" "Focus upper window")
+      (nmap "<C-l>" "<C-w>l" "Focus right window")
     ];
 
     binds.whichKey = {

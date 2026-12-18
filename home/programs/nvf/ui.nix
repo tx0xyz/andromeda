@@ -3,7 +3,6 @@
   config,
   lib,
   osConfig,
-  pkgs,
   ...
 }:
 let
@@ -87,7 +86,5 @@ in
       fidget-nvim.enable = true;
     };
     utility.guess-indent-nvim.enable = true;
-
-    extraPlugins.vim-tmux-navigator.package = pkgs.vimPlugins.vim-tmux-navigator;
   };
 }
