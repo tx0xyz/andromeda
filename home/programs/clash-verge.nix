@@ -63,6 +63,7 @@ let
       enable_system_proxy = false;
       enable_auto_launch = false;
       enable_silent_start = true;
+      auto_check_update = false;
       tun_tray_icon = true;
     }
     // lib.optionalAttrs hasTheme {
@@ -81,6 +82,39 @@ let
       };
     }
   );
+  # On Linux, mihomo's `auto-route` (with `strict-route: false`) already keeps
+  # non-DNS LAN traffic direct via `not dport 53 lookup main suppress_prefixlength 0`
+  # while routing port-53 queries into table 2022 for `dns-hijack`. Mobile/Android
+  # subscriptions often ship `tun.route-exclude-address` containing RFC1918/ULA
+  # ranges (10.0.0.0/8, 192.168.0.0/16, fc00::/7), which punches router DNS out of
+  # table 2022 so DNS leaks to the router and bypasses mihomo's fake-ip/domain rules.
+  # Clear `route-exclude-address` in both Clash Verge's own config.yaml and Global
+  # Merge (profiles/Merge.yaml) so LAN DNS is hijacked cleanly while LAN stays direct.
+  clashConfig = yamlFormat.generate "clash-verge-clash-config.yaml" {
+    tun = {
+      stack = "gvisor";
+      auto-route = true;
+      strict-route = false;
+      auto-detect-interface = true;
+      dns-hijack = [
+        "any:53"
+        "tcp://any:53"
+      ];
+      route-exclude-address = [ ];
+    };
+  };
+
+  globalMergeConfig = yamlFormat.generate "clash-verge-global-merge.yaml" {
+    tun = {
+      route-exclude-address = [ ];
+      dns-hijack = [
+        "any:53"
+        "tcp://any:53"
+      ];
+    };
+  };
+
+  dataDir = "${config.xdg.dataHome}/io.github.clash-verge-rev.clash-verge-rev";
 in
 lib.mkIf osConfig.andromeda.profiles.clashVerge.enable {
   home.activation.clashVergeConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -92,8 +126,24 @@ lib.mkIf osConfig.andromeda.profiles.clashVerge.enable {
       format = "yaml";
       empty = "{}";
       jqOperation = "$dynamic * $static";
-      path = "${config.xdg.dataHome}/io.github.clash-verge-rev.clash-verge-rev/verge.yaml";
+      path = "${dataDir}/verge.yaml";
       staticSettings = vergeSettings;
+    }}
+    ${lib.hm.generators.mkImpureConfigMerger {
+      inherit pkgs;
+      format = "yaml";
+      empty = "{}";
+      jqOperation = "$dynamic * $static";
+      path = "${dataDir}/config.yaml";
+      staticSettings = clashConfig;
+    }}
+    ${lib.hm.generators.mkImpureConfigMerger {
+      inherit pkgs;
+      format = "yaml";
+      empty = "{}";
+      jqOperation = "$dynamic * $static";
+      path = "${dataDir}/profiles/Merge.yaml";
+      staticSettings = globalMergeConfig;
     }}
   '';
 }
