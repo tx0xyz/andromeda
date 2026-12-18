@@ -65,8 +65,11 @@ let
   '';
 in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
+  home.pointerCursor.gtk.enable = lib.mkIf hasTheme true;
+
   gtk = {
     enable = true;
+    colorScheme = polarity;
     theme = {
       name = if isDark then "adw-gtk3-dark" else "adw-gtk3";
       package = pkgs.adw-gtk3;
@@ -79,18 +82,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
       name = config.stylix.fonts.sansSerif.name;
       size = config.stylix.fonts.sizes.applications;
     };
-    gtk3 = {
-      extraConfig.gtk-application-prefer-dark-theme = isDark;
-      extraCss = lib.mkIf hasTheme gtkCss;
-    };
-    gtk4 = {
-      extraConfig.gtk-application-prefer-dark-theme = isDark;
-      extraCss = lib.mkIf hasTheme gtkCss;
-    };
-  };
-
-  dconf.settings."org/gnome/desktop/interface" = {
-    color-scheme = lib.mkDefault (if isDark then "prefer-dark" else "default");
-    icon-theme = lib.mkDefault iconThemeName;
+    gtk3.extraCss = lib.mkIf hasTheme gtkCss;
+    gtk4.extraCss = lib.mkIf hasTheme gtkCss;
   };
 }
