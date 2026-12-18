@@ -8,7 +8,6 @@
 }:
 let
   cfg = config.andromeda.boot;
-  generationLimit = if cfg.secureBoot.enable then config.boot.lanzaboote.configurationLimit else 5;
 in
 {
   imports = [ inputs.lanzaboote.nixosModules.lanzaboote ];
@@ -22,31 +21,14 @@ in
         }
       ];
 
-      # Prune old system generations daily.
-      systemd.services.nixos-prune-generations = {
-        description = "Keep the five most recent NixOS system generations";
-        serviceConfig = {
-          Type = "oneshot";
-          ExecStart = "${config.nix.package}/bin/nix-env --profile /nix/var/nix/profiles/system --delete-generations +${toString generationLimit}";
-        };
-      };
-      systemd.timers.nixos-prune-generations = {
-        wantedBy = [ "timers.target" ];
-        timerConfig = {
-          OnCalendar = "daily";
-          Persistent = true;
-        };
-      };
-
       boot.loader.efi.efiSysMountPoint = cfg.efiSysMountPoint;
-      boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
+      boot.loader.efi.canTouchEfiVariables = lib.mkIf (cfg.loader != "grub" || cfg.secureBoot.enable) (
+        lib.mkDefault true
+      );
       boot.loader.timeout = lib.mkDefault 1;
 
       boot.consoleLogLevel = 3;
-      boot.kernelParams = [
-        "quiet"
-        "loglevel=3"
-      ];
+      boot.kernelParams = [ "quiet" ];
 
       environment.systemPackages = [ pkgs.efibootmgr ];
     }

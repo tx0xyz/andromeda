@@ -2,6 +2,9 @@
 { config, lib, ... }:
 let
   user = config.andromeda.user.name;
+  hasTheme = config.andromeda.theme.enable;
+  cursorName = if hasTheme then config.stylix.cursor.name else "Bibata-Modern-Classic";
+  cursorSize = if hasTheme then toString config.stylix.cursor.size else "24";
 in
 lib.mkIf config.andromeda.profiles.desktop.enable {
   services.displayManager.dux-greeter = {
@@ -10,10 +13,10 @@ lib.mkIf config.andromeda.profiles.desktop.enable {
       name = "hyprland";
       customConfig = ''
         hl.env("DMS_RUN_GREETER", "1")
-        hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
-        hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")
-        hl.env("HYPRCURSOR_SIZE", "24")
-        hl.env("XCURSOR_SIZE", "24")
+        hl.env("HYPRCURSOR_THEME", "${cursorName}")
+        hl.env("XCURSOR_THEME", "${cursorName}")
+        hl.env("HYPRCURSOR_SIZE", "${cursorSize}")
+        hl.env("XCURSOR_SIZE", "${cursorSize}")
 
         ${config.andromeda.monitors.greeterLua}
 
@@ -43,7 +46,6 @@ lib.mkIf config.andromeda.profiles.desktop.enable {
       "systemd-tmpfiles-setup.service"
     ];
     before = [ "greetd.service" ];
-    wantedBy = [ "multi-user.target" ];
     partOf = [ "home-manager-${user}.service" ];
     script = config.systemd.services.greetd.preStart;
     serviceConfig = {
