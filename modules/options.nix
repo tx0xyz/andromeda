@@ -91,6 +91,12 @@ in
       };
     };
 
+    dms.settings = mkOption {
+      type = types.attrs;
+      default = { };
+      description = "Per-host DMS settings merged on top of home/programs/dms/settings/settings.json (before theme overrides).";
+    };
+
     unfreePackages = mkOption {
       type = types.listOf types.str;
       default = [ ];

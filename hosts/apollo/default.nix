@@ -6,7 +6,9 @@
 }:
 {
   imports = [
+    ./dms.nix
     ./hardware.nix
+    ./monitors.nix
     ./storage.nix
 
     ../../home

@@ -7,6 +7,8 @@ in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   xdg.configFile."hypr/nix/monitors.lua".text = ''
     -- Generated from Nix (home/programs/hyprland/monitors.nix); do not edit.
+    ${osConfig.andromeda.monitors.greeterLua}
+
     local workspace_rules = ${toLua workspaceRules}
     local function apply_workspace_rules()
       for _, rule in ipairs(workspace_rules) do

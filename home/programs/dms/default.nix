@@ -44,6 +44,10 @@ let
     currentThemeCategory = "custom";
     customThemeFile = "${config.xdg.configHome}/dms/stylix-theme.json";
   };
+
+  staticSettings = jsonFormat.generate "dms-static-settings.json" (
+    lib.recursiveUpdate (builtins.fromJSON (builtins.readFile ./settings/settings.json)) osConfig.andromeda.dms.settings
+  );
 in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   xdg.configFile."dms/stylix-theme.json" = lib.mkIf hasTheme {
@@ -58,7 +62,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
       jqOperation =
         if hasTheme then "$dynamic * $static * ${builtins.toJSON themeOverride}" else "$dynamic * $static";
       path = "${config.xdg.configHome}/dms/settings.json";
-      staticSettings = ./settings/settings.json;
+      inherit staticSettings;
     }}
     ${lib.hm.generators.mkImpureConfigMerger {
       inherit pkgs;
