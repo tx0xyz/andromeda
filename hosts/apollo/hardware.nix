@@ -31,6 +31,46 @@ let
       }
     );
 
+  fexMesa = import "${inputs.aurora}/modules/fex-mesa.nix";
+  fexMesaCompat =
+    {
+      config,
+      lib,
+      pkgs,
+      utils,
+      ...
+    }@args:
+    fexMesa (
+      args
+      // {
+        pkgs = pkgs // {
+          mesa = config.aurora.hardware.packages.mesa;
+        };
+      }
+    );
+
+  auroraFlatpak = import "${inputs.aurora}/modules/flatpak.nix";
+  flatpakCompat =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }@args:
+    auroraFlatpak (
+      args
+      // {
+        config = config // {
+          aurora = (config.aurora or { }) // {
+            desktop = "custom";
+          };
+        };
+        pkgs = pkgs // {
+          mesa = config.aurora.hardware.packages.mesa;
+        };
+      }
+    );
+
   auroraAdditiveOverlay =
     final: prev:
     let
@@ -54,8 +94,13 @@ let
       plymouth-theme-aurora = aPkgs.plymouth-theme-aurora;
       libfprint = aPkgs.libfprint;
       fprintd = aPkgs.fprintd;
-      # Variant B: keep Aurora's 7 Apple trackpad patches (rebuilds only aquamarine/hyprland/hyprcapture).
+      # Variant B: keep Aurora's 7 Apple trackpad patches (rebuilds only aquamarine/hyprland/hyprcapture/weston/zathura).
       libinput = aPkgs.libinput;
+      # Aurora gaming, x86 emulation, and Flatpak graphics providers.
+      steam = aPkgs.steam;
+      fex = aPkgs.fex;
+      aurora-fex-mesa = aPkgs.fex-mesa;
+      aurora-flatpak-gl = aPkgs.flatpak-gl;
 
       # Small unexported Aurora packages evaluated lazily against host pkgs
       # (matches host PAM/Python ABI, ~1-2s local build).
@@ -75,7 +120,10 @@ in
     "${inputs.aurora}/modules/system-fixes.nix"
     "${inputs.aurora}/modules/nixpkgs-grub.nix"
     "${inputs.aurora}/modules/dbus.nix"
+    "${inputs.aurora}/modules/steam.nix"
     bootSplashCompat
+    fexMesaCompat
+    flatpakCompat
   ];
 
   # Minimal option shims expected by aurora.nixosModules.installed without
@@ -132,10 +180,27 @@ in
       GST_VA_ALL_DRIVERS=''${GST_VA_ALL_DRIVERS:-1}
     '';
 
+    environment.systemPackages = [ pkgs.fex ];
+
     aurora = {
       fido.enable = true;
       cameraDenoise.framing.enable = false;
+      fexMesa.enable = true;
+      flatpak.enable = config.andromeda.profiles.flatpak.enable;
       update.flake = "/etc/nixos#apollo";
+    };
+
+    # Apple Silicon GameMode defaults from Aurora's gamemode.nix (keep schedutil
+    # governor and pin games to P-cores).
+    programs.gamemode.settings = lib.mkIf config.programs.gamemode.enable {
+      general = {
+        desiredgov = lib.mkDefault "schedutil";
+        defaultgov = lib.mkDefault "schedutil";
+      };
+      cpu = {
+        pin_cores = lib.mkDefault "yes";
+        park_cores = lib.mkDefault "no";
+      };
     };
   };
 }
