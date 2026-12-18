@@ -5,6 +5,10 @@
     settings = {
       networkPreference = "wifi";
       frameBarSize = 43;
+      # Concentric with the MBP 14" top display corner (~37-38 phys px ≈ 25 logical px
+      # at 4032x2620@2): frameRounding = 25 - frameThickness (8), window = 17 - gaps_out (4).
+      frameRounding = 17;
+      hyprlandLayoutRadiusOverride = 13;
       frameLauncherEmergeSide = "top";
       # BottomCenter (5) so volume/brightness OSD does not appear behind the notch.
       osdPosition = 5;
