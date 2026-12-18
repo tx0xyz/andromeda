@@ -488,15 +488,7 @@
   "osdPosition" = 4;
   "osdPowerProfileEnabled" = true;
   "updaterCheckOnStart" = false;
-  "connectedFrameBarStyleBackups" = {
-    "default" = {
-      "shadowIntensity" = 0;
-      "squareCorners" = false;
-      "attachToScreenEdge" = false;
-      "gothCornersEnabled" = false;
-      "borderEnabled" = false;
-    };
-  };
+  "connectedFrameBarStyleBackups" = { };
   "barConfigs" = [
     {
       "id" = "default";
