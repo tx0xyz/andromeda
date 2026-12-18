@@ -4,6 +4,8 @@ let
   amdGpuDevice = config.andromeda.gaming.amdGpuDevice;
 in
 lib.mkIf config.andromeda.profiles.gaming.enable {
+  users.users.${config.andromeda.user.name}.extraGroups = [ "gamemode" ];
+
   programs.gamemode = {
     enable = true;
     settings = {

@@ -14,8 +14,13 @@ lib.mkIf config.andromeda.profiles.vr.enable {
     autoStart = true;
     # Asynchronous reprojection.
     highPriority = true;
-    # Expose the WiVRn OpenXR runtime to Steam's pressure-vessel containers.
-    steam.importOXRRuntimes = true;
+    # Expose the WiVRn OpenXR runtime to Steam's pressure-vessel containers
+    # and use the configured Steam package only when gaming is enabled.
+    steam = {
+      enable = config.andromeda.profiles.gaming.enable;
+      importOXRRuntimes = config.andromeda.profiles.gaming.enable;
+      package = lib.mkIf config.andromeda.profiles.gaming.enable config.programs.steam.package;
+    };
 
     config = {
       enable = true;
