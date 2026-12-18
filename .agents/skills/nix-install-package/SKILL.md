@@ -14,7 +14,7 @@ Never install imperatively. Add the program to the flake config. Read `nix-confi
    - Needs root, a daemon, kernel/driver, groups, firewall -> system layer: `modules/<area>/<name>.nix` (guard with `lib.mkIf config.andromeda.profiles.<profile>.enable` if optional).
    - Simple, self-contained user-level program -> `home/programs/<name>.nix` (guard with `lib.mkIf osConfig.andromeda.profiles.<profile>.enable` if optional).
    - Complex program, program with separately configured plugins, or program with raw config files -> `home/programs/<name>/default.nix` with sibling modules and raw config files (not named `*.nix`) beside it.
-   - A flake-provided module (own flake input) -> add the input in `flake.nix` with `inputs.nixpkgs.follows = "nixpkgs"`, import its module at top level inside the program's own file, and guard `config = lib.mkIf ...`.
+   - A flake-provided module (own flake input) -> add the input in `flake.nix` with `inputs.nixpkgs.follows = "nixpkgs"` (exception: `inputs.aurora` intentionally omits `follows` to preserve its binary cache), import its module at top level inside the program's own file, and guard `config = lib.mkIf ...`.
 5. Files are auto-imported by `umport`; do not add them to any import list.
 6. Run `nixfmt`, `git add` (flakes ignore untracked files), `nixos-rebuild dry-build --flake /etc/nixos#<host>` (e.g. `#orion` or `#apollo`), and `git commit` (`feat: add <name>`) as **separate** commands so prefix-based auto-approval works cleanly.
 7. Tell the user to apply with `nh os switch` when ready; do not apply yourself.
