@@ -37,5 +37,8 @@
 
     # Backend of the Phone Connect plugin (also opens the firewall ports).
     programs.kdeconnect.enable = true;
+
+    # Do not launch the full DMS desktop shell inside system-user greeter sessions (e.g. dms-greeter).
+    systemd.user.services.dms.unitConfig.ConditionUser = "!@system";
   };
 }

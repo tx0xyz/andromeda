@@ -8,6 +8,7 @@ lib.mkIf config.andromeda.profiles.desktop.enable {
   # dms.service only run inside Hyprland.
   systemd.user.targets.hyprland-session = {
     description = "Hyprland compositor session";
+    unitConfig.ConditionUser = "!@system";
     bindsTo = [ "graphical-session.target" ];
     wants = [
       "graphical-session-pre.target"
