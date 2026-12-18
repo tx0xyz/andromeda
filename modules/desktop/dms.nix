@@ -29,6 +29,15 @@
       enableAudioWavelength = true;
       enableCalendarEvents = true;
 
+      lockscreen.securityKey = {
+        enable = config.andromeda.profiles.u2f.enable;
+        moduleArgs = [
+          "authfile=/etc/u2f_keys"
+          "nouserok"
+          "userpresence=0"
+        ];
+      };
+
       plugins = {
         # "Phone Connect"; needs KDE Connect below.
         dankKDEConnect.enable = true;
