@@ -5,9 +5,11 @@
     settings = {
       networkPreference = "wifi";
       frameEnabled = false;
+      hyprlandLayoutGapsOverride = 8;
+      hyprlandLayoutGapsOutOverride = 8;
       # Concentric with the MBP 14" top display corner (~37-38 phys px ≈ 25 logical px
-      # at 4032x2620@2) with no frame border: 25 - gaps_out (4) = 21.
-      hyprlandLayoutRadiusOverride = 21;
+      # at 4032x2620@2) with no frame border: 25 - gaps_out (8) = 17.
+      hyprlandLayoutRadiusOverride = 17;
       # BottomCenter (5) so volume/brightness OSD does not appear behind the notch.
       osdPosition = 5;
     };
@@ -73,13 +75,19 @@
           enabled = true;
         }
         {
+          id = "battery";
+          enabled = true;
+          showBatteryPercent = true;
+          batteryStyle = "icon";
+        }
+        {
           id = "controlCenterButton";
           enabled = true;
           showMicPercent = true;
           showAudioPercent = false;
           showBrightnessIcon = true;
           showBrightnessPercent = false;
-          showBatteryIcon = true;
+          showBatteryIcon = false;
           showPrinterIcon = false;
           showIdleInhibitorIcon = false;
           showDoNotDisturbIcon = false;
