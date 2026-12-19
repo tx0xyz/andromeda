@@ -86,8 +86,9 @@ let
       name,
       displayName,
       description,
-      command,
-      skillFile,
+      command ? null,
+      skillFile ? null,
+      rulesFile ? null,
       disabled ? false,
       suggestedPrompts ? [ ],
     }:
@@ -107,7 +108,14 @@ let
     in
     {
       ".gemini/config/plugins/${name}/plugin.json".source = pluginManifest;
+    }
+    // lib.optionalAttrs (command != null) {
       ".gemini/config/plugins/${name}/mcp_config.json".source = mcpConfig;
+    }
+    // lib.optionalAttrs (rulesFile != null) {
+      ".gemini/config/plugins/${name}/rules/AGENTS.md".source = rulesFile;
+    }
+    // lib.optionalAttrs (skillFile != null) {
       ".gemini/config/plugins/${name}/skills/${name}/SKILL.md".source = skillFile;
     };
 in
