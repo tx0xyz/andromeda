@@ -232,6 +232,14 @@ in
       };
     };
 
+    clashVerge = {
+      autoStart = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Whether to launch Clash Verge Rev automatically on graphical session login (with silent start to tray).";
+      };
+    };
+
     theme = {
       enable = mkOption {
         type = types.bool;
