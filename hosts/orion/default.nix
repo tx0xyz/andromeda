@@ -40,8 +40,10 @@
       easyeffects.enable = true;
       flatpak.enable = false;
       kanata.enable = false;
-      clashVerge.enable = false;
+      clashVerge.enable = true;
     };
+
+    clashVerge.autoStart = false;
 
     theme = {
       image = inputs.wallpapers + "/wallhaven-mlrmjk.jpg";

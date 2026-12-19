@@ -62,7 +62,7 @@ let
       enable_tun_mode = true;
       enable_system_proxy = false;
       enable_auto_launch = false;
-      enable_silent_start = true;
+      enable_silent_start = osConfig.andromeda.clashVerge.autoStart;
       auto_check_update = false;
       tun_tray_icon = true;
     }

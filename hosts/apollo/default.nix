@@ -47,6 +47,8 @@
       clashVerge.enable = true;
     };
 
+    clashVerge.autoStart = true;
+
     theme = {
       image = inputs.wallpapers + "/wallhaven-mlrmjk.jpg";
       polarity = "dark";
