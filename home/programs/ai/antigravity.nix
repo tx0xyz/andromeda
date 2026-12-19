@@ -34,7 +34,10 @@ let
     "command(git commit)"
   ];
 
-  sandboxPermissions = jsonFormat.generate "antigravity-sandbox-permissions.json" sandboxPermissionList;
+  permissionsStatic = jsonFormat.generate "antigravity-permissions.json" {
+    allow = lib.unique config.andromedaAi.antigravityPermissions.allow;
+    ask = lib.unique config.andromedaAi.antigravityPermissions.ask;
+  };
 
   # Map Material 3 tokens to Antigravity's jetbox_state_pb.CustomThemeSeeds schema.
   mkThemeSeeds = m3: {
@@ -47,7 +50,10 @@ let
 
   configStatic = jsonFormat.generate "antigravity-config.json" (
     {
-      permissions = sandboxPermissionList;
+      permissions = {
+        allow = lib.unique config.andromedaAi.antigravityPermissions.allow;
+        ask = lib.unique config.andromedaAi.antigravityPermissions.ask;
+      };
     }
     // lib.optionalAttrs hasTheme {
       userSettings = {
@@ -57,22 +63,28 @@ let
     }
   );
 
+  emptyJson = jsonFormat.generate "antigravity-mcp-cleanup.json" { };
+
   mergeCliPermissions = lib.hm.generators.mkImpureConfigMerger {
     inherit pkgs;
     format = "json";
     empty = "{}";
     mode = "600";
     path = "${config.home.homeDirectory}/.gemini/antigravity-cli/settings.json";
-    staticSettings = sandboxPermissions;
+    staticSettings = permissionsStatic;
     jqOperation = ''
       (($dynamic.permissions.allow // [])
-        | map(select((type == "string" and startswith("unsandboxed(")) | not))) as $existing
-      | ($existing + ($static - $existing)) as $rules
-      | $dynamic * { permissions: { allow: $rules } }
+        | map(select((type == "string" and (startswith("unsandboxed(") or startswith("mcp(outline_outline/"))) | not))) as $existingAllow
+      | (($dynamic.permissions.ask // [])
+        | map(select((type == "string" and (startswith("unsandboxed(") or startswith("mcp(outline_outline/"))) | not))) as $existingAsk
+      | ($existingAllow + ($static.allow - $existingAllow)) as $allow
+      | ($existingAsk + ($static.ask - $existingAsk)) as $ask
+      | $dynamic
+      | .permissions = ((.permissions // {}) + { allow: $allow, ask: $ask })
     '';
   };
 
-  # Merge sandbox permission grants and conditional Material 3 theme seeds into
+  # Merge sandbox/MCP permission grants and conditional Material 3 theme seeds into
   # ~/.gemini/config/config.json in a single pass while preserving all user fields.
   mergeConfigJson = lib.hm.generators.mkImpureConfigMerger {
     inherit pkgs;
@@ -83,29 +95,74 @@ let
     staticSettings = configStatic;
     jqOperation = ''
       (($dynamic.userSettings.globalPermissionGrants.allow // [])
-        | map(select((type == "string" and startswith("unsandboxed(")) | not))) as $existing
-      | ($existing + ($static.permissions - $existing)) as $rules
+        | map(select((type == "string" and (startswith("unsandboxed(") or startswith("mcp(outline_outline/"))) | not))) as $existingAllow
+      | (($dynamic.userSettings.globalPermissionGrants.ask // [])
+        | map(select((type == "string" and (startswith("unsandboxed(") or startswith("mcp(outline_outline/"))) | not))) as $existingAsk
+      | ($existingAllow + ($static.permissions.allow - $existingAllow)) as $allow
+      | ($existingAsk + ($static.permissions.ask - $existingAsk)) as $ask
       | $dynamic
       | .userSettings = ((.userSettings // {}) + ($static.userSettings // {}))
-      | .userSettings.globalPermissionGrants = ((.userSettings.globalPermissionGrants // {}) + { allow: $rules })
+      | .userSettings.globalPermissionGrants = ((.userSettings.globalPermissionGrants // {}) + { allow: $allow, ask: $ask })
+    '';
+  };
+
+  # Drop stale stdio keys from remote MCP servers left over by shallow merging.
+  cleanRemoteMcpConfig = lib.hm.generators.mkImpureConfigMerger {
+    inherit pkgs;
+    format = "json";
+    empty = "{}";
+    mode = "600";
+    path = "${config.home.homeDirectory}/.gemini/config/mcp_config.json";
+    staticSettings = emptyJson;
+    jqOperation = ''
+      $dynamic
+      | if (.mcpServers | type == "object") then
+          .mcpServers |= with_entries(
+            if (.value | type == "object" and has("serverUrl")) then
+              .value |= del(.command, .args, .env)
+            else
+              .
+            end
+          )
+        else
+          .
+        end
     '';
   };
 in
-lib.mkIf osConfig.andromeda.profiles.ai.enable {
-  programs.antigravity-cli = {
-    enable = true;
-    mutableSettings = true;
-    enableMcpIntegration = true;
+{
+  options.andromedaAi.antigravityPermissions = {
+    allow = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Declarative Antigravity allow permission rules merged into CLI and App configs.";
+    };
+    ask = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Declarative Antigravity ask permission rules merged into CLI and App configs.";
+    };
   };
 
-  home.packages = lib.optionals osConfig.andromeda.profiles.desktop.enable [
-    pkgs.antigravity-hub
-  ];
+  config = lib.mkIf osConfig.andromeda.profiles.ai.enable {
+    andromedaAi.antigravityPermissions.allow = sandboxPermissionList;
 
-  home.activation.antigravityConfig =
-    lib.hm.dag.entryAfter [ "linkGeneration" "antigravitySettings" ]
-      ''
-        ${mergeCliPermissions}
-        ${mergeConfigJson}
-      '';
+    programs.antigravity-cli = {
+      enable = true;
+      mutableSettings = true;
+      enableMcpIntegration = true;
+    };
+
+    home.packages = lib.optionals osConfig.andromeda.profiles.desktop.enable [
+      pkgs.antigravity-hub
+    ];
+
+    home.activation.antigravityConfig =
+      lib.hm.dag.entryAfter [ "linkGeneration" "antigravitySettings" ]
+        ''
+          ${mergeCliPermissions}
+          ${mergeConfigJson}
+          ${cleanRemoteMcpConfig}
+        '';
+  };
 }
