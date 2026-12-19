@@ -55,7 +55,8 @@ lib.mkMerge [
   }
 
   (lib.mkIf osConfig.andromeda.profiles.desktop.enable {
-    home.packages = [ pkgs.bitwarden-desktop ];
+    # bitwarden-desktop itself is installed in modules/desktop/bitwarden.nix so
+    # polkitd picks up its bundled com.bitwarden.Bitwarden.policy for biometrics.
 
     # Use Bitwarden's agent instead of the GNOME one (disabled in modules/).
     # environment.d does not expand systemd %h specifiers, so use the resolved path.
