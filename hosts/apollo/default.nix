@@ -49,6 +49,36 @@
 
     clashVerge.autoStart = true;
 
+    gaming.mangohud.settings = {
+      # Scale up for 14" HiDPI (4032x2620@2x): scales primary/secondary fonts and HUD width proportionally.
+      font_scale = 1.6;
+      hud_compact = true;
+      round_corners = 8;
+
+      # Laptop power telemetry via macsmc-battery.
+      battery = true;
+      battery_watt = true;
+      battery_time = true;
+
+      # Drop discrete AMD GPU metrics unavailable on Apple Silicon unified memory.
+      vram = null;
+      gpu_core_clock = null;
+      gpu_mem_clock = null;
+      gpu_mem_temp = null;
+      gpu_fan = null;
+      gpu_power = null;
+      gpu_voltage = null;
+      throttling_status = null;
+
+      # Keep the overlay compact on a 14" display (avoid 10-core breakdown and extra mem rows).
+      core_load = null;
+      core_load_change = null;
+      procmem = null;
+      procmem_shared = null;
+      swap = null;
+      frame_timing_detailed = null;
+    };
+
     theme = {
       image = inputs.wallpapers + "/wallhaven-mlrmjk.jpg";
       polarity = "dark";
