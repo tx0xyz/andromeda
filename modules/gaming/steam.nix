@@ -8,23 +8,40 @@
 }:
 let
   isX86 = pkgs.stdenv.hostPlatform.isx86_64;
+
+  # Aurora's open-source ARM64 steam-unwrapped ships steam.desktop (Icon=steam)
+  # without any `steam` icon, and breeze-icons has none; reuse Valve's official
+  # hicolor and pixmap icons from upstream nixpkgs steam-unwrapped.
+  steamIcons = pkgs.runCommand "steam-icons" { } ''
+    mkdir -p "$out/share"
+    cp -r "${pkgs.steam-unwrapped}/share/icons" "$out/share/icons"
+    cp -r "${pkgs.steam-unwrapped}/share/pixmaps" "$out/share/pixmaps"
+    test -f "$out/share/icons/hicolor/256x256/apps/steam.png"
+  '';
 in
 lib.mkIf config.andromeda.profiles.gaming.enable {
-  andromeda.unfreePackages = lib.optionals isX86 [
+  andromeda.unfreePackages = [
+    "steam-unwrapped"
+  ]
+  ++ lib.optionals isX86 [
     "steam"
     "steam-with-millennium"
-    "steam-unwrapped"
     "steam-original"
     "steam-run"
   ];
 
+  environment.systemPackages = lib.optionals (!isX86) [ steamIcons ];
+
   programs.steam = {
     enable = true;
     package = lib.mkDefault (if isX86 then pkgs.steamWithMillennium else pkgs.steam);
-    extraPackages = with pkgs; [
-      gamescope
-      mangohud
-    ];
+    extraPackages =
+      with pkgs;
+      [
+        gamescope
+        mangohud
+      ]
+      ++ lib.optionals (!isX86) [ steamIcons ];
     extraCompatPackages = lib.optionals isX86 [ pkgs.proton-ge-bin ];
     # Remote Play and the local game transfer ports.
     remotePlay.openFirewall = true;
