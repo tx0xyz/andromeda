@@ -8,6 +8,7 @@
 }:
 let
   isX86 = pkgs.stdenv.hostPlatform.isx86_64;
+  steamBase = if isX86 then pkgs.steamWithMillennium else pkgs.steam;
 
   # Aurora's open-source ARM64 steam-unwrapped ships steam.desktop (Icon=steam)
   # without any `steam` icon, and breeze-icons has none; reuse Valve's official
@@ -34,7 +35,17 @@ lib.mkIf config.andromeda.profiles.gaming.enable {
 
   programs.steam = {
     enable = true;
-    package = lib.mkDefault (if isX86 then pkgs.steamWithMillennium else pkgs.steam);
+    package = lib.mkDefault (
+      steamBase.override (prev: {
+        # Prefer FHS /usr/bin over /run/wrappers/bin inside Steam's bwrap sandbox:
+        # security wrappers with file capabilities (like gamescope with capSysNice)
+        # fail under PR_SET_NO_NEW_PRIVS (`capset: Operation not permitted`), while
+        # host invocations outside Steam keep /run/wrappers/bin/gamescope.
+        extraProfile = (prev.extraProfile or "") + ''
+          export PATH="/usr/bin:$PATH"
+        '';
+      })
+    );
     extraPackages =
       with pkgs;
       [
