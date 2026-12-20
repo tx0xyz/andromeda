@@ -21,6 +21,10 @@ lib.mkIf config.andromeda.profiles.gaming.enable {
   programs.steam = {
     enable = true;
     package = lib.mkDefault (if isX86 then pkgs.steamWithMillennium else pkgs.steam);
+    extraPackages = with pkgs; [
+      gamescope
+      mangohud
+    ];
     extraCompatPackages = lib.optionals isX86 [ pkgs.proton-ge-bin ];
     # Remote Play and the local game transfer ports.
     remotePlay.openFirewall = true;

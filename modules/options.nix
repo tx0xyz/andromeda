@@ -66,7 +66,7 @@ in
 
     profiles = {
       desktop.enable = mkEnableOption "Hyprland + DMS desktop environment and GUI apps";
-      gaming.enable = mkEnableOption "Steam, Gamemode, MangoHud, Heroic, PineconeMC";
+      gaming.enable = mkEnableOption "Steam, Gamescope, Gamemode, MangoHud, Heroic, PineconeMC";
       vr.enable = mkEnableOption "WiVRn OpenXR VR streaming";
       ai.enable = mkEnableOption "AI coding agents (Antigravity, Codex, T3 Code)";
       podman.enable = mkEnableOption "Podman container engine";
