@@ -155,6 +155,29 @@ in
           description = "Maximum JVM heap size in MiB for PineconeMC (ElyPrismLauncher).";
         };
       };
+      mangohud = {
+        settings = mkOption {
+          type = types.attrsOf (
+            types.nullOr (
+              types.oneOf [
+                types.bool
+                types.int
+                types.float
+                types.str
+                types.path
+                (types.listOf (
+                  types.oneOf [
+                    types.int
+                    types.str
+                  ]
+                ))
+              ]
+            )
+          );
+          default = { };
+          description = "Per-host MangoHud settings merged on top of home/programs/mangohud.nix defaults (set a key to null to omit it).";
+        };
+      };
     };
 
     obs = {
