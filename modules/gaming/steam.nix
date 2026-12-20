@@ -9,6 +9,7 @@
 let
   isX86 = pkgs.stdenv.hostPlatform.isx86_64;
   steamBase = if isX86 then pkgs.steamWithMillennium else pkgs.steam;
+  libappindicatorGtk2 = pkgs.callPackage ../../packages/libappindicator-gtk2.nix { };
 
   # Aurora's open-source ARM64 steam-unwrapped ships steam.desktop (Icon=steam)
   # without any `steam` icon, and breeze-icons has none; reuse Valve's official
@@ -31,6 +32,9 @@ lib.mkIf config.andromeda.profiles.gaming.enable {
     "steam-run"
   ];
 
+  # Allow GTK 2 on aarch64 for libappindicator-gtk2 (matching Aurora's steam/fhs.nix).
+  nixpkgs.config.problems.handlers."gtk+".broken = lib.mkIf (!isX86) (lib.mkDefault "warn");
+
   environment.systemPackages = lib.optionals (!isX86) [ steamIcons ];
 
   programs.steam = {
@@ -44,6 +48,10 @@ lib.mkIf config.andromeda.profiles.gaming.enable {
         extraProfile = (prev.extraProfile or "") + ''
           export PATH="/usr/bin:$PATH"
         '';
+        extraLibraries =
+          p:
+          (if prev ? extraLibraries then prev.extraLibraries p else [ ])
+          ++ lib.optionals (!isX86) [ libappindicatorGtk2 ];
       })
     );
     extraPackages =
