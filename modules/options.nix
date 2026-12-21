@@ -68,6 +68,8 @@ in
       desktop.enable = mkEnableOption "Hyprland + DMS desktop environment and GUI apps";
       gaming.enable = mkEnableOption "Steam, Gamescope, Gamemode, MangoHud, Heroic, PineconeMC";
       vr.enable = mkEnableOption "WiVRn OpenXR VR streaming";
+      moonshine.enable = mkEnableOption "Moonshine headless game streaming server for Moonlight clients";
+      moonlight.enable = mkEnableOption "Moonlight Qt game streaming client";
       ai.enable = mkEnableOption "AI coding agents (Antigravity, Codex, T3 Code)";
       podman.enable = mkEnableOption "Podman container engine";
       lsw.enable = mkEnableOption "LSW Windows VM and libvirtd";
@@ -260,6 +262,27 @@ in
         type = types.bool;
         default = false;
         description = "Whether to launch Clash Verge Rev automatically on graphical session login (with silent start to tray).";
+      };
+    };
+
+    moonshine = {
+      firewallInterfaces = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        description = "Network interfaces on which to open Moonshine/Moonlight streaming and web UI ports.";
+      };
+      allowedNetworks = mkOption {
+        type = types.listOf types.str;
+        default = [
+          "127.0.0.1/32"
+          "::1/128"
+        ];
+        description = "CIDR address ranges allowed to access Moonshine's web control panel and browser streaming (:47990).";
+      };
+      vkDeviceSelect = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Optional MESA_VK_DEVICE_SELECT value (e.g. '1002:7550!') pinning Moonshine and its launched games to a specific Vulkan GPU.";
       };
     };
 
