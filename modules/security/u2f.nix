@@ -1,6 +1,8 @@
-# Local login (TTY and greetd/dux-greeter, which stacks `login`), doas, and
-# polkit-1 require the password AND the registered security key, without a touch
+# Local login (TTY and greetd/dux-greeter, which stacks `login`) and polkit-1
+# require the password AND the registered security key, without a touch
 # (the DMS lock screen uses `dankshell-u2f` in modules/desktop/dms.nix).
+# doas (`sudo` via doas-sudo-shim) uses the inserted key as `sufficient`
+# (passwordless) and falls back to the password when no key is present.
 #
 # Register the key once into the root-owned mapping file (outside Nix):
 #   pamu2fcfg -P -u nyxiz | doas tee -a /etc/u2f_keys >/dev/null
@@ -12,7 +14,7 @@
   ...
 }:
 lib.mkIf config.andromeda.profiles.u2f.enable {
-  # `security.pam.u2f.enable` would turn u2fAuth on for every PAM service,
+  # `security.pam.u2f.enable` would turn u2f on for every PAM service,
   # so only the settings are set here and specific services opt in explicitly.
   security.pam.u2f = {
     control = "required";
@@ -27,9 +29,18 @@ lib.mkIf config.andromeda.profiles.u2f.enable {
   };
 
   security.pam.services = {
-    login.u2fAuth = true;
-    doas.u2fAuth = true;
-    polkit-1.u2fAuth = true;
+    login.u2f.enable = true;
+    doas = {
+      u2f = {
+        enable = true;
+        control = "sufficient";
+      };
+      # Never combine `nouserok` with `sufficient`: a missing/malformed
+      # authfile or unregistered user would otherwise return PAM_SUCCESS and
+      # grant passwordless privilege escalation (CVE-2020-24612).
+      rules.auth.u2f.settings.nouserok = lib.mkForce false;
+    };
+    polkit-1.u2f.enable = true;
   };
 
   # pamu2fcfg, used to register the key.
