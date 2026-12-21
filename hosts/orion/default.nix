@@ -29,6 +29,8 @@
       desktop.enable = true;
       gaming.enable = true;
       vr.enable = true;
+      moonshine.enable = true;
+      moonlight.enable = true;
       ai.enable = true;
       podman.enable = true;
       lsw.enable = true;
@@ -54,6 +56,23 @@
       gamesDir = "/games";
       # Portability blocker on non-AMD / aarch64 hosts; keep host-specific here.
       amdGpuDevice = 0;
+    };
+
+    moonshine = {
+      firewallInterfaces = [
+        "enp14s0"
+        "wlp15s0"
+      ];
+      allowedNetworks = [
+        "127.0.0.1/32"
+        "::1/128"
+        "10.0.0.0/24"
+        "172.16.7.0/24"
+        "fd99:5f6c:eefb::/48"
+      ];
+      # Pin compositor, Vulkan Video encoder, and streamed games to the
+      # discrete RX 9070 (03:00.0) instead of the Raphael 610M iGPU (12:00.0).
+      vkDeviceSelect = "1002:7550!";
     };
 
     obs = {

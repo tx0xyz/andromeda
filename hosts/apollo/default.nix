@@ -33,6 +33,8 @@
       desktop.enable = true;
       gaming.enable = true;
       vr.enable = false;
+      moonshine.enable = false;
+      moonlight.enable = true;
       ai.enable = true;
       podman.enable = true;
       lsw.enable = false;
