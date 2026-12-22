@@ -35,6 +35,28 @@ in
       };
     };
 
+    # nvf's base16 theme ignores vim.theme.transparent; clear background groups
+    # so Neovim inside kitty inherits native terminal transparency.
+    luaConfigRC.transparentBackground = lib.mkIf osConfig.andromeda.theme.transparency.enable ''
+      if not vim.g.vscode then
+        local function clear_bg()
+          for _, group in ipairs({
+            "Normal",
+            "NormalNC",
+            "SignColumn",
+            "EndOfBuffer",
+            "NeoTreeNormal",
+            "NeoTreeNormalNC",
+            "NeoTreeEndOfBuffer",
+          }) do
+            vim.api.nvim_set_hl(0, group, { bg = "none" })
+          end
+        end
+        clear_bg()
+        vim.api.nvim_create_autocmd("ColorScheme", { callback = clear_bg })
+      end
+    '';
+
     telescope.enable = true;
     filetree.neo-tree.enable = true;
     statusline.lualine = {

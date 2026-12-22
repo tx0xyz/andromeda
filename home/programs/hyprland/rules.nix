@@ -5,6 +5,9 @@ let
   windowRule = rule: "hl.window_rule(${toLua rule})";
   layerRule = rule: "hl.layer_rule(${toLua rule})";
   lines = lib.concatStringsSep "\n";
+  transparency = osConfig.andromeda.theme.transparency;
+  shaderCfg = transparency.shader;
+  enableGlassShader = osConfig.andromeda.theme.enable && transparency.enable && shaderCfg.enable;
 
   windowRules = [
     {
@@ -144,7 +147,16 @@ let
       match.class = "^(dev\\.duxlabs\\.shell|com\\.danklinux\\.dms)$";
       float = true;
     }
-  ];
+  ]
+  ++ lib.optional enableGlassShader {
+    name = "Andromeda glass chromakey shader";
+    match = {
+      fullscreen = false;
+      class = "negative:^(${lib.concatStringsSep "|" shaderCfg.excludeClasses})$";
+      title = "negative:^(Picture-in-Picture)$";
+    };
+    "darkwindow:shade" = "andromeda_glass";
+  };
 
   layerRules = [
     {
