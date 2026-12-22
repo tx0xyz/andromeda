@@ -75,6 +75,10 @@
       # Pin compositor, Vulkan Video encoder, and streamed games to the
       # discrete RX 9070 (03:00.0) instead of the Raphael 610M iGPU (12:00.0).
       vkDeviceSelect = "1002:7550!";
+      # Clamp video shard payload so encrypted UDP GSO packets (~1276B IPv4 / ~1296B IPv6)
+      # fit inside wgin WireGuard over pptp-convex (MTU 1420, outer WG overhead 60B)
+      # without triggering DF/PMTU drops on ursa.
+      maxPacketSize = 1200;
     };
 
     obs = {

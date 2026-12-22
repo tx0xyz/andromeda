@@ -299,6 +299,11 @@ in
         default = null;
         description = "Optional MESA_VK_DEVICE_SELECT value (e.g. '1002:7550!') pinning Moonshine and its launched games to a specific Vulkan GPU.";
       };
+      maxPacketSize = mkOption {
+        type = types.nullOr types.int;
+        default = null;
+        description = "Optional Moonshine [stream.video] max_packet_size cap in bytes (lower for VPN/WireGuard tunnels to avoid PMTU drops).";
+      };
     };
 
     theme = {

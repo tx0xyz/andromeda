@@ -132,6 +132,9 @@ lib.mkIf config.andromeda.profiles.moonshine.enable {
             // lib.optionalAttrs (appEnv != { }) { env = appEnv; }
           )
         ];
+    }
+    // lib.optionalAttrs (cfg.maxPacketSize != null) {
+      stream.video.max_packet_size = cfg.maxPacketSize;
     };
   };
 
