@@ -174,18 +174,21 @@ in
     # Missing conveniences from aurora.nixosModules.default.
     services.hardware.bolt.enable = true;
     nix.settings.http-connections = lib.mkDefault 8;
-    # Workaround for upstream nixos-aurora pkgs/kernel.nix: out-of-tree
-    # extra/apfs.ko is not in modules.order, so nixpkgs' aggregateModules
-    # (triggered by boot.extraModulePackages like v4l2loopback) fails on
-    # missing extra/apfs.ko.cer. Use lowPrio so an upstream fix wins cleanly.
-    boot.extraModulePackages = [
-      (lib.lowPrio (
-        pkgs.runCommand "aurora-apfs-kmod-cer" { } ''
-          mkdir -p "$out/lib/modules/${config.boot.kernelPackages.kernel.modDirVersion}/extra"
-          : > "$out/lib/modules/${config.boot.kernelPackages.kernel.modDirVersion}/extra/apfs.ko.cer"
-        ''
-      ))
-    ];
+    # Workaround for nixpkgs v4l2loopback + Aurora's signed kernel modules:
+    # Kbuild strips and signs v4l2loopback.ko via kmodigest during installPhase,
+    # then stdenv's fixupPhase strips *.ko a second time and truncates the
+    # appended PKCS#7 trailer, failing Aurora's verify-modules.py in linux-image.
+    boot.kernelPackages =
+      (inputs.aurora.inputs.nixpkgs.legacyPackages.${system}.linuxPackagesFor
+        config.aurora.hardware.packages.kernel
+      ).extend
+        (
+          _final: prev: {
+            v4l2loopback = prev.v4l2loopback.overrideAttrs (old: {
+              stripExclude = (old.stripExclude or [ ]) ++ [ "*.ko" ];
+            });
+          }
+        );
     boot.kernelParams = [
       "rd.udev.log_level=3"
       "udev.log_level=3"
