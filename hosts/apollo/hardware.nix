@@ -174,10 +174,11 @@ in
     # Missing conveniences from aurora.nixosModules.default.
     services.hardware.bolt.enable = true;
     nix.settings.http-connections = lib.mkDefault 8;
-    # Workaround for nixpkgs v4l2loopback + Aurora's signed kernel modules:
-    # Kbuild strips and signs v4l2loopback.ko via kmodigest during installPhase,
-    # then stdenv's fixupPhase strips *.ko a second time and truncates the
-    # appended PKCS#7 trailer, failing Aurora's verify-modules.py in linux-image.
+    # Workaround for nixpkgs out-of-tree modules (v4l2loopback, evdi) + Aurora's
+    # signed kernel modules: Kbuild strips and signs *.ko via kmodigest during
+    # installPhase, then stdenv's fixupPhase strips *.ko a second time and
+    # truncates the appended PKCS#7 trailer, failing Aurora's verify-modules.py
+    # in linux-image.
     boot.kernelPackages =
       (inputs.aurora.inputs.nixpkgs.legacyPackages.${system}.linuxPackagesFor
         config.aurora.hardware.packages.kernel
@@ -186,6 +187,19 @@ in
           _final: prev: {
             v4l2loopback = prev.v4l2loopback.overrideAttrs (old: {
               stripExclude = (old.stripExclude or [ ]) ++ [ "*.ko" ];
+            });
+            evdi = prev.evdi.overrideAttrs (old: {
+              stripExclude = (old.stripExclude or [ ]) ++ [ "*.ko" ];
+              # Aurora builds kernel modules with Clang/LLVM (aurora-kernel-cc):
+              # strip GCC's -Werror=discarded-qualifiers from EVDI's Makefile and
+              # relax Clang's -Wvla-cxx-extension error in pyevdi.
+              env = (old.env or { }) // {
+                CXXFLAGS = "-Wno-error -Wno-vla-cxx-extension";
+              };
+              postPatch = (old.postPatch or "") + ''
+                substituteInPlace Makefile \
+                  --replace-fail "-Werror=discarded-qualifiers" ""
+              '';
             });
           }
         );

@@ -43,6 +43,7 @@
       flatpak.enable = false;
       kanata.enable = false;
       clashVerge.enable = true;
+      displaylink.enable = false;
     };
 
     clashVerge.autoStart = false;

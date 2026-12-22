@@ -47,6 +47,7 @@
       flatpak.enable = true;
       kanata.enable = true;
       clashVerge.enable = true;
+      displaylink.enable = true;
     };
 
     clashVerge.autoStart = true;

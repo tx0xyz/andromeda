@@ -82,6 +82,7 @@ in
       flatpak.enable = mkEnableOption "Flatpak application sandbox";
       kanata.enable = mkEnableOption "Kanata keyboard remapper (Apple Fn layout toggle and Ctrl<->Caps swap)";
       clashVerge.enable = mkEnableOption "Clash Verge Rev (mihomo) proxy client with TUN service mode";
+      displaylink.enable = mkEnableOption "DisplayLink USB graphics support (EVDI kernel module and DisplayLinkManager)";
     };
 
     monitors = {
@@ -262,6 +263,14 @@ in
         type = types.bool;
         default = false;
         description = "Whether to launch Clash Verge Rev automatically on graphical session login (with silent start to tray).";
+      };
+    };
+
+    displaylink = {
+      initialDeviceCount = mkOption {
+        type = types.ints.unsigned;
+        default = 2;
+        description = "Number of EVDI DRM devices pre-allocated at module load for Wayland/Hyprland hotplug (0 for dynamic allocation).";
       };
     };
 
