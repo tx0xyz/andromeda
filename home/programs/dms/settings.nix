@@ -249,7 +249,6 @@
   "windSpeedUnit" = "ms";
   "springBounce" = 0;
   "blurEnabled" = true;
-  "hyprlandBlurVariant" = "acrylic";
   "blurBorderSeeded" = true;
   "foregroundLayerTransparency" = 0.35;
   "controlCenterWidgets" = [

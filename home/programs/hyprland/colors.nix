@@ -12,13 +12,6 @@ lib.mkIf osConfig.andromeda.theme.enable {
   xdg.configFile."hypr/nix/colors.lua".text = ''
     -- Generated from Nix (home/programs/hyprland/colors.nix); do not edit.
     hl.config({
-      decoration = {
-        blur = {
-          acrylic = {
-            tint = "rgba(${c.base0D}14)",
-          },
-        },
-      },
       general = {
         col = {
           active_border = "rgb(${c.base0D})",
