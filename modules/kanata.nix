@@ -1,10 +1,11 @@
 # Kanata keyboard remapping for the built-in Apple Silicon keyboard:
-# - Tap Fn/Globe (KEY_FN = 464) -> slck (XKB grp:sclk_toggle) to switch layout
+# - Tap Fn/Globe (KEY_FN = 464) -> slck (XKB grp:sclk_toggle on the `kanata` virtual device only)
 # - Hold Fn/Globe (or combine with any key) -> preserve native hid_apple Fn
 # - Swap Left Ctrl <-> Caps Lock
+# Other keyboards keep the global grp:caps_toggle option.
 { config, lib, ... }:
 lib.mkIf config.andromeda.profiles.kanata.enable {
-  andromeda.keyboard.kbOptions = lib.mkDefault "grp:sclk_toggle";
+  andromeda.keyboard.deviceKbOptions.kanata = lib.mkDefault "grp:sclk_toggle";
 
   services.kanata = {
     enable = true;
