@@ -20,12 +20,6 @@
       innerPadding = 7;
       fontScale = 1.05;
       widgetStyle = "segments";
-      screenPreferences = [
-        {
-          name = "eDP-1";
-          model = "Apple Panel";
-        }
-      ];
       leftWidgets = [
         {
           id = "launcherButton";
