@@ -60,9 +60,5 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
       hl.unbind("SUPER + SHIFT + S")
       hl.bind("SUPER + SHIFT + S", hl.plugin.hyprcapture.open, { description = "Take screenshot" })
     end
-
-    if hl.plugin.darkwindow then
-      hl.bind("SUPER + SHIFT + O", hl.plugin.darkwindow.dsp_shade({ shader = "andromeda_glass" }), { description = "Toggle glass background transparency" })
-    end
   '';
 }
