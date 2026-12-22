@@ -25,8 +25,13 @@ in
       "antigravity-hub"
     ]
     ++ lib.optionals profiles.desktop.enable [
+      "code"
       "intellij-idea"
       "rider"
+      "vscode"
+      "vscode-extension-MS-python-vscode-pylance"
+      "vscode-extension-ms-vscode-remote-remote-containers"
+      "vscode-extension-ms-vscode-remote-remote-ssh"
     ];
 
   # Rider 2026.2.4 is marked insecure in nixpkgs (CVE-2026-111497, CVE-2026-114938 / nixpkgs#590447).
