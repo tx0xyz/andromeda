@@ -10,7 +10,7 @@ let
   isx86_64 = pkgs.stdenv.hostPlatform.isx86_64;
   textEditors = [
     "org.neovim.nvim.desktop"
-    "dev.zed.Zed.desktop"
+    "code.desktop"
   ];
 in
 lib.mkIf profiles.desktop.enable {
@@ -44,7 +44,7 @@ lib.mkIf profiles.desktop.enable {
       "application/vnd.comicbook+zip" = "org.pwmt.zathura.desktop";
       "application/vnd.comicbook-rar" = "org.pwmt.zathura.desktop";
 
-      # All text & code (with Zed as secondary fallback)
+      # All text & code (with VS Code as secondary fallback)
       "text/*" = textEditors;
       "application/json" = textEditors;
       "application/json5" = textEditors;
@@ -128,7 +128,7 @@ lib.mkIf profiles.desktop.enable {
       "x-scheme-handler/tonsite" = "org.telegram.desktop.desktop";
       "x-scheme-handler/discord" = "vesktop.desktop";
       "x-scheme-handler/bitwarden" = "bitwarden.desktop";
-      "x-scheme-handler/zed" = "dev.zed.Zed.desktop";
+      "x-scheme-handler/vscode" = "code-url-handler.desktop";
       "x-scheme-handler/dms" = "dms-open.desktop";
     }
     // lib.optionalAttrs isx86_64 {
