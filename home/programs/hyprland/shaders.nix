@@ -82,15 +82,15 @@ in
 lib.mkIf enabled {
   xdg.configFile."hypr/nix/shaders.lua".text = ''
     -- Generated from Nix (home/programs/hyprland/shaders.nix); do not edit.
-    hl.config({
-      plugin = {
-        darkwindow = {
-          load_shaders = "",
-        },
-      },
-    })
-
     if hl.plugin.darkwindow then
+      hl.config({
+        plugin = {
+          darkwindow = {
+            load_shaders = "",
+          },
+        },
+      })
+
       hl.plugin.darkwindow.load_shader("andromeda_glass", {
         source = [=[
     ${shaderSource}
