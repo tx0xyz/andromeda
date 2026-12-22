@@ -147,8 +147,9 @@ let
       match.class = "^(dev\\.duxlabs\\.shell|com\\.danklinux\\.dms)$";
       float = true;
     }
-  ]
-  ++ lib.optional enableGlassShader {
+  ];
+
+  glassShaderRule = {
     name = "Andromeda glass chromakey shader";
     match = {
       fullscreen = false;
@@ -174,5 +175,10 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     -- Generated from Nix (home/programs/hyprland/rules.nix); do not edit.
     ${lines (map windowRule windowRules)}
     ${lines (map layerRule layerRules)}
+  ''
+  + lib.optionalString enableGlassShader ''
+    if hl.plugin.darkwindow then
+      ${windowRule glassShaderRule}
+    end
   '';
 }
