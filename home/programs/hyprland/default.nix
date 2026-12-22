@@ -186,14 +186,6 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
         rounding = 16;
         active_opacity = 1.0;
         inactive_opacity = 1.0;
-        blur = {
-          enabled = true;
-          variant = "acrylic";
-          ignore_opacity = true;
-          new_optimizations = true;
-          popups = true;
-          popups_ignorealpha = 0.2;
-        };
         shadow = {
           enabled = true;
           range = 30;
