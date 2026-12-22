@@ -5,9 +5,6 @@ let
   windowRule = rule: "hl.window_rule(${toLua rule})";
   layerRule = rule: "hl.layer_rule(${toLua rule})";
   lines = lib.concatStringsSep "\n";
-  transparency = osConfig.andromeda.theme.transparency;
-  shaderCfg = transparency.shader;
-  enableGlassShader = osConfig.andromeda.theme.enable && transparency.enable && shaderCfg.enable;
 
   windowRules = [
     {
@@ -149,16 +146,6 @@ let
     }
   ];
 
-  glassShaderRule = {
-    name = "Andromeda glass chromakey shader";
-    match = {
-      fullscreen = false;
-      class = "negative:^(${lib.concatStringsSep "|" shaderCfg.excludeClasses})$";
-      title = "negative:^(Picture-in-Picture)$";
-    };
-    "darkwindow:shade" = "andromeda_glass";
-  };
-
   layerRules = [
     {
       match.namespace = "^(quickshell)$";
@@ -175,10 +162,5 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     -- Generated from Nix (home/programs/hyprland/rules.nix); do not edit.
     ${lines (map windowRule windowRules)}
     ${lines (map layerRule layerRules)}
-  ''
-  + lib.optionalString enableGlassShader ''
-    if hl.plugin.darkwindow then
-      ${windowRule glassShaderRule}
-    end
   '';
 }
