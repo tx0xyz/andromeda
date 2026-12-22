@@ -37,6 +37,7 @@
       moonlight.enable = true;
       ai.enable = true;
       podman.enable = true;
+      libvirt.enable = true;
       lsw.enable = false;
       android.enable = false;
       bluetooth.enable = true;
