@@ -177,7 +177,7 @@ in
       base16Scheme = matugenPalette.base16;
       polarity = theme.polarity;
 
-      opacity.terminal = 0.80;
+      opacity.terminal = if theme.transparency.enable then theme.transparency.opacity else 1.0;
 
       cursor = {
         package = pkgs.bibata-cursors;

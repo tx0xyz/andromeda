@@ -7,10 +7,12 @@
 }:
 let
   hasTheme = osConfig.andromeda.theme.enable;
+  transparency = osConfig.andromeda.theme.transparency;
   polarity = osConfig.andromeda.theme.polarity;
   m3 = osConfig.andromeda.theme.material.${polarity};
   h = role: m3.${role}.hex;
   rgba = role: alpha: "rgba(${m3.${role}.rgb},${toString alpha})";
+  bg = role: if transparency.enable then rgba role transparency.opacity else h role;
 in
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
   programs.zathura = {
@@ -27,11 +29,11 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     }
     // lib.optionalAttrs hasTheme {
       font = "${config.stylix.fonts.monospace.name} ${toString config.stylix.fonts.sizes.applications}";
-      default-bg = h "surface_container_lowest";
+      default-bg = bg "surface_container_lowest";
       default-fg = h "on_surface";
-      statusbar-bg = h "surface_container";
+      statusbar-bg = bg "surface_container";
       statusbar-fg = h "on_surface_variant";
-      inputbar-bg = h "surface_container_high";
+      inputbar-bg = bg "surface_container_high";
       inputbar-fg = h "on_surface";
       notification-bg = h "surface_container_high";
       notification-fg = h "on_surface";
@@ -53,7 +55,7 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
       render-loading-fg = h "on_surface_variant";
       highlight-color = rgba "secondary" 0.45;
       highlight-active-color = rgba "primary" 0.55;
-      recolor-lightcolor = h "surface_container_lowest";
+      recolor-lightcolor = bg "surface_container_lowest";
       recolor-darkcolor = h "on_surface";
     };
   };

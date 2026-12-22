@@ -10,8 +10,13 @@
 }:
 let
   hasTheme = osConfig.andromeda.theme.enable;
+  transparency = osConfig.andromeda.theme.transparency;
   polarity = osConfig.andromeda.theme.polarity;
   iconThemeName = if polarity == "dark" then "breeze-dark" else "breeze";
+
+  viewPct = builtins.floor (transparency.opacity * 100 + 0.5);
+  sidebarPct = lib.max 0 (viewPct - 5);
+  chromePct = lib.min 100 (viewPct + 5);
 
   # Arch AUR qt6ct-kde (0.11): adds KF6::ColorScheme, KF6::ConfigCore,
   # KF6::IconThemes (KIconEngine), and Qt6::QuickControls2 to qt6ct.
@@ -298,25 +303,42 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     "color-schemes/Stylix.colors".source = kcolorSchemeFile;
   };
 
-  qt.kde.settings.kdeglobals = {
-    Icons.Theme = iconThemeName;
-    KDE = {
-      contrast = 4;
-      widgetStyle = "Darkly";
-    };
-  }
-  // lib.optionalAttrs hasTheme (
-    {
-      General = {
-        ColorScheme = "Stylix";
-        Name = "Stylix";
+  qt.kde.settings = {
+    darklyrc = lib.mkIf transparency.enable {
+      Style = {
+        DockWidgetDrawFrame = false;
+        TransparentDolphinView = true;
+        DolphinViewOpacity = viewPct;
+        DolphinSidebarOpacity = sidebarPct;
+        DisableDolphinUrlNavigatorBackground = true;
+        MenuOpacity = chromePct;
+        MenuBarOpacity = chromePct;
+        ToolBarOpacity = chromePct;
+        TabBarOpacity = chromePct;
+        OpaqueInactiveWindows = false;
       };
-      # KF6's KColorSchemeManager reads [UiSettings] ColorScheme to load
-      # ~/.local/share/color-schemes/Stylix.colors (required when QT_STYLE_OVERRIDE=Darkly).
-      UiSettings.ColorScheme = "Stylix";
+    };
+
+    kdeglobals = {
+      Icons.Theme = iconThemeName;
+      KDE = {
+        contrast = 4;
+        widgetStyle = "Darkly";
+      };
     }
-    // kdeGlobalsColorSections
-  );
+    // lib.optionalAttrs hasTheme (
+      {
+        General = {
+          ColorScheme = "Stylix";
+          Name = "Stylix";
+        };
+        # KF6's KColorSchemeManager reads [UiSettings] ColorScheme to load
+        # ~/.local/share/color-schemes/Stylix.colors (required when QT_STYLE_OVERRIDE=Darkly).
+        UiSettings.ColorScheme = "Stylix";
+      }
+      // kdeGlobalsColorSections
+    );
+  };
 
   # Live-reload running GTK4 apps on theme change (mirrors DMS matugen.go);
   # KDE/KF6 apps are already notified by HM's qt.kde.settings activation.
