@@ -11,6 +11,21 @@ let
   toLua = lib.generators.toLua { };
   hlConfig = settings: "hl.config(${toLua settings})";
   lines = lib.concatStringsSep "\n";
+
+  keyboardInput = {
+    kb_layout = "us,ru";
+    repeat_delay = 250;
+    repeat_rate = 35;
+    numlock_by_default = true;
+  };
+
+  keyboardDevices = lib.mapAttrsToList (
+    name: kb_options:
+    keyboardInput
+    // {
+      inherit name kb_options;
+    }
+  ) osConfig.andromeda.keyboard.deviceKbOptions;
   qtEnvVars = [
     "QT_QPA_PLATFORMTHEME"
     "QT_STYLE_OVERRIDE"
@@ -146,12 +161,8 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     require("nix.plugins")
 
     ${hlConfig {
-      input = {
-        kb_layout = "us,ru";
+      input = keyboardInput // {
         kb_options = osConfig.andromeda.keyboard.kbOptions;
-        repeat_delay = 250;
-        repeat_rate = 35;
-        numlock_by_default = true;
         follow_mouse = 1;
         touchpad = {
           scroll_factor = 0.3;
@@ -220,6 +231,9 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
       xwayland.force_zero_scaling = true;
       quirks.skip_non_kms_dmabuf_formats = true;
     }}
+    ${lib.optionalString (keyboardDevices != [ ]) (
+      "\n" + lines (map (d: "hl.device(${toLua d})") keyboardDevices)
+    )}
 
     ${lines (map (c: "hl.curve(${toLua c.name}, ${toLua c.spec})") curves)}
     ${lines (map (a: "hl.animation(${toLua a})") animations)}

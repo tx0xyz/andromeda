@@ -254,7 +254,12 @@ in
       kbOptions = mkOption {
         type = types.str;
         default = "grp:caps_toggle";
-        description = "XKB options passed to Hyprland, dux-greeter, and xserver.xkb.";
+        description = "Default XKB options passed to Hyprland, dux-greeter, and xserver.xkb.";
+      };
+      deviceKbOptions = mkOption {
+        type = types.attrsOf types.str;
+        default = { };
+        description = "Per-device Hyprland XKB options overrides keyed by Hyprland input device name (e.g. `kanata`).";
       };
     };
 

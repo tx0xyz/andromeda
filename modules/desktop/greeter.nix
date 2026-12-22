@@ -5,6 +5,18 @@ let
   hasTheme = config.andromeda.theme.enable;
   cursorName = if hasTheme then config.stylix.cursor.name else "Bibata-Modern-Classic";
   cursorSize = if hasTheme then toString config.stylix.cursor.size else "24";
+  toLua = lib.generators.toLua { };
+  keyboardDeviceLines = lib.concatStringsSep "\n" (
+    lib.mapAttrsToList (
+      name: kb_options:
+      "hl.device(${
+        toLua {
+          inherit name kb_options;
+          kb_layout = "us,ru";
+        }
+      })"
+    ) config.andromeda.keyboard.deviceKbOptions
+  );
 in
 lib.mkIf config.andromeda.profiles.desktop.enable {
   services.displayManager.dux-greeter = {
@@ -33,6 +45,7 @@ lib.mkIf config.andromeda.profiles.desktop.enable {
             cm_enabled = true,
           },
         })
+        ${lib.optionalString (keyboardDeviceLines != "") ("\n" + keyboardDeviceLines)}
       '';
     };
     # Theme, wallpaper and settings are taken from the user's DMS config.
