@@ -72,7 +72,8 @@ in
       moonlight.enable = mkEnableOption "Moonlight Qt game streaming client";
       ai.enable = mkEnableOption "AI coding agents (Antigravity, Codex, T3 Code)";
       podman.enable = mkEnableOption "Podman container engine";
-      lsw.enable = mkEnableOption "LSW Windows VM and libvirtd";
+      libvirt.enable = mkEnableOption "libvirtd, QEMU/KVM, and virt-manager virtualization stack";
+      lsw.enable = mkEnableOption "LSW (accel-virt GPU Windows VM stack on libvirtd)";
       android.enable = mkEnableOption "Android Studio and SDK";
       bluetooth.enable = mkEnableOption "Bluetooth stack";
       solaar.enable = mkEnableOption "Logitech Solaar";
