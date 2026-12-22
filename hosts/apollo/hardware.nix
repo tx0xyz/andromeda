@@ -104,6 +104,8 @@ let
           GDK_SCALE = "2";
         };
       };
+      aurora-proton = aPkgs.proton;
+      aurora-userpages = aPkgs.userpages;
       fex = aPkgs.fex;
       aurora-fex-mesa = aPkgs.fex-mesa;
       aurora-flatpak-gl = aPkgs.flatpak-gl;
