@@ -79,6 +79,7 @@ let
             "on_primary",
             "primary_container",
             "on_primary_container",
+            "primary_fixed",
             "secondary",
             "on_secondary",
             "secondary_container",
@@ -230,13 +231,14 @@ in
           nvf.enable = false;
           # Managed with native Material 3 palettes in home/programs/gtk.nix,
           # home/programs/qt/default.nix (Darkly + qt6ct-kde), home/programs/vesktop.nix,
-          # home/programs/mpv.nix, and home/programs/zathura.nix.
+          # home/programs/mpv.nix, home/programs/zathura.nix, and home/programs/vscode/theme.nix.
           gtk.enable = false;
           qt.enable = false;
           kde.enable = false;
           vesktop.enable = false;
           mpv.enable = false;
           zathura.enable = false;
+          vscode.enable = false;
         };
       }
     ];

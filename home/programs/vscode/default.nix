@@ -1,5 +1,6 @@
-# Visual Studio Code with declarative settings, nixpkgs extensions, Stylix theme,
-# embedded Neovim (nvf) integration via vscode-neovim, and Nix-managed language tools.
+# Visual Studio Code with declarative settings, nixpkgs extensions, native
+# Material 3 + dank16 theme (theme.nix), embedded Neovim (nvf) integration
+# via vscode-neovim, and Nix-managed language tools.
 {
   config,
   lib,
@@ -69,9 +70,8 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
           impl = lib.getExe pkgs.impl;
         };
 
-        # Override Stylix's 18.67px default (14pt * 96/72) to a tighter editor font size.
-        "editor.fontSize" = lib.mkForce 15;
-        "terminal.integrated.fontSize" = lib.mkForce 14;
+        "editor.fontSize" = 15;
+        "terminal.integrated.fontSize" = 14;
         "editor.fontLigatures" = true;
         "terminal.integrated.defaultProfile.linux" = "fish";
         "telemetry.telemetryLevel" = "off";
