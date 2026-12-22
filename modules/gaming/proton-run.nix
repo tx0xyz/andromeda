@@ -25,6 +25,9 @@ let
     lib.getExe pkgs.aurora-userpages
   );
 
+  libxkbcommonLib = lib.optionalString isAarch64 "${pkgs.libxkbcommon}/lib/libxkbcommon.so.0";
+  envExe = lib.getExe' pkgs.coreutils "env";
+
   gamemoderunExe = lib.optionalString config.programs.gamemode.enable (
     lib.getExe' pkgs.gamemode "gamemoderun"
   );
@@ -208,6 +211,7 @@ let
 
         export FEX_DISABLETELEMETRY="''${FEX_DISABLETELEMETRY-1}"
         export FEX_PROFILESTATS="''${FEX_PROFILESTATS-0}"
+        export FEX_X87REDUCEDPRECISION="''${FEX_X87REDUCEDPRECISION-0}"
         export PROTON_ENABLE_NVAPI="''${PROTON_ENABLE_NVAPI-0}"
         export PROTON_USE_XALIA="''${PROTON_USE_XALIA-0}"
 
@@ -257,6 +261,17 @@ let
         export PATH="$proton_dir/files/bin:$PATH"
         exec "''${cmd[@]}" bash "$@"
       fi
+
+      ${lib.optionalString (libxkbcommonLib != "") ''
+        proton_ld_preload="${libxkbcommonLib}"
+        if [[ -n "''${LD_PRELOAD:-}" ]]; then
+          case ":$LD_PRELOAD:" in
+            *":${libxkbcommonLib}:"*) proton_ld_preload="$LD_PRELOAD" ;;
+            *) proton_ld_preload="${libxkbcommonLib}:$LD_PRELOAD" ;;
+          esac
+        fi
+        cmd+=("${envExe}" "LD_PRELOAD=$proton_ld_preload")
+      ''}
 
       if (( use_gamemode )); then
         ${
