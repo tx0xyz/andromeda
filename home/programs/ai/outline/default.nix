@@ -93,6 +93,7 @@ lib.mkIf osConfig.andromeda.profiles.ai.enable {
 
   programs.antigravity-cli.mcpServers.outline.tools = {
     list_collections.eager = true;
+    list_collection_documents.eager = true;
     list_documents.eager = true;
     fetch.eager = true;
   };
@@ -107,6 +108,7 @@ lib.mkIf osConfig.andromeda.profiles.ai.enable {
     exposure = "deferred";
     toolExposure = {
       list_collections = "direct";
+      list_collection_documents = "direct";
       list_documents = "direct";
       fetch = "direct";
     };
@@ -116,18 +118,24 @@ lib.mkIf osConfig.andromeda.profiles.ai.enable {
     ai.mkAntigravityPlugin {
       name = "outline";
       displayName = "Outline Memory & Wiki";
-      description = "Long-term agent memory and knowledge base workflow for Outline (docs.nyxiz.xyz).";
+      description = "Long-term agent memory and compounding LLM Wiki workflow for Outline (docs.nyxiz.xyz).";
       rulesFile = ./AGENTS.md;
       skillFile = ./SKILL.md;
       suggestedPrompts = [
+        "Bootstrap the dedicated `wiki` collection in Outline with LLM Wiki structure"
+        "Ingest this source into my Outline `wiki` collection and update related pages"
+        "Query my Outline `wiki` collection and propose filing durable synthesis back"
+        "Run a lint health-check on my Outline `wiki` collection"
         "Recall what we know in Outline about my infrastructure or preferences"
-        "List my Outline collections and recent memory notes"
-        "Save key decisions and lessons from this session to Outline"
       ];
     }
     // {
       "${piConfigDir}/skills/outline/SKILL.md".source = ./SKILL.md;
       "${piConfigDir}/extensions/outline-permissions.ts".source = piOutlinePermissionsExtension;
+      "${piConfigDir}/prompts/wiki-init.md".source = ./prompts/wiki-init.md;
+      "${piConfigDir}/prompts/wiki-ingest.md".source = ./prompts/wiki-ingest.md;
+      "${piConfigDir}/prompts/wiki-query.md".source = ./prompts/wiki-query.md;
+      "${piConfigDir}/prompts/wiki-lint.md".source = ./prompts/wiki-lint.md;
     };
 
   programs.pi-coding-agent.context = builtins.readFile ./AGENTS.md;
