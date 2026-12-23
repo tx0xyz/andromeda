@@ -60,3 +60,4 @@ Always ask the user for explicit confirmation before calling:
   - Antigravity App: **Plugins -> Installed -> MCP Servers -> `outline` -> Authenticate** (complete OAuth 2.1 login in the browser).
   - Antigravity CLI: run `/mcp`, select `outline`, and choose **Authenticate**.
   - Codex: run `codex mcp login outline` in a terminal.
+  - Pi: run `pi mcp login outline` in a terminal, or `/mcp login outline` inside a session.
