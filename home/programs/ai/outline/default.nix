@@ -3,11 +3,13 @@
   lib,
   osConfig,
   config,
+  pkgs,
   ...
 }:
 let
   ai = config.lib.andromedaAi;
   outlineMcpUrl = "https://docs.nyxiz.xyz/mcp";
+  piConfigDir = config.programs.pi-coding-agent.configDir;
 
   autoTools = [
     "list_collections"
@@ -44,6 +46,42 @@ let
     // lib.genAttrs askTools (_: {
       approval_mode = "prompt";
     });
+
+  piAskToolsJson = builtins.toJSON (map (tool: "mcp__outline__${tool}") askTools);
+
+  # Pi executes MCP tools without prompting by default; gate destructive Outline
+  # actions via a user extension matching Antigravity's `ask` and Codex's `prompt`.
+  piOutlinePermissionsExtension = pkgs.writeText "pi-outline-permissions.ts" ''
+    import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+
+    const ASK_TOOLS = new Set<string>(${piAskToolsJson});
+
+    export default function (pi: ExtensionAPI) {
+      pi.on("tool_call", async (event, ctx) => {
+        if (!ASK_TOOLS.has(event.toolName)) return undefined;
+
+        const action = event.toolName.replace(/^mcp__outline__/, "");
+        if (!ctx.hasUI) {
+          return {
+            block: true,
+            reason: `Outline tool "''${action}" requires user confirmation (no UI available)`,
+          };
+        }
+
+        const args = JSON.stringify(event.input ?? {}, null, 2);
+        const confirmed = await ctx.ui.confirm(
+          `Confirm Outline: ''${action}`,
+          `Allow ''${event.toolName}?\n\n''${args}`,
+        );
+
+        if (!confirmed) {
+          return { block: true, reason: `User declined Outline tool "''${action}"` };
+        }
+
+        return undefined;
+      });
+    }
+  '';
 in
 lib.mkIf osConfig.andromeda.profiles.ai.enable {
   programs.mcp = {
@@ -64,18 +102,35 @@ lib.mkIf osConfig.andromeda.profiles.ai.enable {
     ask = map (tool: "mcp(outline/${tool})") askTools;
   };
 
-  home.file = ai.mkAntigravityPlugin {
-    name = "outline";
-    displayName = "Outline Memory & Wiki";
-    description = "Long-term agent memory and knowledge base workflow for Outline (docs.nyxiz.xyz).";
-    rulesFile = ./AGENTS.md;
-    skillFile = ./SKILL.md;
-    suggestedPrompts = [
-      "Recall what we know in Outline about my infrastructure or preferences"
-      "List my Outline collections and recent memory notes"
-      "Save key decisions and lessons from this session to Outline"
-    ];
+  andromedaAi.piMcpServers.outline = {
+    description = "Outline wiki and long-term agent memory (docs.nyxiz.xyz).";
+    exposure = "deferred";
+    toolExposure = {
+      list_collections = "direct";
+      list_documents = "direct";
+      fetch = "direct";
+    };
   };
+
+  home.file =
+    ai.mkAntigravityPlugin {
+      name = "outline";
+      displayName = "Outline Memory & Wiki";
+      description = "Long-term agent memory and knowledge base workflow for Outline (docs.nyxiz.xyz).";
+      rulesFile = ./AGENTS.md;
+      skillFile = ./SKILL.md;
+      suggestedPrompts = [
+        "Recall what we know in Outline about my infrastructure or preferences"
+        "List my Outline collections and recent memory notes"
+        "Save key decisions and lessons from this session to Outline"
+      ];
+    }
+    // {
+      "${piConfigDir}/skills/outline/SKILL.md".source = ./SKILL.md;
+      "${piConfigDir}/extensions/outline-permissions.ts".source = piOutlinePermissionsExtension;
+    };
+
+  programs.pi-coding-agent.context = builtins.readFile ./AGENTS.md;
 
   programs.codex = {
     context = builtins.readFile ./AGENTS.md;
