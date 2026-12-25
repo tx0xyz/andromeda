@@ -202,6 +202,27 @@
         "type": "github"
       }
     },
+    "droidloom": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798216879,
+        "narHash": "sha256-pZKkD54jvMJTIYp2neQ321QR4CJWKBcGxao9JjACVog=",
+        "ref": "feat/aarch64-platform-gpu",
+        "rev": "919956049ed517453cde764fd3fb132ff916a02b",
+        "revCount": 465,
+        "type": "git",
+        "url": "file:///home/nyxiz/Documents/droidloom"
+      },
+      "original": {
+        "ref": "feat/aarch64-platform-gpu",
+        "type": "git",
+        "url": "file:///home/nyxiz/Documents/droidloom"
+      }
+    },
     "firefox-gnome-theme": {
       "flake": false,
       "locked": {
@@ -672,6 +693,7 @@
         "aurora": "aurora",
         "dms": "dms",
         "dms-plugin-registry": "dms-plugin-registry",
+        "droidloom": "droidloom",
         "flake-parts": "flake-parts",
         "helium": "helium",
         "home-manager": "home-manager",

@@ -49,7 +49,10 @@
       kanata.enable = true;
       clashVerge.enable = true;
       displaylink.enable = true;
+      droidloom.enable = true;
     };
+
+    droidloom.gapps = true;
 
     clashVerge.autoStart = true;
 

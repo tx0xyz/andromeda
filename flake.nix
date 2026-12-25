@@ -59,6 +59,10 @@
       url = "github:tx0xyz/wallpapers";
       flake = false;
     };
+    droidloom = {
+      url = "git+file:///home/nyxiz/Documents/droidloom?ref=feat/aarch64-platform-gpu";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
