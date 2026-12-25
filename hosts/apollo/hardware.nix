@@ -205,6 +205,23 @@ in
             });
           }
         );
+    boot.kernelPatches = [
+      {
+        name = "android-rust-binder";
+        patch = null;
+        structuredExtraConfig = with lib.kernel; {
+          # Rust Android Binder IPC (replaces deprecated C implementation).
+          # In Linux 7.3 Kconfig, ANDROID_BINDERFS depends on the C driver
+          # (ANDROID_BINDER_IPC) and is mutually exclusive with ANDROID_BINDER_IPC_RUST.
+          ANDROID_BINDER_IPC = no;
+          ANDROID_BINDER_IPC_RUST = yes;
+          ANDROID_BINDER_DEVICES = freeform ''"binder,hwbinder,vndbinder"'';
+          # Legacy cgroup v1 cpuset controller used by Droidloom/Android task
+          # profiles for P-core / E-core thread placement.
+          CPUSETS_V1 = yes;
+        };
+      }
+    ];
     boot.kernelParams = [
       "rd.udev.log_level=3"
       "udev.log_level=3"
