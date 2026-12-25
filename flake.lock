@@ -214,11 +214,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798222531,
-        "narHash": "sha256-oLTRSqm2IGN8GNAbJJquybs5nE+SjySd4K5MoiP2nIg=",
+        "lastModified": 1798224739,
+        "narHash": "sha256-9MRu6mcBEwH6cpmk/Ga3PS+ZxgTMKzjbK/B0Na5hmiM=",
         "ref": "feat/aarch64-platform-gpu",
-        "rev": "8446fbbdc2897142d4c88050b675cc4a24e35418",
-        "revCount": 466,
+        "rev": "b9354975f96242ce4524d3ba1d3a30dc6da04f56",
+        "revCount": 467,
         "type": "git",
         "url": "file:///home/nyxiz/Documents/droidloom"
       },
