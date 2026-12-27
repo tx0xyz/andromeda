@@ -7,14 +7,12 @@
   lib,
   umport,
   ...
-}:
-let
+}: let
   stateVersion = config.system.stateVersion;
   user = config.andromeda.user.name;
   profiles = config.andromeda.profiles;
-in
-{
-  imports = [ inputs.home-manager.nixosModules.home-manager ];
+in {
+  imports = [inputs.home-manager.nixosModules.home-manager];
 
   andromeda.unfreePackages =
     lib.optionals profiles.ai.enable [
@@ -26,8 +24,6 @@ in
     ]
     ++ lib.optionals profiles.desktop.enable [
       "code"
-      "intellij-idea"
-      "rider"
       "vscode"
       "vscode-extension-MS-python-vscode-pylance"
       "vscode-extension-ms-vscode-remote-remote-containers"
@@ -43,7 +39,7 @@ in
     useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "hm-bak";
-    extraSpecialArgs = { inherit inputs; };
+    extraSpecialArgs = {inherit inputs;};
     users.${user} = {
       imports = umport {
         path = ./.;
