@@ -5,12 +5,7 @@
   pkgs,
   ...
 }:
-let
-  enable =
-    config.andromeda.profiles.libvirt.enable
-    || (config.andromeda.profiles.lsw.enable && pkgs.stdenv.hostPlatform.isx86_64);
-in
-lib.mkIf enable {
+lib.mkIf config.andromeda.profiles.libvirt.enable {
   users.users.${config.andromeda.user.name}.extraGroups = [
     "libvirtd"
     "kvm"

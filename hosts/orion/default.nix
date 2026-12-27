@@ -34,7 +34,6 @@
       ai.enable = true;
       podman.enable = true;
       libvirt.enable = true;
-      lsw.enable = true;
       android.enable = true;
       bluetooth.enable = true;
       solaar.enable = true;
