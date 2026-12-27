@@ -59,11 +59,14 @@
       url = "github:tx0xyz/wallpapers";
       flake = false;
     };
+    aeri = {
+      url = "github:grapedjuice/aeri";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs =
-    inputs@{ flake-parts, ... }:
-    flake-parts.lib.mkFlake { inherit inputs; } {
+  outputs = inputs @ {flake-parts, ...}:
+    flake-parts.lib.mkFlake {inherit inputs;} {
       systems = [
         "x86_64-linux"
         "aarch64-linux"

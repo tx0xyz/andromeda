@@ -3,6 +3,7 @@
   lib,
   osConfig,
   pkgs,
+  inputs,
   ...
 }:
 lib.mkIf osConfig.andromeda.profiles.desktop.enable {
@@ -11,5 +12,6 @@ lib.mkIf osConfig.andromeda.profiles.desktop.enable {
     libreoffice
     kdePackages.ark
     loupe
+    inputs.aeri.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }

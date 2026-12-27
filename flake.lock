@@ -16,6 +16,26 @@
         "type": "github"
       }
     },
+    "aeri": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798357896,
+        "narHash": "sha256-CQ1+t9U6O+hdEswWpj2lP5AZCGVSnUQ4AU8gktgykeg=",
+        "owner": "grapedjuice",
+        "repo": "aeri",
+        "rev": "0fcb9a8a38ee0453826ce65834168146b17d88c8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "grapedjuice",
+        "repo": "aeri",
+        "type": "github"
+      }
+    },
     "apple-silicon": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -695,6 +715,7 @@
     "root": {
       "inputs": {
         "adwaita-for-steam": "adwaita-for-steam",
+        "aeri": "aeri",
         "aurora": "aurora",
         "dms": "dms",
         "dms-plugin-registry": "dms-plugin-registry",
