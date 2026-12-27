@@ -73,6 +73,7 @@ in
       ai.enable = mkEnableOption "AI coding agents (Antigravity, Codex, T3 Code)";
       podman.enable = mkEnableOption "Podman container engine";
       libvirt.enable = mkEnableOption "libvirtd, QEMU/KVM, and virt-manager virtualization stack";
+      accelVirt.enable = mkEnableOption "accel-virt paravirtualized GPU stack for Windows VMs (patched QEMU with SPICE/GTK OpenGL, executor, D3D runtime, and guest drivers)";
       android.enable = mkEnableOption "Android Studio and SDK";
       bluetooth.enable = mkEnableOption "Bluetooth stack";
       solaar.enable = mkEnableOption "Logitech Solaar";

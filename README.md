@@ -10,12 +10,12 @@ hosts/common.nix             # Shared user, domain, and peripheral defaults
 hosts/<host>/                # Machine-specific hardware, storage, monitors, DMS layout, and profile flags (orion, apollo)
 modules/                     # System (NixOS) modules, auto-imported via umport
 home/                        # Home Manager configuration, auto-imported via umport
-packages/                    # Local package derivations (e.g. `libappindicator-gtk2.nix`)
+packages/                    # Local package derivations (e.g. `accel-virt.nix`)
 ```
 
 ## Features
 
-- **Per-host opt-in profiles (`andromeda.*`)**: `desktop`, `gaming`, `vr`, `ai`, `podman`, `android`, `bluetooth`, `solaar`, `u2f`, `syncthing`, `easyeffects`, `flatpak`, `kanata`, plus `andromeda.boot.*` (`loader`, `efiSysMountPoint`, `secureBoot`, `zenKernel`, `tmpfs`, `plymouth`), `andromeda.gaming.*` (`gamesDir`, `amdGpuDevice`, `pineconemc.{minMemAlloc,maxMemAlloc}`), and `andromeda.keyboard.{kbOptions,deviceKbOptions}`.
+- **Per-host opt-in profiles (`andromeda.*`)**: `desktop`, `gaming`, `vr`, `ai`, `podman`, `libvirt`, `accelVirt`, `android`, `bluetooth`, `solaar`, `u2f`, `syncthing`, `easyeffects`, `flatpak`, `kanata`, plus `andromeda.boot.*` (`loader`, `efiSysMountPoint`, `secureBoot`, `zenKernel`, `tmpfs`, `plymouth`), `andromeda.gaming.*` (`gamesDir`, `amdGpuDevice`, `pineconemc.{minMemAlloc,maxMemAlloc}`), and `andromeda.keyboard.{kbOptions,deviceKbOptions}`.
 - **Build-time Material 3 theming**: `stylix` + `matugen` palette generation from `andromeda.theme.image`, applied across Hyprland, DMS, GTK, Qt (`Darkly` + `qt6ct-kde`), Kitty, Neovim (`nvf`), `yazi`, `antigravity`, `steam`, `vesktop`, `mpv`, `zathura`, and `vscode`.
 - **Single-`nixpkgs` multi-host architecture**: Both `x86_64` desktop `orion` (`lanzaboote` UKI, LUKS2 + FIDO2 unlock, LVM + compressed `btrfs` subvolumes, YubiKey U2F PAM) and `aarch64` Apple Silicon laptop `apollo` (MacBook Pro 14" M1 Pro via NixOS Aurora + Touch ID/FIDO2) evaluate against the single root `inputs.nixpkgs` (`nixos-unstable`), with Firejail sandboxing for desktop apps.
 

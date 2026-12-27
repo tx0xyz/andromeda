@@ -16,7 +16,7 @@ home/vault.nix                      # optional `/vault` symlinks + xdg.userDirs 
 home/programs/<name>.nix            # simple, self-contained program configuration
 home/programs/<name>/default.nix    # main module for a complex program or one with sibling modules
 home/programs/<name>/<part>.nix     # sibling/plugin module next to its program's main module
-packages/                           # local package derivations (e.g. `libappindicator-gtk2.nix`)
+packages/                           # local package derivations (e.g. `accel-virt.nix`)
 AGENTS.md, .agents/skills/nix-*/    # repo-local agent instructions and NixOS skills
 ```
 
