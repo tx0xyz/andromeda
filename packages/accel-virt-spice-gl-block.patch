@@ -1,0 +1,135 @@
+diff --git a/include/hw/virtio/virtio-gpu-av.h b/include/hw/virtio/virtio-gpu-av.h
+--- a/include/hw/virtio/virtio-gpu-av.h
++++ b/include/hw/virtio/virtio-gpu-av.h
+@@ -65,6 +65,7 @@
+     QemuDmaBuf *exported[VIRTIO_GPU_MAX_SCANOUTS][2];
+     ino_t exported_ino[VIRTIO_GPU_MAX_SCANOUTS][2];
+     int32_t showing[VIRTIO_GPU_MAX_SCANOUTS];
++    int32_t pending_slot[VIRTIO_GPU_MAX_SCANOUTS];
+ };
+ 
+ void virtio_gpu_av_host_init(VirtIOGPUAv *r);
+@@ -81,5 +82,6 @@
+ 
+ bool virtio_gpu_av_show_image(VirtIOGPUAv *r, uint32_t head, const AvExportedImage *image);
+ void virtio_gpu_av_show_surface(VirtIOGPUAv *r, uint32_t head);
++void virtio_gpu_av_flush_pending_gl(VirtIOGPUAv *r);
+ 
+ #endif
+diff --git a/hw/display/virtio-gpu-av.c b/hw/display/virtio-gpu-av.c
+--- a/hw/display/virtio-gpu-av.c
++++ b/hw/display/virtio-gpu-av.c
+@@ -45,11 +45,19 @@
+ {
+ }
+ 
++static void virtio_gpu_av_console_gl_block(void *opaque, bool block)
++{
++    if (!block) {
++        virtio_gpu_av_flush_pending_gl(VIRTIO_GPU_AV(opaque));
++    }
++}
++
+ static const GraphicHwOps virtio_gpu_av_console_ops = {
+     .get_flags = virtio_gpu_av_console_flags,
+     .invalidate = virtio_gpu_av_console_invalidate,
+     .gfx_update = virtio_gpu_av_console_update,
+     .text_update = virtio_gpu_av_console_text,
++    .gl_block = virtio_gpu_av_console_gl_block,
+ };
+ 
+ static bool virtio_gpu_av_apply_modes(VirtIOGPUAv *r, const char *modes, Error **errp)
+@@ -147,6 +155,7 @@
+ 
+     for (uint32_t head = 0; head < VIRTIO_GPU_MAX_SCANOUTS; head++) {
+         r->showing[head] = -1;
++        r->pending_slot[head] = -1;
+     }
+     if (virtio_gpu_hostmem_enabled(b->conf)) {
+         void *map = qemu_ram_mmap(-1, b->conf.hostmem, qemu_real_host_page_size(), QEMU_MAP_NORESERVE, 0);
+diff --git a/hw/display/virtio-gpu-av-host.c b/hw/display/virtio-gpu-av-host.c
+--- a/hw/display/virtio-gpu-av-host.c
++++ b/hw/display/virtio-gpu-av-host.c
+@@ -570,6 +570,9 @@
+     if (!r->exported[head][slot]) {
+         return;
+     }
++    if (r->pending_slot[head] == (int32_t)slot) {
++        r->pending_slot[head] = -1;
++    }
+     qemu_console_gl_release_dmabuf(con, r->exported[head][slot]);
+     qemu_dmabuf_close(r->exported[head][slot]);
+     g_clear_pointer(&r->exported[head][slot], qemu_dmabuf_free);
+@@ -582,10 +585,16 @@
+     struct stat identity;
+     int32_t duplicate;
+     uint32_t stride, offset;
++    bool blocked;
+ 
+     if (!con || !qemu_console_has_gl(con) || image->slot >= 2 || image->fd < 0 || fstat(image->fd, &identity) < 0) {
+         return false;
+     }
++    blocked = qemu_console_is_gl_blocked(con);
++    if (blocked && r->showing[head] == (int32_t)image->slot) {
++        r->pending_slot[head] = (int32_t)image->slot;
++        return true;
++    }
+     buffer = r->exported[head][image->slot];
+     /* Known by the dma-buf's inode: a restarted renderer's image can arrive at its predecessor's descriptor number */
+     if (buffer && (r->exported_ino[head][image->slot] != identity.st_ino ||
+@@ -612,6 +621,11 @@
+         r->exported[head][image->slot] = buffer;
+         r->exported_ino[head][image->slot] = identity.st_ino;
+     }
++    if (blocked) {
++        r->pending_slot[head] = (int32_t)image->slot;
++        return true;
++    }
++    r->pending_slot[head] = -1;
+     if (r->showing[head] != (int32_t)image->slot) {
+         VIRTIO_GPU_BASE(r)->enable = 1;
+         if (r->showing[head] < 0) {
+@@ -624,6 +638,35 @@
+     return true;
+ }
+ 
++void virtio_gpu_av_flush_pending_gl(VirtIOGPUAv *r)
++{
++    VirtIOGPUBase *b = VIRTIO_GPU_BASE(r);
++
++    for (uint32_t head = 0; head < (uint32_t)b->conf.max_outputs && head < VIRTIO_GPU_MAX_SCANOUTS; head++) {
++        QemuConsole *con = av_head_console(r, head);
++        int32_t slot = r->pending_slot[head];
++        QemuDmaBuf *buffer;
++
++        if (!con || slot < 0 || slot >= 2 || qemu_console_is_gl_blocked(con)) {
++            continue;
++        }
++        r->pending_slot[head] = -1;
++        buffer = r->exported[head][slot];
++        if (!buffer) {
++            continue;
++        }
++        if (r->showing[head] != slot) {
++            VIRTIO_GPU_BASE(r)->enable = 1;
++            if (r->showing[head] < 0) {
++                fprintf(stderr, "virtio-gpu-av: head %u shows exported images\n", head);
++            }
++            qemu_console_gl_scanout_dmabuf(con, buffer);
++            r->showing[head] = slot;
++        }
++        qemu_console_gl_update(con, 0, 0, qemu_dmabuf_get_width(buffer), qemu_dmabuf_get_height(buffer));
++    }
++}
++
+ void virtio_gpu_av_show_surface(VirtIOGPUAv *r, uint32_t head)
+ {
+     QemuConsole *con = av_head_console(r, head);
+@@ -634,6 +674,7 @@
+     fprintf(stderr, "virtio-gpu-av: head %u back to its 2D surface\n", head);
+     qemu_console_gl_scanout_disable(con);
+     r->showing[head] = -1;
++    r->pending_slot[head] = -1;
+ }
+ 
+ static void av_update_scanout(void *opaque, uint32_t head, uint32_t x, uint32_t y, uint32_t width,

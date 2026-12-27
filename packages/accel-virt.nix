@@ -219,6 +219,7 @@ llvmPackages.stdenv.mkDerivation (finalAttrs: {
           for file in virtio-gpu-av.c virtio-gpu-av-host.c virtio-gpu-av-renderer.c virtio-gpu-pci-av.c; do
             install -m 0644 "${accelVirtSrc}/src/device/qemu/$file" "hw/display/$file"
           done
+          patch -p1 < ${./accel-virt-spice-gl-block.patch}
         '';
 
         configureFlags = (old.configureFlags or [ ]) ++ [ "-Dav=enabled" ];
