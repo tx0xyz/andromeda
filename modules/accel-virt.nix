@@ -20,8 +20,12 @@ lib.mkIf (config.andromeda.profiles.accelVirt.enable && pkgs.stdenv.hostPlatform
 
   virtualisation.libvirtd.qemu = {
     package = accelVirt.qemu;
+    # Libvirt's default seccomp sandbox sets spawn=deny, blocking virtio-gpu-av-pci
+    # from spawning av-renderer (needed to isolate the executor's EGL context from
+    # QEMU's SPICE+OpenGL context).
     verbatimConfig = ''
       namespaces = []
+      seccomp_sandbox = 0
       cgroup_device_acl = [
         "/dev/null", "/dev/full", "/dev/zero",
         "/dev/random", "/dev/urandom",
