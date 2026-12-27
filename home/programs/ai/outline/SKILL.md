@@ -1,11 +1,13 @@
 ---
 name: outline
-description: Recall, record, and organize long-term agent memory, wiki documentation, and compounding LLM Wiki workflows (`ingest`, `query`, `lint`, `bootstrap`) in Outline (https://docs.nyxiz.xyz) via the native `outline` MCP server. Use for explicit Outline/wiki requests, LLM Wiki operations on the dedicated `wiki` collection, and whenever recalling or saving durable facts, preferences, decisions, or infrastructure/project notes across sessions.
+description: Recall, record, and organize long-term agent memory, wiki documentation, and compounding LLM Wiki workflows (`ingest`, `query`, `lint`, `bootstrap`) in Outline (https://docs.nyxiz.xyz) via the native `outline` MCP server. Use only when the user explicitly requests Outline/memory/wiki access or the task clearly implies recalling or updating cross-session memory, documentation, or LLM Wiki pages—never access Outline proactively on routine tasks.
 ---
 
 # Outline Long-Term Memory & LLM Wiki Workflow
 
 Use the native Streamable HTTP `outline` MCP server (`https://docs.nyxiz.xyz/mcp`) as the user's persistent knowledge base, cross-session agent memory, and compounding LLM Wiki.
+
+> **On-demand only:** Do not read from or write to Outline on your own. Only invoke Outline MCP tools when the user explicitly asks or when the task clearly implies consulting or updating cross-session memory/documentation.
 
 ## Native MCP Tools
 

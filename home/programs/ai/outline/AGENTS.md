@@ -2,13 +2,15 @@
 
 Outline (`https://docs.nyxiz.xyz`, MCP server `outline`) is the user's shared long-term memory and knowledge base across sessions and agents.
 
-## Proactive Recall
+## On-Demand Access Only
 
-- Before answering questions or making changes involving the user's infrastructure, homelab, projects (`infra`, `nnless.cc`, etc.), preferences, prior decisions, or recurring workflows, check Outline (`list_collections`, `list_documents`, `fetch`) for existing context.
+- **Do not access Outline proactively.** Never query, search, read, or write to Outline (`list_collections`, `list_documents`, `list_collection_documents`, `fetch`, `create_document`, `update_document`, etc.) on your own unless the user explicitly asks or the task clearly implies using external memory/documentation.
+- For self-contained work that can be answered or completed from the current workspace and conversation, skip Outline completely—do not run background recall before starting and do not record notes afterward unprompted.
 
-## Proactive Recording
+## Recall & Recording (When Requested or Implied)
 
-- After completing meaningful work or discovering durable facts, update Outline without waiting to be asked:
+- **Recall:** When asked to recall context—or when a task explicitly depends on prior decisions, preferences, or documentation outside the current repo (e.g., homelab, `infra`, `nnless.cc`)—check Outline (`list_collections`, `list_documents`, `fetch`).
+- **Recording:** When asked to save/document findings—or when updating documentation is an explicit part of the task—place updates in the matching collection:
   - **Domain & system documentation** (hosts, network, services, architecture, runbooks, audits) -> update or add documents in the matching topic collection (`infra`, `nnless.cc`, etc.).
   - **Cross-project agent memory** (user preferences, working style, environment quirks, cross-repo decisions, lessons learned) -> maintain living topic pages in the `memory` collection.
 
