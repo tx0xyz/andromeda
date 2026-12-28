@@ -20,6 +20,10 @@
     options amdgpu ppfeaturemask=0xFFF7FFFF
   '';
 
+  # GPU monitoring, power limit, undervolt, and fan curve control (GUI + lactd).
+  # Keep `settings` unset so /etc/lact/config.yaml stays editable from the GUI.
+  services.lact.enable = true;
+
   # Needed by tools such as OpenRGB and sensors.
   boot.kernelModules = [ "i2c-dev" ];
   hardware.i2c.enable = true;
