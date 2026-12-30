@@ -3,8 +3,9 @@
   lib,
   osConfig,
   ...
-}: let
-  toLua = lib.generators.toLua {};
+}:
+let
+  toLua = lib.generators.toLua { };
   windowRule = rule: "hl.window_rule(${toLua rule})";
   layerRule = rule: "hl.layer_rule(${toLua rule})";
   lines = lib.concatStringsSep "\n";
@@ -117,6 +118,12 @@
       suppress_event = "maximize";
     }
     {
+      name = "Proton no maximize or blur";
+      match.class = "^(steam_app_.*)$";
+      suppress_event = "maximize";
+      no_blur = true;
+    }
+    {
       name = "Zen Picture-in-Picture";
       match = {
         class = "zen";
@@ -164,10 +171,10 @@
     }
   ];
 in
-  lib.mkIf osConfig.andromeda.profiles.desktop.enable {
-    xdg.configFile."hypr/nix/rules.lua".text = ''
-      -- Generated from Nix (home/programs/hyprland/rules.nix); do not edit.
-      ${lines (map windowRule windowRules)}
-      ${lines (map layerRule layerRules)}
-    '';
-  }
+lib.mkIf osConfig.andromeda.profiles.desktop.enable {
+  xdg.configFile."hypr/nix/rules.lua".text = ''
+    -- Generated from Nix (home/programs/hyprland/rules.nix); do not edit.
+    ${lines (map windowRule windowRules)}
+    ${lines (map layerRule layerRules)}
+  '';
+}
